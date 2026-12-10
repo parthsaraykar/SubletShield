@@ -38,6 +38,8 @@ services:
         value: "1500"
       - key: SUBLETSHIELD_AI_REQUESTS_PER_CLIENT_PER_DAY
         value: "40"
+      - key: SUBLETSHIELD_MAX_CONCURRENT_UPLOADS
+        value: "1"                        # measured peak RSS 233 MB (vs 335 MB at 2) on the 512 MB free instance
       - key: SUBLETSHIELD_EXPLANATION_MODE
         value: template
       - key: SUBLETSHIELD_TRUST_FORWARDED_FOR

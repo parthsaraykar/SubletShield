@@ -64,3 +64,28 @@ def test_forwarded_for_uses_rightmost_address():
     assert mw._client_key(scope) == "9.9.9.9"
     mw.trust_xff = False
     assert mw._client_key(scope) == "10.0.0.1"
+
+
+def test_per_client_rate_limits_behind_trusted_proxy_cannot_be_spoofed(monkeypatch):
+    """Release check: with trust_forwarded_for, the RIGHTMOST X-Forwarded-For entry (appended by the proxy) is the
+    client key. Clients get separate limits; a client cannot escape its limit by forging leftmost entries."""
+    from starlette.testclient import TestClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setenv("SUBLETSHIELD_TRUST_FORWARDED_FOR", "true")
+    monkeypatch.setenv("SUBLETSHIELD_RATE_LIMIT_PER_MINUTE", "2")
+    monkeypatch.setenv("SUBLETSHIELD_BOSTON_DATA_ENABLED", "false")
+    get_settings.cache_clear()
+    client = TestClient(create_app(get_settings()))
+    body = {"demo_scenario": "low_risk_verified"}
+
+    def post(xff):
+        return client.post("/api/v1/analyses", json=body, headers={"x-forwarded-for": xff}).status_code
+
+    assert [post("203.0.113.7"), post("203.0.113.7")] == [200, 200]
+    assert post("203.0.113.7") == 429
+    assert post("1.1.1.1, 203.0.113.7") == 429  # forged leftmost entry does not change the key
+    assert post("198.51.100.9") == 200  # a different client is unaffected
+    get_settings.cache_clear()

@@ -91,3 +91,13 @@ def test_scram_verifier_matches_postgres_format_and_rfc_derivation():
     stored = base64.b64encode(hashlib.sha256(hmac.new(salted, b"Client Key", "sha256").digest()).digest()).decode()
     server = base64.b64encode(hmac.new(salted, b"Server Key", "sha256").digest()).decode()
     assert keys == f"{stored}:{server}" and "pencil" not in v
+
+
+def test_remote_database_urls_get_sslmode_require(monkeypatch):
+    from app.config import Settings
+
+    s = Settings(database_url="postgresql://u:p@db.example.com:5432/postgres",
+                 admin_database_url="postgresql://u:p@db.example.com:5432/postgres?sslmode=verify-full")
+    assert s.database_url.get_secret_value().endswith("?sslmode=require")
+    assert s.admin_database_url.get_secret_value().endswith("sslmode=verify-full")  # explicit choice kept
+    assert "sslmode" not in Settings(database_url="postgresql://u:p@localhost/x").database_url.get_secret_value()

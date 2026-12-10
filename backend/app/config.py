@@ -60,6 +60,23 @@ class Settings(BaseSettings):
     analysis_deadline_s: float = Field(default=90.0, gt=0, le=300)  # whole request (no partial reports)
 
     @model_validator(mode="after")
+    def _require_db_tls(self) -> Settings:
+        """Release check: Supabase's pooler also accepts plaintext, so any non-local postgres URL without an explicit
+        sslmode gets sslmode=require (TLS cannot be silently downgraded). Local sockets / localhost are left alone."""
+        from urllib.parse import urlsplit
+
+        for name in ("database_url", "admin_database_url"):
+            secret = getattr(self, name)
+            if secret is None:
+                continue
+            url = secret.get_secret_value()
+            parts = urlsplit(url)
+            local = parts.hostname in (None, "", "localhost", "127.0.0.1")
+            if parts.scheme in ("postgres", "postgresql") and not local and "sslmode=" not in parts.query:
+                object.__setattr__(self, name, SecretStr(url + ("&" if parts.query else "?") + "sslmode=require"))
+        return self
+
+    @model_validator(mode="after")
     def _consistent(self) -> Settings:
         if self.explanation_mode == "experimental_freeform" and self.environment != "development":
             raise ValueError("explanation_mode=experimental_freeform is development-only (set environment=development)")
