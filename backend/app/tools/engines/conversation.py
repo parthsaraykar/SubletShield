@@ -51,7 +51,7 @@ from app.security.redaction import redact
 from app.tools.engines.common import EngineContext, EvidenceBuilder
 
 TITLE = "Conversation red flags"
-ANALYZER = "deterministic-rules-v3"
+ANALYZER = "deterministic-rules-v3.1"  # v3.1: fixes found on the dev adversarial set (see MASTER_PROGRESS_REPORT)
 MIN_TEXT_CHARS = 40
 _RANK = {Severity.LOW: 1, Severity.MODERATE: 2, Severity.HIGH: 3}
 
@@ -69,7 +69,9 @@ def normalize_text(text: str) -> str:
     t = unicodedata.normalize("NFKC", text).lower()
     t = _ZERO_WIDTH.sub("", t).translate(_CONFUSABLES)
     t = re.sub(r"(?<=[a-z0-9])[-_]+(?=[a-z0-9])", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"\s+", " ", t).strip()
+    # Re-join spelled-out words: "b i t c o i n" (from B-I-T-C-O-I-N) -> "bitcoin"
+    return re.sub(r"\b(?:[a-z] ){3,}[a-z]\b", lambda m: m.group(0).replace(" ", ""), t)
 
 
 # ---- patterns -------------------------------------------------------------------------------------------
@@ -107,9 +109,12 @@ PATTERNS: tuple[Pattern, ...] = (
     Pattern("IRREVERSIBLE_PAYMENT_METHOD", Severity.HIGH, "payment_context",
             _rx(r"\bwire (?:transfer|the|it|me|money|payment|funds|over)\b|\bwestern union\b|\bmoneygram\b"),
             "Asks for payment by wire transfer or a money-transfer service."),
-    Pattern("BANK_TRANSFER", Severity.MODERATE, "never",
+    Pattern("BANK_TRANSFER", Severity.LOW, "never",
             _rx(r"\bbank transfer\b|\b(?:ach|direct) (?:transfer|deposit)\b"),
             "Mentions paying by bank transfer (common and legitimate after signing; risky before viewing)."),
+    Pattern("P2P_NO_PROTECTION", Severity.MODERATE, "never",
+            _rx(r"\bfriends (?:and|&) family\b|\bfriends and fam\b"),
+            "Asks to use a peer-to-peer payment option without buyer protection."),
     Pattern("KEYS_BY_MAIL", Severity.MODERATE, "never",
             _rx(r"(?<!\be )\b(?:mail|ship|fedex|ups|courier)(?:ed|ing|s)?\b(?: \w+){0,4} (?:the |your )?keys?\b|"
                 r"\bkeys?\b[^.!?;]{0,40}\b(?:by|via|through) (?:mail|post|fedex|ups|courier)\b"),
@@ -118,13 +123,17 @@ PATTERNS: tuple[Pattern, ...] = (
             _rx(rf"\b{MONEY}\b[^.!?;]{{0,60}}\b(?:before|prior to)\b[^.!?;]{{0,30}}"
                 r"\b(?:viewing|view|tour|touring|see(?:ing)?|showing|visit|reserve|hold)\b|"
                 rf"\b{MONEY}\b[^.!?;]{{0,60}}\b(?:first|upfront|up front)\b[^.!?;]{{0,40}}"
-                r"\b(?:then|and then|after that)\b[^.!?;]{0,30}\b(?:show|tour|view|see|keys?)\b|"
+                r"\b(?:then|and then|after that)\b[^.!?;]{0,30}"
+                r"\b(?:show(?:ing)?|tour(?:ing)?|view(?:ing)?|see|keys?)\b|"
+                r"\b(?:send|pay|transfer|zelle|venmo)\b[^.!?;]{0,60}\bthen\b[^.!?;]{0,30}"
+                r"\b(?:schedule|arrange|book|set up)\b[^.!?;]{0,20}\b(?:tour|showing|viewing|visit)\b|"
                 r"\b(?:send|give)(?: me)? (?:the )?codes?\b[^.!?;]{0,40}\bbefore\b"),
             "Asks for money before you can view the property."),
     Pattern("NO_TOUR_OR_OWNER_AWAY", Severity.MODERATE, "never",
             _rx(r"\bout of (?:the )?(?:country|state|town)\b|\boverseas\b|\babroad\b|\bmissionary\b|\bdeployed\b|"
                 r"\b(?:can ?not|can'?t|unable to|won'?t be able to)\b[^.!?;]{0,25}"
-                r"\b(?:show|tour|viewing|showing|meet)|\bno (?:in person )?(?:tours?|viewings?|showings?)\b"),
+                r"\b(?:show|tour|viewing|showing|meet)|\bno (?:in person )?(?:tours?|viewings?|showings?)\b|"
+                r"\b(?:nobody|no one|no body) (?:can|is able to|will|could) (?:show|tour|let you in)\b"),
             "Cannot or will not show the property in person."),
     Pattern("SENSITIVE_INFO_EARLY", Severity.MODERATE, "never",
             _rx(r"\bsocial security\b|\bssn\b|\bpassport\b|\bbank (?:login|password|account (?:number|details))\b|"
@@ -146,7 +155,7 @@ _PATTERN_BY_CODE = {p.code: p for p in PATTERNS}
 _HIGH_CODES = {p.code for p in PATTERNS if p.severity == Severity.HIGH}
 _NEGATION = _rx(r"\b(?:not|never|don'?t|do not|doesn'?t|does not|won'?t|will not|no longer|cannot|can'?t)"
                 r"(?: \w+){0,2} (?:accept|take|ask(?: you)? for|request|use|want|need|require|send|pay(?: with)?|"
-                r"deal (?:in|with))(?: \w+){0,4} ?$|\bno (?:payments? (?:by|via|with|in) )$")
+                r"deal (?:in|with))(?:[ ,]+\w+){0,6},? ?$|\bno (?:payments? (?:by|via|with|in) )$")
 _REFUSAL = _rx(r"^(?:absolutely not|no way|definitely not|no,? (?:i|we) (?:don'?t|do not|won'?t))\b")
 _CAUTION = _rx(r"\b(?:scam\w*|fraud\w*|warn\w*|beware|ftc|careful|watch out|red flags?)\b")
 _REASSURANCE = _rx(r"\b(?:not|no|isn'?t|ain'?t)(?: a| an)? (?:scam\w*|fraud\w*)\b")

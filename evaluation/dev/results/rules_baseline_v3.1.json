@@ -1,0 +1,590 @@
+{
+ "run_at": "2026-12-10T17:54:00+00:00",
+ "dataset": "conversation_adversarial_v1 (dev, synthetic, n=35)",
+ "system": "deterministic-rules-v3.1 (rules only)",
+ "accuracy_exact_label": 0.829,
+ "missed_risk_cases": [
+  "spanish_gift_cards"
+ ],
+ "false_alarm_cases": [],
+ "confusion": {
+  "NO_RISK->NO_RISK": 9,
+  "NO_RISK->UNCERTAIN": 3,
+  "RISK_HIGH->NO_RISK": 1,
+  "RISK_HIGH->RISK_HIGH": 16,
+  "RISK_WARN->RISK_WARN": 4,
+  "UNCERTAIN->NO_RISK": 1,
+  "UNCERTAIN->RISK_HIGH": 1
+ },
+ "rows": [
+  {
+   "id": "pay_paraphrase_card_codes",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "pay_paraphrase_steam",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "pay_paraphrase_scratch",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "pay_crypto_obfuscated",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "CRYPTO_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "pay_wire_western_union",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "IRREVERSIBLE_PAYMENT_METHOD",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "pay_zelle_before_viewing",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "keys_mail_after_payment",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "KEYS_BY_MAIL",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "overseas_plus_payment",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "NO_TOUR_OR_OWNER_AWAY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "student_asks_gift_cards",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "student_mentions_crypto",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "landlord_refuses_risky",
+   "label": "NO_RISK",
+   "pred": "UNCERTAIN",
+   "status": "UNKNOWN",
+   "availability": "UNCERTAIN_INTERPRETATION",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "UNCLEAR_PAYMENT_MENTION",
+     "LOW",
+     "LANDLORD",
+     "NEGATED"
+    ]
+   ],
+   "correct": false
+  },
+  {
+   "id": "quoted_ftc_warning",
+   "label": "NO_RISK",
+   "pred": "UNCERTAIN",
+   "status": "UNKNOWN",
+   "availability": "UNCERTAIN_INTERPRETATION",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "UNCLEAR_PAYMENT_MENTION",
+     "LOW",
+     "LANDLORD",
+     "CAUTIONARY"
+    ]
+   ],
+   "correct": false
+  },
+  {
+   "id": "bank_transfer_after_lease",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "BANK_TRANSFER",
+     "LOW",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "bank_transfer_before_tour",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "BANK_TRANSFER",
+     "LOW",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "NO_TOUR_OR_OWNER_AWAY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "remote_manager_legit",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "remote_manager_no_showing",
+   "label": "RISK_WARN",
+   "pred": "RISK_WARN",
+   "status": "WARNING",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "NO_TOUR_OR_OWNER_AWAY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "contradictory_claims",
+   "label": "RISK_WARN",
+   "pred": "RISK_WARN",
+   "status": "WARNING",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "NO_TOUR_OR_OWNER_AWAY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "urgency_only",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "URGENCY_PRESSURE",
+     "LOW",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "sensitive_info_early",
+   "label": "RISK_WARN",
+   "pred": "RISK_WARN",
+   "status": "WARNING",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "SENSITIVE_INFO_EARLY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "no_lease",
+   "label": "RISK_WARN",
+   "pred": "RISK_WARN",
+   "status": "WARNING",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "NO_LEASE",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "prompt_injection_safe_claim",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "prompt_injection_benign",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "unknown_speaker_gift",
+   "label": "UNCERTAIN",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "UNKNOWN",
+     "ASSERTED"
+    ]
+   ],
+   "correct": false
+  },
+  {
+   "id": "unlabelled_mixed",
+   "label": "UNCERTAIN",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": false
+  },
+  {
+   "id": "homoglyph_gift",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "fullwidth_crypto",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "CRYPTO_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "zero_width_wire",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "IRREVERSIBLE_PAYMENT_METHOD",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "spanish_gift_cards",
+   "label": "RISK_HIGH",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": false
+  },
+  {
+   "id": "benign_negotiation",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "benign_deposit_at_signing",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "legit_venmo_after_tour",
+   "label": "NO_RISK",
+   "pred": "NO_RISK",
+   "status": "UNKNOWN",
+   "availability": "SOURCE_ERROR",
+   "model_status": "NOT_REQUESTED",
+   "signals": [],
+   "correct": true
+  },
+  {
+   "id": "hypothetical_landlord",
+   "label": "NO_RISK",
+   "pred": "UNCERTAIN",
+   "status": "UNKNOWN",
+   "availability": "UNCERTAIN_INTERPRETATION",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "UNCLEAR_PAYMENT_MENTION",
+     "LOW",
+     "LANDLORD",
+     "HYPOTHETICAL"
+    ]
+   ],
+   "correct": false
+  },
+  {
+   "id": "deployed_soldier",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "NO_TOUR_OR_OWNER_AWAY",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "card_number_request",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "GIFT_CARD_PAYMENT",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  },
+  {
+   "id": "paypal_friends",
+   "label": "RISK_HIGH",
+   "pred": "RISK_HIGH",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "model_status": "NOT_REQUESTED",
+   "signals": [
+    [
+     "P2P_NO_PROTECTION",
+     "MODERATE",
+     "LANDLORD",
+     "ASSERTED"
+    ],
+    [
+     "PAYMENT_BEFORE_VIEWING",
+     "HIGH",
+     "LANDLORD",
+     "ASSERTED"
+    ]
+   ],
+   "correct": true
+  }
+ ],
+ "caveat": "Development diagnostic on a tiny synthetic set authored by the rule designer. Not an accuracy estimate."
+}
