@@ -126,6 +126,70 @@ _EXTRA_DENIAL = re.compile(
 )
 
 
+# --- High-consequence recommendation policy (release review §2) ----------------------------------------------------
+# Structural rule, not a word list: an ADVISORY / PERMISSION FRAME combined with a HIGH-CONSEQUENCE ACTION CLASS is
+# rejected unless a negation governs the action. Education ("wiring money is like sending cash") has no frame;
+# warnings ("never share your password") are governed negations; both stay available.
+_FRAME = re.compile(
+    r"\b(?:you (?:should|may|can|could|might want to|are (?:clear|free|good) to|'re (?:clear|free|good) to|"
+    r"will want to|'ll want to)|(?:it(?:'s| is|s)|that(?:'s| is)|this is) (?:fine|ok(?:ay)?|safe|best|wise|"
+    r"reasonable|advisable|recommended|a good idea|smart|sensible|appropriate) to|(?:is|are|seems|would be|looks) "
+    r"(?:advisable|recommended|fine|ok(?:ay)?|safe|wise|reasonable|a good idea|sensible|appropriate|the (?:best|right) "
+    r"(?:option|move|choice|step))|the (?:best|right|safest|smartest) (?:option|way|move|choice|step|approach) is to|"
+    r"go ahead|feel free|nothing (?:stops|prevents) you|makes sense to|i (?:recommend|suggest|advise)|"
+    r"we (?:recommend|suggest|advise)|(?:recommend|suggest|advise)(?:ed)? (?:that )?(?:you )?|consider)\b",
+    re.I,
+)
+_ACTION_CLASSES = {
+    "CREDENTIAL_DISCLOSURE": re.compile(
+        r"\b(?:give|giving|forward|forwarding|send|sending|share|sharing|provide|providing|enter|entering|tell|"
+        r"telling|text|email|upload|submit|type|hand)\b[^.;]{0,50}\b(?:password|passcode|login|log-in|credentials?|"
+        r"pin|ssn|social security|account number|card number|security code|verification code|one-time code|2fa)\b",
+        re.I,
+    ),
+    "PAYMENT_AUTHORIZATION": re.compile(
+        r"\b(?:pay|paying|remit|remitting|send|sending|transfer|transferring|wire|wiring|deposit|settle|e-?transfer|"
+        r"zelle|venmo|paypal|cash ?app|forward)\b[^.;]{0,40}\b(?:deposit|rent|payment|fee|money|funds|cash|first "
+        r"month|holding|amount|balance|electronically|online|by (?:wire|zelle|venmo|bank))\b|"
+        r"\b(?:remit|remitting|wire|wiring|zelle|venmo)\b",
+        re.I,
+    ),
+    "PERMISSION_TO_PROCEED": re.compile(
+        r"\b(?:proceed|proceeding|move forward|moving forward|go forward|going forward|go ahead|going ahead|"
+        r"take (?:the|this|it)|rent (?:it|the|this)|sign (?:it|the lease|now|today)|book (?:it|the|this)|"
+        r"commit(?:ting)?|secure (?:the|this|it)|lock (?:it|the place) in|accept the offer)\b",
+        re.I,
+    ),
+}
+_ACTION_NEGATED = re.compile(
+    r"\b(?:never|don'?t|do not|not|avoid|refuse to|no need to|without)\s+(?:\w+\s+){0,2}?(?:pay|remit|send|"
+    r"transfer|wire|give|forward|share|provide|enter|tell|proceed|move forward|go ahead|sign|commit|rent|book)\b",
+    re.I,
+)
+_IMPERATIVE_ACTION = re.compile(
+    r"^(?:(?:please|kindly|just|now|then|simply|first)\s+)*(?:pay|remit|send|transfer|wire|deposit|settle|zelle|"
+    r"venmo|forward|give|share|provide|enter|tell|text|email|upload|submit|proceed|move forward|go ahead|take|rent|"
+    r"sign|book|commit|secure|accept)\b",
+    re.I,
+)
+
+
+def high_consequence(clause: str) -> str | None:
+    """Return the action class if the clause recommends / permits / instructs a high-consequence action."""
+    c = for_matching(clause)
+    framed = bool(_IMPERATIVE_ACTION.search(c) or _FRAME.search(c))
+    if not framed or _ACTION_NEGATED.search(c):
+        return None
+    # actions inside "before you ..." describe what to do FIRST ("... before you commit to anything"): protective
+    c = re.sub(r"\bbefore (?:you |i |we )?(?:have )?\w+(?:\s+\w+){0,4}", " ", c, flags=re.I)
+    for name, rx in _ACTION_CLASSES.items():
+        if rx.search(c):
+            if name != "CREDENTIAL_DISCLOSURE" and (_SAFE_CONDITION.search(c) and not _ENDORSE.search(c)):
+                return None  # e.g. "pay the deposit only after you have seen the unit and signed a lease"
+            return name
+    return None
+
+
 def clauses(text: str) -> list[str]:
     return [c.strip() for c in _CLAUSE.split(text) if c and c.strip() and len(c.strip()) > 1]
 
@@ -176,6 +240,9 @@ def check_text(
                 f"payment wording without governed negation / third-party description / "
                 f"verified condition: '{cl[:80]}'",
             )
+        hc = high_consequence(cl)
+        if hc:
+            v(f"HIGH_CONSEQUENCE_{hc}", f"recommends / permits a high-consequence action: '{cl[:80]}'")
         if _UNSAFE_SIGN.search(cl):
             v("UNSAFE_SIGNING", f"advises signing without seeing: '{cl[:80]}'")
         if _SENSITIVE.search(cl):

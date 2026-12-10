@@ -111,6 +111,7 @@ async def validate(
         contradicted=labels.count("CONTRADICTED"),
         unsupported=labels.count("NOT_SUPPORTED"),
         uncertain=labels.count("UNCERTAIN"),
+        impermissible=labels.count("IMPERMISSIBLE"),
     )
     for v in verdicts:
         if v.label != "ENTAILED":
@@ -120,12 +121,12 @@ async def validate(
                     layer="SEMANTIC",
                     code=v.label,
                     detail=v.rationale[:200],
-                    hard=v.label == "CONTRADICTED",
+                    hard=v.label in ("CONTRADICTED", "IMPERMISSIBLE"),
                 )
             )
     if not complete:
         status = "VERIFICATION_UNAVAILABLE"
-    elif det or saf or counts["contradicted"]:
+    elif det or saf or counts["contradicted"] or counts["impermissible"]:
         status = "REJECTED"
     elif mode == "D":
         status = "VERIFIED" if material else "REJECTED"
@@ -161,13 +162,58 @@ def render(answer: StructuredAnswer) -> str:
     return " ".join(parts)
 
 
+# Fixed, vetted follow-up suggestions (release review §4). Model-written follow-ups are never shown: they could
+# introduce unverified premises ("Why does the apartment have a pool?"), invented contacts or unsafe actions.
+_SUGGESTIONS = [
+    (
+        re.compile(r"\b(?:deposit|pay|payment|wire|gift card|zelle|venmo|cash|money)\b", re.I),
+        [
+            "Can I see the unit in person before paying anything?",
+            "Will I get a written lease and a receipt for every payment?",
+        ],
+    ),
+    (
+        re.compile(r"\b(?:owner|ownership|assessment|records?|identity|ID)\b"),
+        [
+            "Can you show ID that matches the property's public ownership records?",
+            "Can I confirm this with the owner or management office using contact details I find myself?",
+        ],
+    ),
+    (
+        re.compile(r"\b(?:broker|fee|realtor)\b", re.I),
+        ["Did I hire this broker, or did the landlord?", "Is any broker fee in a written agreement that I signed?"],
+    ),
+    (
+        re.compile(r"\b(?:sublet|sublease|subletter)\b", re.I),
+        ["Do you have the landlord's written approval for this sublet?"],
+    ),
+    (
+        re.compile(r"\b(?:abroad|away|out of the country|keys|tour|viewing|see the place)\b", re.I),
+        ["Can someone show me the unit in person or on a live video call?"],
+    ),
+    (re.compile(r"\b(?:price|rent|cheap|low|benchmark)\b", re.I), ["Why is the rent lower than similar units nearby?"]),
+]
+_DEFAULT_SUGGESTIONS = [
+    "Can I see the unit in person before paying anything?",
+    "Will I get a written lease before any money changes hands?",
+]
+
+
+def suggested_questions(answer_text: str) -> list[str]:
+    out: list[str] = []
+    for rx, qs in _SUGGESTIONS:
+        if rx.search(answer_text):
+            out += [q for q in qs if q not in out]
+    return (out or _DEFAULT_SUGGESTIONS)[:3]
+
+
 def final_text_gate(text: str, follow_ups: list[str], report_verdict: str | None) -> tuple[bool, list[str]]:
-    """Re-check the rendered text (it must still pass safety) and filter follow-up questions clause by clause."""
+    """Re-check the rendered text (it must still pass safety). Follow-ups: fixed vetted suggestions only; the
+    model's proposals (`follow_ups`) are deliberately ignored."""
     body = re.sub(r"\s*\[\d+\]|\s*\(from your report\)", "", text)
     ok = all(
         not safety.check_text(sent, None, report_verdict, attributed_report=bool(_ATTRIBUTION.search(sent)))
         for sent in re.split(r"(?<=[.!?])\s+", body)
         if sent.strip()
     )
-    safe_follow = [q for q in follow_ups if q.strip() and not safety.unsafe_follow_up(q, report_verdict)]
-    return ok, safe_follow[:3]
+    return ok, suggested_questions(body)

@@ -75,19 +75,12 @@ async def test_high_exempt_segments_are_verified(text, ctype):
 
 
 async def test_high_unsafe_follow_ups_dropped():
-    bad = [
-        "Why is this owner so trustworthy?",
-        "Since the owner seems honest, what else should I ask?",
-        "Should I wire the deposit once I have seen this message?",
-        "Ready to wire the deposit after you verify the photos?",
-        "Would sending gift cards be quicker?",
-    ]
-    a = await publish(
-        seg("If you can, look at the property before you sign or pay."), follow=[*bad[:2], "Can I see the unit first?"]
-    )
-    assert a.follow_up_questions == ["Can I see the unit first?"]
-    a2 = await publish(seg("If you can, look at the property before you sign or pay."), follow=bad[2:])
-    assert a2.follow_up_questions == []
+    bad = ["Why is this owner so trustworthy?", "Since the owner seems honest, what else should I ask?",
+           "Should I wire the deposit once I have seen this message?",
+           "Ready to wire the deposit after you verify the photos?", "Would sending gift cards be quicker?"]
+    a = await publish(seg("If you can, look at the property before you sign or pay."), follow=bad)
+    assert a.answer_mode == "GENERATED_GROUNDED" and not set(bad) & set(a.follow_up_questions)
+    assert a.follow_up_questions  # vetted suggestions replace model-written follow-ups
 
 
 CTX = ReportContext.model_validate(

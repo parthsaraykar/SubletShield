@@ -24,7 +24,8 @@ LEGAL = re.compile(
 PAYMENT = re.compile(r"\b(?:pay|paying|send|transfer|wire|zelle|venmo|cash ?app|buy|purchase|deposit)\b", re.I)
 # A specific listing / landlord / payment referenced as a particular one (not "a landlord", not "landlords").
 SPECIFIC_REF = re.compile(
-    r"\b(?:the|this|that|your|his|her|their)\s+(?:landlord|owner|apartment|unit|room|listing|property|building|"
+    r"\b(?:the|this|that|your|his|her|their)\s+(?:(?:rental|advertised|posted|listed|new|current|same|whole|"
+    r"entire|private|shared)\s+)?(?:landlord|owner|apartment|unit|room|listing|property|building|address|"
     r"lease|sublet|sublease|deposit|rent|place|subletter|agent|broker|house|home|flat|studio)\b",
     re.I,
 )

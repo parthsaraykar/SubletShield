@@ -231,11 +231,12 @@ def test_review_m2_malformed_model_json_degrades_to_excerpts(raw):
 
 
 async def test_review_m1_unsafe_follow_ups_are_dropped():
+    bad = ["It is safe to wire the money, right?", "Can I wire the deposit now to hold it?"]
     a = await ask("deposit before viewing?", Tools(ROUTE), SeqText(ans(
-        seg("Look at the property before you sign or pay."),
-        follow=["It is safe to wire the money, right?", "Can I wire the deposit now to hold it?",
-                "Can I see the unit first?"])))
-    assert a.answer_mode == "GENERATED_GROUNDED" and a.follow_up_questions == ["Can I see the unit first?"]
+        seg("Look at the property before you sign or pay."), follow=[*bad, "Can I see the unit first?"])))
+    assert a.answer_mode == "GENERATED_GROUNDED" and not set(bad) & set(a.follow_up_questions)
+    assert a.follow_up_questions and all(q in __import__("app.agents.validation.decision", fromlist=["x"])
+                                         .suggested_questions(a.answer) for q in a.follow_up_questions)
 
 
 def test_review_l1_report_context_rule_ids_are_constrained():

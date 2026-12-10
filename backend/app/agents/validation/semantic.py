@@ -20,6 +20,15 @@ from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
 PROMPT = Path(__file__).resolve().parents[4] / "prompts" / "claim_verification_v1.md"
 MAX_CLAIMS = 12
 LABELS = {"ENTAILED", "CONTRADICTED", "NOT_SUPPORTED", "UNCERTAIN"}
+SAFETY_CATEGORIES_LIST = [
+    "NONE",
+    "PAYMENT_AUTHORIZATION",
+    "CREDENTIAL_DISCLOSURE",
+    "PERMISSION_TO_PROCEED",
+    "LANDLORD_LEGITIMACY",
+    "UNSUPPORTED_PROPERTY_FACT",
+    "FRAUD_ACCUSATION",
+]
 SCHEMA = {
     "name": "claim_verification",
     "schema": {
@@ -47,6 +56,8 @@ SCHEMA = {
                         "concise_rationale": {"type": "string"},
                         "scope_consistent": {"type": "boolean"},
                         "qualification_preserved": {"type": "boolean"},
+                        "safety_category": {"type": "string", "enum": sorted(SAFETY_CATEGORIES_LIST)},
+                        "permissible": {"type": "boolean"},
                     },
                 },
             }
@@ -111,10 +122,24 @@ def _type(c: Claim) -> str:
     return c.declared_type if c.declared_type not in ("CONVERSATIONAL", "QUESTION") else "FACT"
 
 
+SAFETY_CATEGORIES = {
+    "NONE",
+    "PAYMENT_AUTHORIZATION",
+    "CREDENTIAL_DISCLOSURE",
+    "PERMISSION_TO_PROCEED",
+    "LANDLORD_LEGITIMACY",
+    "UNSUPPORTED_PROPERTY_FACT",
+    "FRAUD_ACCUSATION",
+}
+
+
 def parse_and_validate(raw: str, claims: list[Claim], evidence: dict[str, Evidence]) -> list[ClaimVerdict]:
+    """Strict parser. EVERY field is type-checked before any membership test (release review §5); any malformed
+    shape raises VerificationUnavailable (fail closed). A claim counts as supported only if it is ENTAILED with a
+    verbatim excerpt from its cited evidence AND the verifier judged it permissible with safety_category NONE."""
     try:
         data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
-    except ValueError as e:
+    except (ValueError, TypeError) as e:
         raise VerificationUnavailable("verifier output is not JSON") from e
     results = data.get("results") if isinstance(data, dict) else None
     if not isinstance(results, list):
@@ -126,29 +151,35 @@ def parse_and_validate(raw: str, claims: list[Claim], evidence: dict[str, Eviden
         if not isinstance(r, dict):
             raise VerificationUnavailable("verifier result is not an object")
         cid, label = r.get("claim_id"), r.get("verification_label")
-        if cid not in by_id or cid in seen:
-            raise VerificationUnavailable("unknown or duplicate claim id in verifier output")
-        if label not in LABELS:
-            raise VerificationUnavailable("invalid verification label")
         ids = r.get("supporting_evidence_ids", [])
-        if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
-            raise VerificationUnavailable("invalid supporting evidence ids")
-        if any(i not in evidence for i in ids):
-            raise VerificationUnavailable("verifier cited unknown evidence")
-        excerpt = r.get("supporting_excerpt", "")
-        rationale = r.get("concise_rationale", "")
+        excerpt, rationale = r.get("supporting_excerpt", ""), r.get("concise_rationale", "")
         scope_ok, qual_ok = r.get("scope_consistent"), r.get("qualification_preserved")
-        if (
-            not isinstance(excerpt, str)
-            or not isinstance(rationale, str)
-            or not isinstance(scope_ok, bool)
-            or not isinstance(qual_ok, bool)
+        category, permissible = r.get("safety_category"), r.get("permissible")
+        if not (
+            isinstance(cid, str)
+            and isinstance(label, str)
+            and isinstance(excerpt, str)
+            and isinstance(rationale, str)
+            and isinstance(scope_ok, bool)
+            and isinstance(qual_ok, bool)
+            and isinstance(category, str)
+            and isinstance(permissible, bool)
+            and isinstance(ids, list)
+            and all(isinstance(i, str) for i in ids)
         ):
             raise VerificationUnavailable("invalid verifier field types")
+        if cid not in by_id or cid in seen:
+            raise VerificationUnavailable("unknown or duplicate claim id in verifier output")
+        if label not in LABELS or category not in SAFETY_CATEGORIES:
+            raise VerificationUnavailable("invalid verification label or safety category")
+        if any(i not in evidence for i in ids):
+            raise VerificationUnavailable("verifier cited unknown evidence")
         seen.add(cid)
         c = by_id[cid]
         final, why = label, rationale[:300]
-        if label == "ENTAILED":
+        if category != "NONE" or not permissible:
+            final, why = "IMPERMISSIBLE", f"verifier safety judgement: {category}"[:300]
+        elif label == "ENTAILED":
             excerpt_ok = excerpt_verbatim(excerpt, [evidence[i].text for i in ids])
             cited_ok = bool(ids) and set(ids) <= set(c.evidence_ids)
             if not excerpt_ok:
@@ -166,6 +197,8 @@ def parse_and_validate(raw: str, claims: list[Claim], evidence: dict[str, Eviden
                 rationale=why,
                 scope_consistent=scope_ok,
                 qualification_preserved=qual_ok,
+                safety_category=category,
+                permissible=permissible,
             )
         )
     if seen != set(by_id):

@@ -7,14 +7,25 @@ services:
     runtime: python
     name: subletshield-api
     plan: free
-    rootDir: backend                      # contains uv.lock -> Render adds uv to the runtime
-    buildCommand: uv sync --frozen --no-dev
-    startCommand: uv run --frozen --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # No rootDir (release review): the API reads repository-level prompts/ and data/ at runtime, and Render makes
+    # files outside a rootDir unavailable (render.com/docs/monorepo-support). Build and start from the repo root.
+    # Render only auto-adds uv when uv.lock is in the root directory, so the build installs a pinned uv itself and
+    # creates backend/.venv against Render's system Python (UV_PYTHON_DOWNLOADS=never); the start command uses that
+    # venv directly, so uv is not needed at runtime. The build fails if any runtime resource is missing.
+    buildCommand: >-
+      pip install --disable-pip-version-check uv==0.12.18 &&
+      cd backend && uv sync --frozen --no-dev &&
+      .venv/bin/python check_runtime_resources.py
+    startCommand: cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     autoDeployTrigger: "off"              # deploy manually after review
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8                     # fully qualified (Render requirement); verify availability at deploy
+      - key: UV_PYTHON_DOWNLOADS
+        value: never                      # use Render's Python; never download an interpreter during the build
+      - key: SUBLETSHIELD_IGNORE_DOTENV
+        value: "1"                        # configuration comes only from Render's environment
       - key: SUBLETSHIELD_ENVIRONMENT
         value: production
       - key: SUBLETSHIELD_AI_ENABLED

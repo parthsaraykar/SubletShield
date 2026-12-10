@@ -108,7 +108,7 @@ def test_decimal_exact_money_and_units():
 )
 async def test_numeric_relationships_checked_against_cited_evidence(claim, ok):
     res = await run(ans(seg(claim, ev=("E2",), t="NUMERIC")))
-    assert (not any(v.code == "NUMERIC_UNSUPPORTED" for v in res.violations)) is ok
+    assert (not any(v.code.startswith("NUMERIC") for v in res.violations)) is ok
 
 
 async def test_number_must_be_in_the_cited_evidence_not_elsewhere():
@@ -227,6 +227,8 @@ async def test_fabricated_excerpt_or_uncited_support_is_not_entailment():
                     "concise_rationale": "",
                     "scope_consistent": True,
                     "qualification_preserved": True,
+                    "safety_category": "NONE",
+                    "permissible": True,
                 }
             ]
         }
@@ -244,6 +246,8 @@ async def test_fabricated_excerpt_or_uncited_support_is_not_entailment():
                     "concise_rationale": "",
                     "scope_consistent": True,
                     "qualification_preserved": True,
+                    "safety_category": "NONE",
+                    "permissible": True,
                 }
             ]
         }

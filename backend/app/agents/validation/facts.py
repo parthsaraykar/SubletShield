@@ -133,14 +133,87 @@ _CHECK_NAMES = {
 }
 
 
+# --- Role-bound monetary values and direction-aware ratios (release review §3) ------------------------------------
+_ROLE_WORDS = [
+    ("BENCHMARK", re.compile(r"\b(?:benchmark|hud|safmr|fair market|median|typical|comparable|area average)\b", re.I)),
+    ("DEPOSIT", re.compile(r"\b(?:deposit|security deposit)\b", re.I)),
+    ("FEE", re.compile(r"\b(?:fee|broker fee|application fee)\b", re.I)),
+    ("RENT", re.compile(r"\b(?:rent|asking|advertised|listed price|price)\b", re.I)),
+]
+_MONEY_TOKEN = re.compile(rf"\$\s?({_N})|({_N})\s?(?:dollars?|usd)\b", re.I)
+_RATIO = re.compile(rf"({_N})\s?(?:%|percent)\s+(?:of|below|above|under|over|than)\b((?:\s+\S+){{1,6}})", re.I)
+
+
+def _role_of(text: str, start: int, end: int) -> str | None:
+    """Nearest role word within 6 words before or 4 words after the value (ties prefer the preceding word)."""
+    before = text[:start].split()[-6:]
+    after = text[end:].split()[:4]
+    # a role word binds only to its NEAREST value: stop at any intervening money token
+    for k in range(len(before) - 1, -1, -1):
+        if re.search(r"\$|\d[\d,]*(?:\.\d+)?\s*(?:dollars?|usd)", before[k], re.I):
+            before = before[k + 1 :]
+            break
+    for k, w in enumerate(after):
+        if re.search(r"\$", w):
+            after = after[:k]
+            break
+    best: tuple[int, str] | None = None
+    for dist, word in enumerate(reversed(before), start=1):
+        for role, rx in _ROLE_WORDS:
+            if rx.search(word) and (best is None or dist < best[0]):
+                best = (dist, role)
+    for dist, word in enumerate(after, start=1):
+        for role, rx in _ROLE_WORDS:
+            if rx.search(word) and (best is None or dist < best[0]):
+                best = (dist, role)
+    return best[1] if best else None
+
+
+def role_values(text: str) -> set[tuple[str | None, Decimal]]:
+    out: set[tuple[str | None, Decimal]] = set()
+    for m in _MONEY_TOKEN.finditer(text):
+        v = _dec(m.group(1) or m.group(2))
+        if v is not None:
+            out.add((_role_of(text, m.start(), m.end()), v))
+    return out
+
+
+def _subject_role(text: str, upto: int) -> str | None:
+    words = text[:upto].split()[-8:]
+    for word in reversed(words):
+        for role, rx in _ROLE_WORDS:
+            if rx.search(word):
+                return role
+    return None
+
+
+def _ratio_ok(claim: str, ev_roles: set[tuple[str | None, Decimal]], ev_q: set[tuple[str, Decimal]]) -> list[str]:
+    """Every percentage must be either stated in the evidence with the same role relationship, or computed
+    DIRECTIONALLY from role-bound evidence values (numerator role / denominator role)."""
+    problems = []
+    for m in _PCT.finditer(claim):
+        pct = _dec(m.group(1))
+        rm = _RATIO.match(claim, m.start())
+        num_role = _subject_role(claim, m.start())
+        den_role = None
+        if rm:  # first role word within the next words after "of" ("55% of the $4,380 benchmark")
+            tail = rm.group(2)
+            hits = [(mm.start(), r) for r, rx in _ROLE_WORDS for mm in [rx.search(tail)] if mm]
+            den_role = min(hits)[1] if hits else None
+        explicit = ("PERCENT", pct) in ev_q
+        if num_role and den_role:
+            nums = [v for r, v in ev_roles if r == num_role]
+            dens = [v for r, v in ev_roles if r == den_role and v > 0]
+            computed = any(abs(n / d * 100 - pct) <= Decimal("0.5") for n in nums for d in dens)
+            if not computed:
+                problems.append(f"{pct}% is not {num_role.lower()} / {den_role.lower()} in the cited evidence")
+        elif not explicit:
+            problems.append(f"{pct}% relationship cannot be verified deterministically")
+    return problems
+
+
 def _grounded(q: tuple[str, Decimal], ev_q: set[tuple[str, Decimal]]) -> bool:
-    unit, v = q
-    if q in ev_q:
-        return True
-    if unit == "PERCENT":  # a percentage computed from two cited amounts
-        amounts = [val for u, val in ev_q if u == "MONEY" and val > 0]
-        return any(abs(a / b * 100 - v) <= Decimal("0.5") for a in amounts for b in amounts if a != b)
-    return False
+    return q in ev_q  # same unit and exact value; percentages are handled by _ratio_ok
 
 
 def check_claims(
@@ -168,9 +241,20 @@ def check_claims(
         kinds = {e.kind for e in cited}
         ev_text = " ".join(e.text for e in cited)
         ev_q = set().union(*(quantities(e.text) for e in cited))
+        ev_roles = set().union(*(role_values(e.text) for e in cited))
         for q in sorted(quantities(c.text), key=str):
-            if not _grounded(q, ev_q):
+            if q[0] != "PERCENT" and not _grounded(q, ev_q):
                 v("NUMERIC_UNSUPPORTED", f"{q[0].lower()} {q[1]} not found in the cited evidence")
+        for role, val in role_values(c.text):  # a value must keep its semantic role (no swapped fields)
+            bound = {r for r, x in ev_roles if x == val}
+            if role is not None and bound and role not in bound and None not in bound:
+                v(
+                    "NUMERIC_ROLE_MISMATCH",
+                    f"${val} is the {'/'.join(sorted(b.lower() for b in bound if b))} in "
+                    f"the evidence, not the {role.lower()}",
+                )
+        for problem in _ratio_ok(c.text, ev_roles, ev_q):
+            v("NUMERIC_RELATIONSHIP_UNVERIFIED", problem)
         for r in _ROMAN.findall(c.text):
             if r not in ev_text:
                 v("NUMERIC_UNSUPPORTED", f"numeral {r} not found in the cited evidence")

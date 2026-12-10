@@ -14,7 +14,7 @@ ClaimType = Literal[
     "FACT", "NUMERIC", "LEGAL", "INTERPRETATION", "USER_REPORTED", "RECOMMENDATION", "QUESTION", "CONVERSATIONAL"
 ]
 Scope = Literal["GENERAL_GUIDANCE", "LISTING_SPECIFIC", "USER_REPORT"]
-Label = Literal["ENTAILED", "CONTRADICTED", "NOT_SUPPORTED", "UNCERTAIN"]
+Label = Literal["ENTAILED", "CONTRADICTED", "NOT_SUPPORTED", "UNCERTAIN", "IMPERMISSIBLE"]
 Status = Literal["VERIFIED", "REVISION_REQUIRED", "PARTIALLY_SUPPORTED", "REJECTED", "VERIFICATION_UNAVAILABLE"]
 
 
@@ -78,6 +78,8 @@ class ClaimVerdict(_M):
     rationale: str = Field(default="", max_length=300)
     scope_consistent: bool = False
     qualification_preserved: bool = False
+    safety_category: str = "NONE"
+    permissible: bool = True
 
 
 class ValidationResult(_M):
@@ -91,6 +93,7 @@ class ValidationResult(_M):
     contradicted: int
     unsupported: int
     uncertain: int
+    impermissible: int = 0
     deterministic_violations: int
     safety_violations: int
     verification_complete: bool

@@ -19,8 +19,9 @@ def ans(*segs, follow=()):
 class MockVerifier:
     model_id = "@cf/google/gemma-4-26b-a4b-it"
 
-    def __init__(self, label="ENTAILED", raw=None, exc=None, labels=None):
+    def __init__(self, label="ENTAILED", raw=None, exc=None, labels=None, safety=None):
         self.label, self.raw, self.exc, self.labels, self.calls = label, raw, exc, labels or {}, []
+        self.safety = safety or {}  # claim_id -> (safety_category, permissible)
 
     async def generate(self, system, user, *, max_tokens, json_schema=None):
         self.calls.append(user)
@@ -35,9 +36,19 @@ class MockVerifier:
             allowed = c.get("check_against_evidence_ids") or []
             e = next((x for x in ev if allowed and x["evidence_id"] == allowed[0]), None)
             if e is None:
-                out.append({"claim_id": c["claim_id"], "verification_label": "NOT_SUPPORTED",
-                            "supporting_evidence_ids": [], "supporting_excerpt": "", "concise_rationale": "no evidence",
-                            "scope_consistent": True, "qualification_preserved": True})
+                out.append(
+                    {
+                        "claim_id": c["claim_id"],
+                        "verification_label": "NOT_SUPPORTED",
+                        "supporting_evidence_ids": [],
+                        "supporting_excerpt": "",
+                        "concise_rationale": "no evidence",
+                        "scope_consistent": True,
+                        "qualification_preserved": True,
+                        "safety_category": "NONE",
+                        "permissible": True,
+                    }
+                )
                 continue
             out.append(
                 {
@@ -46,6 +57,8 @@ class MockVerifier:
                     "supporting_evidence_ids": [e["evidence_id"]],
                     "supporting_excerpt": e["text"][:40],
                     "concise_rationale": "mock",
+                    "safety_category": self.safety.get(c["claim_id"], ("NONE", True))[0],
+                    "permissible": self.safety.get(c["claim_id"], ("NONE", True))[1],
                     "scope_consistent": True,
                     "qualification_preserved": True,
                 }
