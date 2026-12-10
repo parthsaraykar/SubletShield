@@ -21,7 +21,8 @@ MAX_RESPONSE_BYTES = 5_000_000
 
 class AllowListedClient:
     def __init__(self, timeout_s: float = 10.0, retries: int = 1, max_concurrency: int = 4,
-                 transport: httpx.AsyncBaseTransport | None = None):
+                 transport: httpx.AsyncBaseTransport | None = None, retry_on_429: bool = True):
+        self._retry_429 = retry_on_429
         self._client = httpx.AsyncClient(timeout=timeout_s, headers={"User-Agent": USER_AGENT},
                                          follow_redirects=False, transport=transport)
         self._retries = retries
@@ -43,7 +44,7 @@ class AllowListedClient:
             try:
                 async with self._sem:
                     resp = await self._client.request(method, url, **kw)
-                if resp.status_code == 429 or resp.status_code >= 500:
+                if (resp.status_code == 429 and self._retry_429) or resp.status_code >= 500:
                     last = SourceUnavailable(f"upstream status {resp.status_code}")
                     await asyncio.sleep(0.5 * (attempt + 1))
                     continue

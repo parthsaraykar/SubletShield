@@ -56,3 +56,11 @@ Title "Rental Listing Scams | Consumer Advice"; no "Last updated" label, date "J
 - "Dealing with a private landlord? Search city or county tax assessment websites to learn who owns a property, then check the landlord's ID to be sure it matches the records."
 - Report to local law enforcement, the listing website, the FTC at ReportFraud.ftc.gov and your state attorney general.
 - NOT ON PAGE: mailing keys; the word "lease".
+
+## Cloudflare Workers AI request/response schemas (fetched 2026-12-10 via WebFetch, model pages + sync-input/output.json)
+- gpt-oss-20b input: oneOf {prompt,...} or {messages,...}; fields incl. `response_format` {type: json_object|json_schema, json_schema}, `tools`, `max_tokens` (default 256), `temperature` (default 0.6). Output schema: `{"type":"object"}` only — **output shape NOT documented**; no `usage` documented.
+- llama-3.2-11b-vision-instruct input schema: `prompt` (required), `image` (array of 0-255 ints or binary string; "Deprecated, use image as a part of messages now."), `max_tokens`, `temperature`... No `messages` property in schema although examples use messages; image-in-messages format NOT documented. Output: `response` (string), `tool_calls`. `usage` NOT documented. One-time `{"prompt":"agree"}` licence request required.
+- bge-small-en-v1.5 input: `text` (string or ≤100 strings), `pooling` mean|cls (default mean; "embeddings created with cls pooling are not compatible with embeddings generated with mean pooling"). Output: `shape`, `data` (array of vectors), `pooling`. Max 512 input tokens, 384 dimensions.
+- REST envelope example: {"result": {...}, "success": true, "errors": [], "messages": []}; token needs "Workers AI - Read" and "Workers AI - Edit".
+- Pricing page: Q "All limits reset daily at 00:00 UTC." Rates: gpt-oss-20b 18182/27273 neurons per M in/out; 11b-vision 4410/61493; bge-small 1841.
+- "Workers AI also supports OpenAI compatible API endpoints for /v1/chat/completions and /v1/embeddings" (model coverage not stated).

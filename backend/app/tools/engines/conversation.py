@@ -47,6 +47,7 @@ from app.schemas.enums import (
 )
 from app.schemas.evidence import RiskIndicator
 from app.schemas.listing import ConversationTurn, ExtractedListing
+from app.security.redaction import redact
 from app.tools.engines.common import EngineContext, EvidenceBuilder
 
 TITLE = "Conversation red flags"
@@ -353,7 +354,9 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
                 t = by_id.get(f.turn_id)
                 if t is None or t.speaker == SpeakerRole.STUDENT:
                     continue
-                if normalize_text(f.excerpt) not in normalize_text(t.content) or len(f.excerpt.strip()) < 4:
+                ex = normalize_text(f.excerpt)
+                if len(ex) < 4 or (ex not in normalize_text(t.content)
+                                   and ex not in normalize_text(redact(t.content).text)):
                     continue  # invented quote -> rejected
                 sev = {"HIGH": Severity.HIGH, "MODERATE": Severity.MODERATE}.get(f.severity.upper(), Severity.LOW)
                 code = f.code if re.fullmatch(r"[A-Z0-9_]{2,60}", f.code) else "CONTEXTUAL_WARNING_SIGN"

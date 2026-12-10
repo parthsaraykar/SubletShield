@@ -220,8 +220,10 @@ def test_child_tables_follow_parent_ownership(db, users):
         # B sees nothing and cannot delete A's rows
         assert cb.execute("select count(*) from public.verification_results where analysis_id=%s", (aid,)).fetchone()[0] == 0
         assert cb.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 0
-        assert cb.execute("delete from public.evidence where analysis_id=%s", (aid,)).rowcount == 0
-        assert cb.execute("delete from public.verification_results where analysis_id=%s", (aid,)).rowcount == 0
+        with pytest.raises(errors.InsufficientPrivilege):  # Phase 2: no piecemeal deletion, even by the owner
+            ca.execute("delete from public.evidence where analysis_id=%s", (aid,))
+        with pytest.raises(errors.InsufficientPrivilege):
+            cb.execute("delete from public.verification_results where analysis_id=%s", (aid,))
         # cascading delete by owner
         ca.execute("delete from public.analyses where id=%s", (aid,))
         assert svc.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 0
@@ -245,8 +247,8 @@ def test_client_privileges_match_allowlist(db):
         ("authenticated", "knowledge_chunks", "SELECT"),
         ("authenticated", "profiles", "SELECT"), ("authenticated", "profiles", "INSERT"),
         ("authenticated", "analyses", "SELECT"), ("authenticated", "analyses", "DELETE"),
-        ("authenticated", "verification_results", "SELECT"), ("authenticated", "verification_results", "DELETE"),
-        ("authenticated", "evidence", "SELECT"), ("authenticated", "evidence", "DELETE"),
+        ("authenticated", "verification_results", "SELECT"),
+        ("authenticated", "evidence", "SELECT"),
         ("authenticated", "user_feedback", "SELECT"), ("authenticated", "user_feedback", "INSERT"),
     }
     with _admin(db) as c:
@@ -314,12 +316,13 @@ def test_function_hardening(db):
                                    has_function_privilege('service_role', p.oid, 'execute')
                               from pg_proc p where p.pronamespace = 'public'::regnamespace""").fetchall()
     by = {r[0]: r for r in rows}
-    assert set(by) == {"reserve_quota", "settle_quota", "purge_expired_analyses", "match_knowledge_chunks"}
+    assert set(by) == {"reserve_quota", "settle_quota", "purge_expired_analyses", "match_knowledge_chunks",
+                       "match_knowledge_chunks_v2", "search_knowledge_chunks_text"}
     for name, (_, config, secdef, anon, auth_, svc) in by.items():
         assert config == ['search_path=""'], (name, config)
         assert secdef is False  # no SECURITY DEFINER functions
         assert svc is True
-        if name == "match_knowledge_chunks":
+        if name.startswith(("match_knowledge_chunks", "search_knowledge")):
             assert anon and auth_
         else:
             assert not anon and not auth_, name
@@ -386,3 +389,47 @@ def test_exact_vector_search_without_ann_index(db):
         rows = c.execute("select content, distance from public.match_knowledge_chunks(%s::extensions.vector, 2)",
                          (str(q),)).fetchall()
     assert rows[0][0] == "chunk 1" and rows[0][1] == pytest.approx(0.0)
+
+
+def test_quota_day_is_utc(db):
+    with as_role(db, "service_role") as c:
+        key = f"global:utc_{uuid.uuid4().hex[:6]}"
+        c.execute("set timezone = 'Pacific/Kiritimati'")  # UTC+14: local date differs from UTC most of the day
+        c.execute("select public.reserve_quota(%s, 1, 10)", (key,))
+        day, utc = c.execute("select quota_day, (now() at time zone 'utc')::date from public.quota_counters "
+                             "where quota_key=%s", (key,)).fetchone()
+    assert day == utc
+
+
+def test_keyword_and_model_filtered_vector_search(db):
+    with _admin(db) as c:
+        doc = c.execute("select id from public.knowledge_documents limit 1").fetchone()[0]
+        v = [0.0] * 384
+        v[5] = 1.0
+        c.execute("insert into public.knowledge_chunks (document_id, chunk_index, content, embedding, embedding_model,"
+                  " embedding_pooling) values (%s, 300, 'Never pay with gift cards or wire transfers.', "
+                  "%s::extensions.vector, 'model-a', 'mean'), (%s, 301, 'Unrelated text about parking.', "
+                  "%s::extensions.vector, 'model-b', 'mean')", (doc, str(v), doc, str(v)))
+    with as_role(db, "anon") as c:
+        kw = c.execute("select content from public.search_knowledge_chunks_text('gift cards', 5)").fetchall()
+        assert kw and "gift cards" in kw[0][0]
+        rows = c.execute("select content from public.match_knowledge_chunks_v2(%s::extensions.vector, 'model-a', "
+                         "'mean', 5)", (str(v),)).fetchall()
+        assert [r[0] for r in rows] == ["Never pay with gift cards or wire transfers."]  # model-b never mixed in
+
+
+def test_postgres_quota_adapter_against_real_functions(db):
+    import asyncio
+
+    from app.quota import PostgresQuota
+    q = PostgresQuota(f"host={HOST} port={PORT} dbname={db}")
+    key = f"global:adapter_{uuid.uuid4().hex[:6]}"
+
+    async def go():
+        r1 = await q.reserve(key, 6, 10)
+        r2 = await q.reserve(key, 6, 10)
+        await q.settle(r1, 2)
+        r3 = await q.reserve(key, 6, 10)
+        return r1, r2, r3
+    r1, r2, r3 = asyncio.run(go())
+    assert r1 is not None and r2 is None and r3 is not None

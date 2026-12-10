@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_VERSION = "0.1.0-phase1"
@@ -20,6 +20,16 @@ class Settings(BaseSettings):
     trust_forwarded_for: bool = False  # enable only behind a trusted proxy (e.g. Render)
     boston_data_enabled: bool = True  # live City of Boston records (no credentials needed)
     rent_benchmarks_enabled: bool = True  # committed HUD SAFMR snapshot
+    # --- AI (Cloudflare Workers AI). Disabled unless explicitly enabled AND credentials are present. ---
+    ai_enabled: bool = False  # emergency switch: false -> all AI steps NOT_CONFIGURED
+    cloudflare_account_id: str | None = None
+    cloudflare_api_token: SecretStr | None = None
+    database_url: SecretStr | None = None  # server-side only (quota, knowledge base)
+    quota_strict: bool = True  # refuse model calls if the quota database is unavailable
+    ai_daily_neuron_limit: float = Field(default=8000, ge=0, le=10_000)  # margin under the 10,000/day free tier
+    ai_per_analysis_neuron_limit: float = Field(default=1500, ge=0)
+    ai_max_concurrency: int = Field(default=2, ge=1, le=10)
+    max_images_per_analysis: int = Field(default=4, ge=1, le=6)
 
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]

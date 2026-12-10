@@ -1,0 +1,219 @@
+"""Cloudflare Workers AI providers (REST API).
+
+Endpoint and envelope (verified on developers.cloudflare.com, 2026-12-10):
+  POST https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/run/{model}
+  Authorization: Bearer <token with Workers AI Read + Edit>
+  -> {"result": {...}, "success": true, "errors": [], "messages": []}
+
+Model I/O (see data/manifests/research/2026-12-10_official_docs_findings.md):
+  * @cf/openai/gpt-oss-20b: input `messages` + optional `response_format` / `tools`; the OUTPUT SHAPE IS NOT
+    DOCUMENTED, so `_extract_text` accepts only explicitly recognised shapes and raises otherwise.
+  * @cf/meta/llama-3.2-11b-vision-instruct: documented input is `prompt` + `image` (array of byte values; marked
+    deprecated in favour of messages, whose image format is undocumented). Output `response`. Requires a one-time
+    Meta licence acceptance by the account owner (not done automatically).
+  * @cf/baai/bge-small-en-v1.5: input `text` (≤100 strings), `pooling` ("mean" used everywhere — mean and cls
+    vectors are not compatible); output `data` (384-d vectors).
+Token usage is read from the response when present; otherwise estimated (≈4 characters per token) and labelled
+"estimated". Never JSON mode assumptions: structured outputs are validated by the caller.
+"""
+from __future__ import annotations
+
+import json
+import math
+from typing import Any
+
+from app.providers.base import (
+    ModelUsage,
+    QuotaExhausted,
+    SourceFailed,
+    SourceNotConfigured,
+    TextGeneration,
+    ToolCall,
+)
+from app.providers.http import AllowListedClient
+from app.quota import AnalysisBudget, InferenceBudget, estimate_neurons
+
+API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+TEXT_MODEL = "@cf/openai/gpt-oss-20b"
+VISION_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct"
+EMBED_MODEL = "@cf/baai/bge-small-en-v1.5"
+EMBED_DIMS = 384
+
+
+def _tokens(text: str) -> int:
+    return max(1, math.ceil(len(text) / 4))
+
+
+class CloudflareClient:
+    def __init__(self, account_id: str, api_token: str, http: AllowListedClient | None = None):
+        if not account_id or not api_token:
+            raise SourceNotConfigured()
+        self.account_id, self._token = account_id, api_token
+        # 429 from Workers AI means rate/daily limit: surface it (QuotaExhausted) instead of retrying.
+        self.http = http or AllowListedClient(timeout_s=45.0, retries=1, max_concurrency=2, retry_on_429=False)
+
+    async def run(self, model: str, payload: dict) -> dict:
+        resp = await self.http.request("POST", API.format(account=self.account_id, model=model),
+                                       headers={"Authorization": f"Bearer {self._token}"}, json=payload)
+        if resp.status_code in (401, 403):
+            raise SourceFailed("Workers AI authentication failed")
+        if resp.status_code == 429:
+            raise QuotaExhausted()
+        try:
+            body = resp.json()
+        except ValueError as e:
+            raise SourceFailed("malformed JSON from Workers AI") from e
+        if resp.status_code != 200 or not isinstance(body, dict) or not body.get("success"):
+            codes = [e.get("code") for e in (body.get("errors") or []) if isinstance(e, dict)] if isinstance(
+                body, dict) else []
+            raise SourceFailed(f"Workers AI error status={resp.status_code} codes={codes}")
+        result = body.get("result")
+        if not isinstance(result, dict):
+            raise SourceFailed("Workers AI result missing")
+        return result
+
+
+def _extract_text(result: dict) -> str:
+    """Recognised shapes only: {"response": str|dict}, OpenAI-style choices, Responses-style output items."""
+    r = result.get("response")
+    if isinstance(r, str):
+        return r
+    if isinstance(r, (dict, list)):
+        return json.dumps(r)
+    choices = result.get("choices")
+    if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+        msg = choices[0].get("message") or {}
+        if isinstance(msg.get("content"), str):
+            return msg["content"]
+    output = result.get("output")
+    if isinstance(output, list):
+        texts = [c.get("text") for item in output if isinstance(item, dict)
+                 for c in (item.get("content") or []) if isinstance(c, dict) and c.get("type") == "output_text"]
+        if texts and all(isinstance(t, str) for t in texts):
+            return "".join(texts)
+    raise SourceFailed("unrecognised Workers AI output shape")
+
+
+def _usage(result: dict, model: str, prompt: str, completion: str) -> tuple[ModelUsage, dict]:
+    u = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+    tin = u.get("prompt_tokens") or u.get("input_tokens")
+    tout = u.get("completion_tokens") or u.get("output_tokens")
+    measured = isinstance(tin, int) and isinstance(tout, int)
+    if not measured:
+        tin, tout = _tokens(prompt), _tokens(completion)
+    neurons = estimate_neurons(model, tin, tout)
+    usage = ModelUsage(model_id=model, input_tokens=tin, output_tokens=tout, estimated_neurons=neurons)
+    return usage, {"input_tokens": tin, "output_tokens": tout, "tokens_source": "reported" if measured else
+                   "estimated_chars_div_4", "neurons_estimate": neurons}
+
+
+class CloudflareTextGenerationProvider:
+    model_id = TEXT_MODEL
+
+    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget):
+        self.client, self.budget, self.analysis = client, budget, analysis
+
+    async def generate(self, system: str, user: str, *, max_tokens: int,
+                       json_schema: dict | None = None) -> TextGeneration:
+        payload: dict[str, Any] = {"messages": [{"role": "system", "content": system},
+                                                {"role": "user", "content": user}],
+                                   "max_tokens": max_tokens, "temperature": 0}
+        if json_schema is not None:
+            payload["response_format"] = {"type": "json_schema", "json_schema": json_schema}
+        est = estimate_neurons(self.model_id, _tokens(system + user), max_tokens)
+
+        async def call():
+            result = await self.client.run(self.model_id, payload)
+            text = _extract_text(result)
+            usage, rec = _usage(result, self.model_id, system + user, text)
+            return TextGeneration(text=text, usage=usage), usage.estimated_neurons, rec
+
+        return await self.budget.run(self.analysis, self.model_id, est, call)
+
+
+class CloudflareVisionProvider:
+    model_id = VISION_MODEL
+
+    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget):
+        self.client, self.budget, self.analysis = client, budget, analysis
+
+    async def describe(self, image_bytes: bytes, mime_type: str, instruction: str, *,
+                       max_tokens: int) -> TextGeneration:
+        payload = {"prompt": instruction, "image": list(image_bytes), "max_tokens": max_tokens, "temperature": 0}
+        # Image token cost is not documented; reserve pessimistically (≈1,600 tokens per image).
+        est = estimate_neurons(self.model_id, _tokens(instruction) + 1600, max_tokens)
+
+        async def call():
+            result = await self.client.run(self.model_id, payload)
+            text = _extract_text(result)
+            usage, rec = _usage(result, self.model_id, instruction, text)
+            rec["image_tokens"] = "unknown (not documented); reservation assumed 1600"
+            return TextGeneration(text=text, usage=usage), None if rec["tokens_source"] != "reported" else \
+                usage.estimated_neurons, rec
+
+        return await self.budget.run(self.analysis, self.model_id, est, call)
+
+
+class CloudflareEmbeddingProvider:
+    model_id = EMBED_MODEL
+    dimensions = EMBED_DIMS
+    pooling = "mean"
+
+    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget):
+        self.client, self.budget, self.analysis = client, budget, analysis
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        if not texts or len(texts) > 100:
+            raise ValueError("1-100 texts per request")
+        est = estimate_neurons(self.model_id, sum(_tokens(t) for t in texts), 0)
+
+        async def call():
+            result = await self.client.run(self.model_id, {"text": texts, "pooling": self.pooling})
+            data = result.get("data")
+            if (not isinstance(data, list) or len(data) != len(texts)
+                    or any(not isinstance(v, list) or len(v) != EMBED_DIMS for v in data)):
+                raise SourceFailed("unexpected embedding shape")
+            if result.get("pooling") not in (None, self.pooling):
+                raise SourceFailed("unexpected pooling")
+            return [[float(x) for x in v] for v in data], est, {"input_tokens_estimate": sum(map(_tokens, texts)),
+                                                                 "neurons_estimate": est}
+
+        return await self.budget.run(self.analysis, self.model_id, est, call)
+
+
+class CloudflareToolCallingProvider:
+    """Native tool selection via gpt-oss-20b `tools`. The caller passes an allow-list of tool schemas; any
+    returned call naming an unknown tool or with non-object arguments is discarded. Nothing is executed here."""
+
+    model_id = TEXT_MODEL
+
+    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget):
+        self.client, self.budget, self.analysis = client, budget, analysis
+
+    async def choose_tools(self, system: str, user: str, tools: list[dict], *, max_tokens: int) -> list[ToolCall]:
+        allowed = {t["name"] for t in tools}
+        payload = {"messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                   "tools": [{"type": "function", "function": t} for t in tools], "max_tokens": max_tokens,
+                   "temperature": 0}
+        est = estimate_neurons(self.model_id, _tokens(system + user + json.dumps(tools)), max_tokens)
+
+        async def call():
+            result = await self.client.run(self.model_id, payload)
+            raw = result.get("tool_calls")
+            if raw is None and isinstance(result.get("choices"), list) and result["choices"]:
+                raw = (result["choices"][0].get("message") or {}).get("tool_calls")
+            calls: list[ToolCall] = []
+            for c in raw or []:
+                fn = c.get("function", c) if isinstance(c, dict) else {}
+                name, args = fn.get("name"), fn.get("arguments")
+                if isinstance(args, str):
+                    try:
+                        args = json.loads(args)
+                    except ValueError:
+                        continue
+                if name in allowed and isinstance(args, dict):
+                    calls.append(ToolCall(name=name, arguments=args))
+            usage, rec = _usage(result, self.model_id, system + user, json.dumps(raw or []))
+            return calls, usage.estimated_neurons, rec
+
+        return await self.budget.run(self.analysis, self.model_id, est, call)
