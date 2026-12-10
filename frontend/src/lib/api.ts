@@ -8,6 +8,9 @@ export type CheckStatus = components["schemas"]["CheckStatus"];
 export type RiskVerdict = components["schemas"]["RiskVerdict"];
 export type EvidenceItem = components["schemas"]["EvidenceItem"];
 export type Citation = components["schemas"]["Citation"];
+export type ExtractionDraft = components["schemas"]["ExtractionDraft"];
+export type ReadyResponse = components["schemas"]["ReadyResponse"];
+export type ConversationTurn = components["schemas"]["ConversationTurn"];
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 
 /** Backend base URL, baked into the static build. Configure with NEXT_PUBLIC_API_BASE_URL. */
@@ -34,7 +37,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       signal: controller.signal,
-      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+      headers: init?.body instanceof FormData ? init?.headers : { "content-type": "application/json", ...(init?.headers ?? {}) },
     });
   } catch (e) {
     const aborted = e instanceof DOMException && e.name === "AbortError";
@@ -68,6 +71,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  ready: () => request<ReadyResponse>("/ready"),
+  extract: (form: FormData) => request<ExtractionDraft>("/api/v1/extractions", { method: "POST", body: form }),
   demoScenarios: () => request<DemoScenarioInfo[]>("/api/v1/demo-scenarios"),
   analyze: (body: AnalysisRequest) =>
     request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }),

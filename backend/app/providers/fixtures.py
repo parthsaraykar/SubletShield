@@ -136,9 +136,17 @@ class FixturePropertySource(_FixtureBase):
         o = self.scenario.property
         if o.outcome not in ("FOUND", "NOT_FOUND"):
             await _fail(o.outcome)
+        from datetime import UTC, datetime
+
+        from app.schemas.checks import Provenance
+        prov = Provenance(source_organization="Demonstration data (fictional)", dataset_id="demo-fixtures",
+                          resource_id=self.scenario.id, source_url="about:demo", record_id=o.record.parcel_id
+                          if o.record else None, retrieved_at=datetime.now(UTC).isoformat(timespec="seconds"),
+                          match_quality="FIXTURE", is_fixture=True)
         return PropertyLookup(
             status=LookupStatus(o.outcome), record=o.record, housing_issues=o.housing_issues,
-            source_name="Demonstration property records (fictional)", citation=FIXTURE_CITATION)
+            source_name="Demonstration property records (fictional)", citation=FIXTURE_CITATION,
+            match_level="BUILDING" if o.record else "NONE", candidate_count=1 if o.record else 0, provenance=prov)
 
 
 class FixtureRentSource(_FixtureBase):

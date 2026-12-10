@@ -1,0 +1,14 @@
+# LIVE end-to-end run (real Analyze Boston data; fictional messages) elapsed=2.19s
+verdict: LIKELY_SCAM rules: ['LS-1', 'CA-1', 'CA-3', 'CA-4', 'CA-5']
+PROPERTY     PASSED     AVAILABLE              This address matches a Boston property record (APT 7-30 UNITS). 10 housing-condition record(s) were found; the
+LANDLORD     UNKNOWN    PARTIAL                SubletShield could not independently verify that this person may rent out the unit. Your own verification step
+RENT         UNKNOWN    NOT_CONFIGURED         Rent benchmarks could not be retrieved. This data source is not configured in this deployment.
+IMAGE        UNKNOWN    NOT_CONFIGURED         Photos could not be checked for reuse. This data source is not configured in this deployment.
+CONVERSATION HIGH_RISK  AVAILABLE              The conversation contains strong scam warning signs.
+property: match_level BUILDING parcel 0503394000 land_use APT 7-30 UNITS housing_issues 10
+provenance: {'source_organization': 'City of Boston (Analyze Boston)', 'dataset_id': 'property-assessment', 'resource_id': 'ee73430d-96c0-423e-ad21-c4cfb54c8961', 'source_url': 'https://data.boston.gov/dataset/property-assessment', 'record_id': '0503394000', 'source_date': 'FY2026 (resource last modified 2026-05-22)', 'retrieved_at': '2026-12-10T17:47:35+00:00', 'match_quality': 'EXACT_NORMALIZED', 'limitations': ['Assessment records reflect ownership as of the fiscal-year snapshot and may be outdated.'], 'is_fixture': False}
+landlord: name_match NOT_COMPARABLE authorization_verified False
+conversation turns: [('LANDLORD', 'HIGH'), ('STUDENT', 'HIGH')]
+signals: [('NO_TOUR_OR_OWNER_AWAY', 'MODERATE', 'LANDLORD'), ('PAYMENT_BEFORE_VIEWING', 'HIGH', 'LANDLORD')]
+guidance: [('ftc_rental_listing_scams_note#2', 'NO_TOUR_OR_OWNER_AWAY'), ('ftc_rental_listing_scams_note#6', 'LANDLORD_UNVERIFIED')]
+trace: [('validate_submission', 'COMPLETED', 0.0), ('extract', 'COMPLETED', 3.6), ('validate_extraction', 'COMPLETED', 0.0), ('plan_investigation', 'COMPLETED', 0.0), ('check_conversation', 'COMPLETED', 2.0), ('check_property', 'COMPLETED', 628.0), ('check_rent', 'FAILED', 0.1), ('check_landlord', 'COMPLETED', 0.1), ('aggregate', 'COMPLETED', 0.3), ('assess_risk', 'COMPLETED', 0.1), ('retrieve_guidance', 'COMPLETED', 4.8), ('explain', 'COMPLETED', 0.0), ('finalize', 'COMPLETED', 0.0)]

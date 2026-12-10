@@ -146,6 +146,8 @@ class AnalysisReport(BaseModel):
         p = self.checks.property
         if p.matched_record:
             fixture_flags.append(p.matched_record.is_fixture)
+        if p.provenance:
+            fixture_flags.append(p.provenance.is_fixture)
         fixture_flags += [h.is_fixture for h in p.housing_issues]
         if self.checks.rent.benchmark:
             fixture_flags.append(self.checks.rent.benchmark.is_fixture)

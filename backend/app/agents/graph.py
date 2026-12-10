@@ -141,7 +141,9 @@ async def _guarded(node: str, coro, cls, s: InvestigationState) -> tuple[Any, li
 
     t0 = time.perf_counter()
     r = await _guard(coro, cls, s["engine_timeout_s"])
-    status = "FAILED" if r.error else "COMPLETED"
+    # FAILED only for real errors/timeouts; an unconfigured/unavailable source is reported as SKIPPED.
+    unavailable = r.availability.value in ("NOT_CONFIGURED", "QUOTA_EXHAUSTED", "UNSUPPORTED_GEOGRAPHY")
+    status = "SKIPPED" if unavailable else ("FAILED" if r.error else "COMPLETED")
     return r, _ev(node, t0, status, _check_detail(r))
 
 

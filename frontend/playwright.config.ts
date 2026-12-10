@@ -31,6 +31,8 @@ export default defineConfig({
         SUBLETSHIELD_CORS_ORIGINS: WEB,
         SUBLETSHIELD_RATE_LIMIT_PER_MINUTE: "200",
         SUBLETSHIELD_ENGINE_TIMEOUT_S: "2",
+        // Deterministic browser tests: no live network sources (real Boston data is covered by backend INT tests)
+        SUBLETSHIELD_BOSTON_DATA_ENABLED: "false",
       },
     },
     {

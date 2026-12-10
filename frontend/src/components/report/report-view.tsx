@@ -87,6 +87,42 @@ function CheckCard({ check, citations }: { check: AnyCheck; citations: Map<strin
             </ul>
           </div>
         )}
+        {"provenance" in check && check.provenance && (
+          <p className="text-xs text-muted-foreground" data-testid="provenance">
+            Source: {check.provenance.source_organization} · record {check.provenance.record_id ?? "—"} ·{" "}
+            {check.match_level === "UNIT" ? "unit-level match" : "building-level match"} · {check.provenance.match_quality.toLowerCase().replaceAll("_", " ")}
+            {" "}· retrieved {check.provenance.retrieved_at.slice(0, 10)}
+            {check.provenance.is_fixture ? " · demo data" : ""}
+          </p>
+        )}
+        {"user_reported_verification" in check && (check.user_reported_verification.owner_confirmed_independently || check.user_reported_verification.toured_in_person) && (
+          <p className="rounded-md border border-dashed px-3 py-2 text-xs" data-testid="user-reported">
+            <strong>You reported:</strong>{" "}
+            {[check.user_reported_verification.owner_confirmed_independently && "confirming with the owner/manager yourself",
+              check.user_reported_verification.toured_in_person && "touring in person"].filter(Boolean).join(" and ")}
+            . SubletShield has not verified this.
+          </p>
+        )}
+        {"turns" in check && check.turns.length > 0 && (
+          <details className="rounded-md border px-3 py-2" data-testid="turns">
+            <summary className="cursor-pointer font-medium">Messages as analysed ({check.turns.length})</summary>
+            <ul className="mt-2 space-y-1.5">
+              {check.turns.map((t) => (
+                <li key={t.id} className="text-sm">
+                  <span className={cn("mr-2 rounded px-1.5 py-0.5 text-xs font-semibold",
+                    t.speaker === "LANDLORD" ? "bg-slate-800 text-white" : t.speaker === "STUDENT" ? "bg-sky-100 text-sky-900" : "bg-slate-200 text-slate-800")}>
+                    {t.speaker === "STUDENT" ? "You" : t.speaker.toLowerCase()} · {t.attribution_confidence.toLowerCase()} confidence
+                  </span>
+                  {t.content}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Rules: {check.rules_status.toLowerCase()} · contextual AI: {check.model_status.toLowerCase().replaceAll("_", " ")}
+              {check.model_id ? ` (${check.model_id})` : ""}
+            </p>
+          </details>
+        )}
         {check.missing_information.length > 0 && (
           <p className="text-muted-foreground">
             <span className="font-medium text-foreground">Missing: </span>
@@ -169,12 +205,20 @@ export function ReportView({ report }: { report: AnalysisReport }) {
       )}
       {report.mode === "LIVE" && (
         <div role="note" className="rounded-lg border bg-muted/50 px-4 py-3 text-sm" data-testid="preview-banner">
-          <p className="font-semibold">Limited preview</p>
-          <p>
-            Public-record, rent and photo checks are not connected yet, so they show as “Not verified”. Today only
-            the conversation check and your own answers about the landlord are used — a landlord result marked
-            passed is based on your statement, not on records.
+          <p className="font-semibold">
+            {report.completeness.determined_checks < report.completeness.applicable_checks ? "Partial investigation" : "Live data"}
           </p>
+          <p>
+            This report used live sources where available. {report.completeness.unavailable_sources.length > 0 &&
+              `Unavailable: ${report.completeness.unavailable_sources.map((x) => x.split(":")[0]).join(", ")}. `}
+            Anything that could not be checked is shown as “Not verified”, never as passed.
+          </p>
+          {report.checks.conversation.model_status === "QUOTA_EXHAUSTED" && (
+            <p className="mt-1 font-medium" data-testid="quota-banner">Today’s free AI allowance is used up, so only rule-based conversation checks ran.</p>
+          )}
+          {["NOT_CONFIGURED", "FAILED"].includes(report.checks.conversation.model_status) && (
+            <p className="mt-1" data-testid="ai-unavailable">Contextual AI analysis was not available for this report.</p>
+          )}
         </div>
       )}
 
@@ -189,6 +233,9 @@ export function ReportView({ report }: { report: AnalysisReport }) {
           {report.headline}
         </h1>
         <p className="mt-2 text-sm leading-relaxed">{report.explanation}</p>
+        <p className="mt-2 text-xs opacity-70" data-testid="explanation-source">
+          Explanation: {report.explanation_source.startsWith("MODEL") ? "AI-written from the evidence and checked against it" : "standard text"}
+        </p>
       </div>
 
       <Section title="Evidence coverage" testId="completeness">
@@ -294,6 +341,38 @@ export function ReportView({ report }: { report: AnalysisReport }) {
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+
+      {report.guidance.length > 0 && (
+        <Section title="Official guidance related to these findings" testId="guidance">
+          <p className="text-sm text-muted-foreground">Retrieved from our guidance library. It explains warning signs; it does not prove anything about a specific person.</p>
+          <ul className="space-y-2">
+            {report.guidance.map((g) => {
+              const c = citations.get(g.citation_id);
+              return (
+                <li key={g.chunk_ref} className="rounded-md border bg-white px-3 py-2 text-sm">
+                  <p className="whitespace-pre-line">{g.passage.replace(/^#+ /gm, "")}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    — {c?.url ? <a className="underline" href={c.url} target="_blank" rel="noreferrer noopener">{c.title}</a> : c?.title}, {c?.publisher}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      )}
+
+      {report.execution_trace.length > 0 && (
+        <Section title="What was checked" testId="trace">
+          <details className="text-sm">
+            <summary className="cursor-pointer text-muted-foreground">Steps the investigation actually ran ({report.execution_trace.length})</summary>
+            <ol className="mt-2 list-decimal space-y-0.5 pl-5">
+              {report.execution_trace.map((t, i) => (
+                <li key={i}><code className="text-xs">{t.node}</code> — {t.status.toLowerCase()} ({t.duration_ms} ms){t.detail ? `: ${t.detail}` : ""}</li>
+              ))}
+            </ol>
+          </details>
         </Section>
       )}
 

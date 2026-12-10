@@ -42,6 +42,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/extractions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Extraction
+         * @description Read screenshots into a REVIEWABLE draft. Images are sanitized (type by content, pixel limits, metadata
+         *     stripped, resized), processed in memory and never stored. The draft is not an analysis: the user must confirm
+         *     the fields and then call /api/v1/analyses.
+         */
+        post: operations["create_extraction_api_v1_extractions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -109,10 +131,19 @@ export interface components {
             demo_scenario: string | null;
             /** Demonstration Notice */
             demonstration_notice: string | null;
+            /** Execution Trace */
+            execution_trace: components["schemas"]["TraceEvent"][];
             /** Explanation */
             explanation: string;
+            /**
+             * Explanation Source
+             * @default TEMPLATE
+             */
+            explanation_source: string;
             /** Fired Rules */
             fired_rules: components["schemas"]["FiredRule"][];
+            /** Guidance */
+            guidance: components["schemas"]["GuidancePassage"][];
             /** Headline */
             headline: string;
             input_summary: components["schemas"]["InputSummary"];
@@ -141,6 +172,31 @@ export interface components {
             /** Demo Scenario */
             demo_scenario?: string | null;
             listing?: components["schemas"]["ListingInput"] | null;
+        };
+        /**
+         * AnalysisStepStatus
+         * @enum {string}
+         */
+        AnalysisStepStatus: "COMPLETED" | "NOT_CONFIGURED" | "QUOTA_EXHAUSTED" | "FAILED" | "NOT_REQUESTED" | "SKIPPED";
+        /**
+         * AttributionConfidence
+         * @enum {string}
+         */
+        AttributionConfidence: "HIGH" | "MEDIUM" | "LOW";
+        /** Body_create_extraction_api_v1_extractions_post */
+        Body_create_extraction_api_v1_extractions_post: {
+            /** Chat Screenshots */
+            chat_screenshots?: string[];
+            /**
+             * Consent External Ai
+             * @description Explicit consent to send the images to Cloudflare Workers AI for reading. Without it nothing is sent to a model.
+             * @default false
+             */
+            consent_external_ai: boolean;
+            /** Listing Screenshots */
+            listing_screenshots?: string[];
+            /** Photos */
+            photos?: string[];
         };
         /**
          * CheckName
@@ -194,7 +250,7 @@ export interface components {
          *     supporting evidence for that check's own primary claim.
          * @enum {string}
          */
-        ClaimType: "PROPERTY_EXISTS" | "PROPERTY_USE_CONSISTENT" | "HOUSING_CONDITION_RECORD" | "ROLE_CONSISTENT_WITH_RECORDS" | "AUTHORIZATION_INDEPENDENTLY_CONFIRMED" | "RENT_NOT_ANOMALOUSLY_LOW" | "IMAGES_NOT_REUSED_ELSEWHERE" | "CONVERSATION_FREE_OF_SCAM_PATTERNS" | "PAYMENT_REQUEST_SAFE";
+        ClaimType: "PROPERTY_EXISTS" | "PROPERTY_USE_CONSISTENT" | "HOUSING_CONDITION_RECORD" | "ROLE_CONSISTENT_WITH_RECORDS" | "AUTHORIZATION_INDEPENDENTLY_CONFIRMED" | "RENT_NOT_ANOMALOUSLY_LOW" | "IMAGES_NOT_REUSED_ELSEWHERE" | "CONVERSATION_NO_WARNING_SIGNS_DETECTED" | "USER_REPORTED_VERIFICATION" | "PAYMENT_REQUEST_SAFE";
         /**
          * Contradiction
          * @description Two pieces of evidence (or a claim and a record) that disagree.
@@ -251,8 +307,14 @@ export interface components {
             limitations: string[];
             /** Missing Information */
             missing_information: string[];
+            /** Model Id */
+            model_id: string | null;
+            /** @default NOT_REQUESTED */
+            model_status: components["schemas"]["AnalysisStepStatus"];
             /** @description Highest indicator severity; None when no indicators. Not a probability. */
             readonly risk_severity: components["schemas"]["Severity"] | null;
+            /** @default NOT_REQUESTED */
+            rules_status: components["schemas"]["AnalysisStepStatus"];
             /** Signals */
             signals: components["schemas"]["ConversationSignal"][];
             status: components["schemas"]["CheckStatus"];
@@ -260,16 +322,56 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+            /** Turns */
+            turns: components["schemas"]["ConversationTurn"][];
         };
         /** ConversationSignal */
         ConversationSignal: {
             /** Code */
             code: string;
+            /**
+             * Context
+             * @default ASSERTED
+             */
+            context: string;
+            /**
+             * Detected By
+             * @default RULES
+             * @enum {string}
+             */
+            detected_by: "RULES" | "MODEL" | "RULES+MODEL" | "STRUCTURED_INPUT";
             /** Excerpt */
             excerpt: string | null;
             /** Guidance Citation Id */
             guidance_citation_id: string | null;
+            /** Legitimate Interpretation */
+            legitimate_interpretation: string | null;
             severity: components["schemas"]["Severity"];
+            /** @default UNKNOWN */
+            speaker: components["schemas"]["SpeakerRole"];
+            /** Turn Id */
+            turn_id: string | null;
+            /** Verification Recommendation */
+            verification_recommendation: string | null;
+        };
+        /**
+         * ConversationTurn
+         * @description One message of a conversation with explicit, uncertainty-aware speaker attribution.
+         */
+        ConversationTurn: {
+            /** Attribution Basis */
+            attribution_basis: string;
+            attribution_confidence: components["schemas"]["AttributionConfidence"];
+            /** Content */
+            content: string;
+            /** Id */
+            id: string;
+            /**
+             * Source Ref
+             * @description e.g. 'messages_text:line:3' or 'screenshot:2'
+             */
+            source_ref: string;
+            speaker: components["schemas"]["SpeakerRole"];
         };
         /** DemoScenarioInfo */
         DemoScenarioInfo: {
@@ -302,7 +404,7 @@ export interface components {
          * @description Why a check does or does not have evidence. Independent of status.
          * @enum {string}
          */
-        EvidenceAvailability: "AVAILABLE" | "PARTIAL" | "MISSING_USER_INPUT" | "SOURCE_NO_MATCH" | "SOURCE_UNAVAILABLE" | "SOURCE_ERROR" | "NOT_CONFIGURED" | "NO_SUITABLE_BENCHMARK" | "DECLARED_NOT_APPLICABLE";
+        EvidenceAvailability: "AVAILABLE" | "PARTIAL" | "MISSING_USER_INPUT" | "SOURCE_NO_MATCH" | "SOURCE_UNAVAILABLE" | "SOURCE_ERROR" | "NOT_CONFIGURED" | "NO_SUITABLE_BENCHMARK" | "DECLARED_NOT_APPLICABLE" | "UNSUPPORTED_GEOGRAPHY" | "AMBIGUOUS_MATCH" | "INSUFFICIENT_CONTENT" | "UNCERTAIN_INTERPRETATION" | "QUOTA_EXHAUSTED";
         /**
          * EvidenceCompleteness
          * @description Coverage of the checks that apply to this listing. Not a probability and not a confidence.
@@ -367,7 +469,7 @@ export interface components {
          * EvidenceQuality
          * @enum {string}
          */
-        EvidenceQuality: "OFFICIAL_RECORD" | "PUBLISHED_BENCHMARK" | "AUTHORITATIVE_GUIDANCE" | "DETERMINISTIC_RULE" | "SEARCH_SERVICE" | "USER_ATTESTATION" | "MODEL_INFERENCE";
+        EvidenceQuality: "OFFICIAL_RECORD" | "PUBLISHED_BENCHMARK" | "AUTHORITATIVE_GUIDANCE" | "DETERMINISTIC_RULE" | "SEARCH_SERVICE" | "USER_ATTESTATION" | "INDEPENDENT_VERIFICATION" | "MODEL_INFERENCE";
         /**
          * EvidenceRelevance
          * @enum {string}
@@ -378,6 +480,46 @@ export interface components {
          * @enum {string}
          */
         EvidenceStance: "SUPPORTS" | "CONTRADICTS" | "NEUTRAL";
+        /** ExtractedField */
+        ExtractedField: {
+            /** Name */
+            name: string;
+            /** Source Ref */
+            source_ref: string;
+            /** Source Text */
+            source_text: string;
+            /**
+             * Status
+             * @default MODEL_EXTRACTED_UNCONFIRMED
+             * @constant
+             */
+            status: "MODEL_EXTRACTED_UNCONFIRMED";
+            /** Value */
+            value: string | number | string[];
+        };
+        /** ExtractionDraft */
+        ExtractionDraft: {
+            /** Conversation Turns */
+            conversation_turns: components["schemas"]["ConversationTurn"][];
+            /**
+             * Dropped Fields
+             * @default 0
+             */
+            dropped_fields: number;
+            /** Fields */
+            fields: components["schemas"]["ExtractedField"][];
+            /** Images Processed */
+            images_processed: number;
+            /** Images Received */
+            images_received: number;
+            /** Limitations */
+            limitations: string[];
+            /** Model Id */
+            model_id: string | null;
+            /** Rejected Images */
+            rejected_images: string[];
+            status: components["schemas"]["AnalysisStepStatus"];
+        };
         /** FiredRule */
         FiredRule: {
             /** Description */
@@ -385,6 +527,24 @@ export interface components {
             effect: components["schemas"]["RiskVerdict"];
             /** Id */
             id: string;
+        };
+        /**
+         * GuidancePassage
+         * @description A retrieved passage of consumer guidance (RAG). Context about warning signs — never proof about a person.
+         */
+        GuidancePassage: {
+            /** Chunk Ref */
+            chunk_ref: string;
+            /** Citation Id */
+            citation_id: string;
+            /** Matched For */
+            matched_for: string;
+            /** Passage */
+            passage: string;
+            /** Retrieval Method */
+            retrieval_method: string;
+            /** Score */
+            score: number;
         };
         /** HealthResponse */
         HealthResponse: {
@@ -505,10 +665,22 @@ export interface components {
             /** Rental Type */
             rental_type: string;
         };
-        /** LandlordResult */
+        /**
+         * LandlordResult
+         * @description Separates four things that are easy to conflate: what the user reports, whether public ownership records
+         *     are consistent with the claimed role, whether SubletShield independently verified authorization, and identity
+         *     (never verified).
+         */
         LandlordResult: {
             /** Applicable */
             readonly applicable: boolean;
+            /**
+             * Authorization Independently Verified
+             * @default false
+             */
+            authorization_independently_verified: boolean;
+            /** Authorization Verification Method */
+            authorization_verification_method: string | null;
             availability: components["schemas"]["EvidenceAvailability"];
             /**
              * Check
@@ -556,6 +728,7 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+            user_reported_verification: components["schemas"]["VerificationSteps-Output"];
         };
         /**
          * LandlordRole
@@ -583,6 +756,8 @@ export interface components {
             bedrooms?: number | null;
             /** @default UNKNOWN */
             claimed_role: components["schemas"]["LandlordRole"];
+            /** Deposit Usd */
+            deposit_usd?: number | null;
             /**
              * Landlord Contacted
              * @description False means no contact yet (conversation check N/A).
@@ -600,18 +775,33 @@ export interface components {
             /** Listing Url */
             listing_url?: string | null;
             /**
+             * @description LANDLORD_ONLY if every pasted line was written by the landlord; FULL_CONVERSATION if both sides are included (unlabelled lines are then of unknown speaker).
+             * @default UNKNOWN
+             */
+            messages_source: components["schemas"]["MessagesSource"];
+            /**
              * Messages Text
-             * @description Pasted landlord conversation. Treated as untrusted data.
+             * @description Pasted conversation. Treated as untrusted data. Lines may be labelled 'Landlord:' / 'Me:' to attribute speakers.
              */
             messages_text?: string | null;
             /** Payment Requests */
             payment_requests?: components["schemas"]["PaymentRequest"][];
             /** @default UNSPECIFIED */
             rental_type: components["schemas"]["RentalType"];
-            verification_steps?: components["schemas"]["VerificationSteps"];
+            /**
+             * Utilities Included
+             * @description Whether advertised rent includes utilities.
+             */
+            utilities_included?: boolean | null;
+            verification_steps?: components["schemas"]["VerificationSteps-Input"];
             /** Zip Code */
             zip_code?: string | null;
         };
+        /**
+         * MessagesSource
+         * @enum {string}
+         */
+        MessagesSource: "LANDLORD_ONLY" | "FULL_CONVERSATION" | "UNKNOWN";
         /**
          * NameMatch
          * @enum {string}
@@ -671,6 +861,11 @@ export interface components {
             readonly applicable: boolean;
             availability: components["schemas"]["EvidenceAvailability"];
             /**
+             * Candidate Count
+             * @default 0
+             */
+            candidate_count: number;
+            /**
              * Check
              * @default PROPERTY
              * @constant
@@ -696,9 +891,16 @@ export interface components {
             indicators: components["schemas"]["RiskIndicator"][];
             /** Limitations */
             limitations: string[];
+            /**
+             * Match Level
+             * @default NONE
+             * @enum {string}
+             */
+            match_level: "UNIT" | "BUILDING" | "NONE";
             matched_record: components["schemas"]["PropertyRecord"] | null;
             /** Missing Information */
             missing_information: string[];
+            provenance: components["schemas"]["Provenance"] | null;
             /** @description Highest indicator severity; None when no indicators. Not a probability. */
             readonly risk_severity: components["schemas"]["Severity"] | null;
             status: components["schemas"]["CheckStatus"];
@@ -706,6 +908,32 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+        };
+        /** Provenance */
+        Provenance: {
+            /** Dataset Id */
+            dataset_id: string;
+            /**
+             * Is Fixture
+             * @default false
+             */
+            is_fixture: boolean;
+            /** Limitations */
+            limitations: string[];
+            /** Match Quality */
+            match_quality: string;
+            /** Record Id */
+            record_id: string | null;
+            /** Resource Id */
+            resource_id: string;
+            /** Retrieved At */
+            retrieved_at: string;
+            /** Source Date */
+            source_date: string | null;
+            /** Source Organization */
+            source_organization: string;
+            /** Source Url */
+            source_url: string;
         };
         /** ReadyResponse */
         ReadyResponse: {
@@ -733,8 +961,15 @@ export interface components {
             benchmark_date: string;
             /** Citation Id */
             citation_id: string | null;
+            /**
+             * Effective Date
+             * @description ISO date the benchmark takes effect
+             */
+            effective_date: string | null;
             /** Geography */
             geography: string;
+            /** Includes Utilities */
+            includes_utilities: boolean | null;
             /**
              * Is Fixture
              * @default false
@@ -746,8 +981,16 @@ export interface components {
             rental_type: components["schemas"]["RentalType"];
             /** Source */
             source: string;
+            /**
+             * Source Kind
+             * @default OTHER
+             * @enum {string}
+             */
+            source_kind: "HUD_SAFMR" | "ZILLOW_ZORI" | "OTHER";
             /** Statistic */
             statistic: string;
+            /** Zip Code */
+            zip_code: string | null;
         };
         /** RentResult */
         RentResult: {
@@ -806,6 +1049,11 @@ export interface components {
          *     authoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests).
          */
         RiskIndicator: {
+            /**
+             * Basis
+             * @description Identifiers of the underlying observations (e.g. 'turn:t3', 'payment_request:0', 'benchmark:hud', 'image_search'). Rules that require several independent findings use these to avoid counting the same or correlated observations twice.
+             */
+            basis: string[];
             /** Code */
             code: string;
             /** Description */
@@ -831,10 +1079,35 @@ export interface components {
          */
         Severity: "LOW" | "MODERATE" | "HIGH";
         /**
+         * SpeakerRole
+         * @enum {string}
+         */
+        SpeakerRole: "LANDLORD" | "STUDENT" | "THIRD_PARTY" | "UNKNOWN";
+        /**
+         * TraceEvent
+         * @description One executed workflow step. Never contains user text, conversation content or model reasoning.
+         */
+        TraceEvent: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Node */
+            node: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "COMPLETED" | "FAILED" | "SKIPPED";
+        };
+        /**
          * VerificationSteps
          * @description Things the user states they have done. These are user attestations, not verified facts.
          */
-        VerificationSteps: {
+        "VerificationSteps-Input": {
             /**
              * Owner Confirmed Independently
              * @description True if the user contacted the owner or management company using contact details obtained independently of the listing (e.g. public records), and they confirmed it.
@@ -842,6 +1115,19 @@ export interface components {
             owner_confirmed_independently?: boolean | null;
             /** Toured In Person */
             toured_in_person?: boolean | null;
+        };
+        /**
+         * VerificationSteps
+         * @description Things the user states they have done. These are user attestations, not verified facts.
+         */
+        "VerificationSteps-Output": {
+            /**
+             * Owner Confirmed Independently
+             * @description True if the user contacted the owner or management company using contact details obtained independently of the listing (e.g. public records), and they confirmed it.
+             */
+            owner_confirmed_independently: boolean | null;
+            /** Toured In Person */
+            toured_in_person: boolean | null;
         };
     };
     responses: never;
@@ -874,7 +1160,7 @@ export interface operations {
                     "application/json": components["schemas"]["AnalysisReport"];
                 };
             };
-            /** @description Bad Request */
+            /** @description Bad request */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -883,7 +1169,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Found */
+            /** @description Unknown demo scenario or path */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -892,7 +1178,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Request Entity Too Large */
+            /** @description Request body too large */
             413: {
                 headers: {
                     [name: string]: unknown;
@@ -901,7 +1187,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Unprocessable Entity */
+            /** @description Validation error */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -910,7 +1196,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Too Many Requests */
+            /** @description Rate limited */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -919,7 +1205,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Internal Server Error */
+            /** @description Internal error */
             500: {
                 headers: {
                     [name: string]: unknown;
@@ -946,6 +1232,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DemoScenarioInfo"][];
+                };
+            };
+        };
+    };
+    create_extraction_api_v1_extractions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_extraction_api_v1_extractions_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionDraft"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown demo scenario or path */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

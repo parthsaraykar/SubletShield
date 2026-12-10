@@ -68,6 +68,7 @@ test("limited-preview listing check runs the live path with no demo data", async
     "I'm out of the country so I can't show the apartment. Please pay the deposit with Apple gift cards today.",
   );
   await page.getByLabel("Address").fill("1 Real Street, Boston, MA");
+  await page.getByLabel("Who wrote these messages?").selectOption("LANDLORD_ONLY");
   await page.getByRole("checkbox", { name: /limited preview/ }).check();
   const resp = page.waitForResponse((r) => r.url().endsWith("/api/v1/analyses"));
   await page.getByTestId("run-listing").click();
@@ -104,4 +105,47 @@ test("network failure shows a recoverable error", async ({ page }) => {
   await page.getByTestId("run-demo").click();
   await expect(page.getByTestId("error")).toContainText("Could not reach the SubletShield server");
   await expect(page.getByTestId("report")).toHaveCount(0);
+});
+
+test("student questions are not attributed to the landlord", async ({ page }) => {
+  await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Check a listing/ }).click();
+  await page.getByLabel("Messages from the landlord").fill(
+    "Me: Can I pay with gift cards?\nLandlord: Absolutely not, please come view the property first.",
+  );
+  await page.getByLabel("Who wrote these messages?").selectOption("FULL_CONVERSATION");
+  await page.getByRole("checkbox", { name: /limited preview/ }).check();
+  const resp = page.waitForResponse((r) => r.url().endsWith("/api/v1/analyses"));
+  await page.getByTestId("run-listing").click();
+  const body = await (await resp).json();
+  expect(body.verdict).not.toBe("LIKELY_SCAM");
+  await page.getByTestId("turns").locator("summary").click();
+  await expect(page.getByTestId("turns")).toContainText("You · high confidence");
+  await expect(page.getByTestId("turns")).toContainText("landlord · high confidence");
+  await expect(page.getByTestId("ai-unavailable")).toBeVisible();
+  await page.screenshot({ path: `${SHOTS}/live-attribution-desktop.png`, fullPage: true });
+});
+
+test("screenshot upload requires consent and reports honest availability", async ({ page }) => {
+  await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Check a listing/ }).click();
+  await expect(page.getByTestId("availability")).toBeVisible();
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Listing screenshots").setInputFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
+  await page.getByTestId("read-screenshots").click();
+  await expect(page.getByTestId("extraction-draft")).toContainText("not requested");
+  await expect(page.getByTestId("extraction-draft")).toContainText("did not consent");
+  await page.getByRole("checkbox", { name: /Cloudflare Workers AI/ }).check();
+  await page.getByTestId("read-screenshots").click();
+  await expect(page.getByTestId("extraction-draft")).toContainText("not configured");
+});
+
+test("demo report shows guidance, provenance and the real execution trace", async ({ page }) => {
+  await runDemo(page, /Overseas 'owner'/);
+  await expect(page.getByTestId("guidance")).toContainText("Federal Trade Commission");
+  await expect(page.getByTestId("provenance")).toContainText("demo data");
+  await page.getByTestId("trace").locator("summary").click();
+  await expect(page.getByTestId("trace")).toContainText("assess_risk");
+  await expect(page.getByTestId("explanation-source")).toContainText("standard text");
 });
