@@ -64,7 +64,8 @@ Store secrets only in a git-ignored `backend/.env` (never commit) or in the host
 1. **Cloudflare Workers AI** (contextual conversation analysis, screenshot reading, explanations, embeddings)
    - In a Cloudflare account (Free plan), copy the Account ID.
    - Create an API token with **Workers AI — Read** and **Workers AI — Edit**.
-   - Set `SUBLETSHIELD_AI_ENABLED=true`, `SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID=…` and `SUBLETSHIELD_CLOUDFLARE_API_TOKEN=…`.
+   - Set `SUBLETSHIELD_AI_ENABLED` to `true`, and set `SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID` and
+     `SUBLETSHIELD_CLOUDFLARE_API_TOKEN` to your account ID and token.
    - **Meta licence (vision model only):** the account owner must accept it once by sending
      `{"prompt": "agree"}` to `@cf/meta/llama-3.2-11b-vision-instruct`. This is your decision, and I will not do it
      automatically.
