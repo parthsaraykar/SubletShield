@@ -1,0 +1,1 @@
+/dev/disk1s2   233Gi   194Gi    13Gi    94%    2.6M  137M    2%   /System/Volumes/Data

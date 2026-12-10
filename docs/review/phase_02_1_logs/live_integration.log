@@ -1,0 +1,15 @@
+2026-12-10T18:43:44Z
+============================= test session starts ==============================
+platform darwin -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/parthsaraykar/Desktop/SubletShield/backend/.venv/bin/python
+hypothesis profile 'default'
+rootdir: /Users/parthsaraykar/Desktop/SubletShield/backend
+configfile: pyproject.toml
+plugins: langsmith-0.16.10, anyio-4.16.0, hypothesis-6.170.40, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 10 items / 7 deselected / 3 selected
+
+tests/integration/test_boston_live.py::test_live_apartment_building PASSED [ 33%]
+tests/integration/test_boston_live.py::test_live_ambiguous_without_zip PASSED [ 66%]
+tests/integration/test_boston_live.py::test_live_outside_boston_not_queried PASSED [100%]
+
+======================= 3 passed, 7 deselected in 1.18s ========================
