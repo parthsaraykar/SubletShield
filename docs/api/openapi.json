@@ -195,6 +195,45 @@
         "title": "AttributionConfidence",
         "type": "string"
       },
+      "Body_create_extraction_api_v1_extractions_post": {
+        "properties": {
+          "chat_screenshots": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Chat Screenshots",
+            "type": "array"
+          },
+          "consent_external_ai": {
+            "default": false,
+            "description": "Explicit consent to send the images to Cloudflare Workers AI for reading. Without it nothing is sent to a model.",
+            "title": "Consent External Ai",
+            "type": "boolean"
+          },
+          "listing_screenshots": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Listing Screenshots",
+            "type": "array"
+          },
+          "photos": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          }
+        },
+        "title": "Body_create_extraction_api_v1_extractions_post",
+        "type": "object"
+      },
       "CheckName": {
         "enum": [
           "PROPERTY",
@@ -955,6 +994,129 @@
         ],
         "title": "EvidenceStance",
         "type": "string"
+      },
+      "ExtractedField": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source_ref": {
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_text": {
+            "maxLength": 300,
+            "title": "Source Text",
+            "type": "string"
+          },
+          "status": {
+            "const": "MODEL_EXTRACTED_UNCONFIRMED",
+            "default": "MODEL_EXTRACTED_UNCONFIRMED",
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "value",
+          "source_ref",
+          "source_text",
+          "status"
+        ],
+        "title": "ExtractedField",
+        "type": "object"
+      },
+      "ExtractionDraft": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_turns": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationTurn"
+            },
+            "title": "Conversation Turns",
+            "type": "array"
+          },
+          "dropped_fields": {
+            "default": 0,
+            "title": "Dropped Fields",
+            "type": "integer"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ExtractedField"
+            },
+            "title": "Fields",
+            "type": "array"
+          },
+          "images_processed": {
+            "title": "Images Processed",
+            "type": "integer"
+          },
+          "images_received": {
+            "title": "Images Received",
+            "type": "integer"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "rejected_images": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rejected Images",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnalysisStepStatus"
+          }
+        },
+        "required": [
+          "status",
+          "model_id",
+          "images_received",
+          "images_processed",
+          "rejected_images",
+          "fields",
+          "dropped_fields",
+          "conversation_turns",
+          "limitations"
+        ],
+        "title": "ExtractionDraft",
+        "type": "object"
       },
       "FiredRule": {
         "additionalProperties": false,
@@ -2685,6 +2847,97 @@
           }
         },
         "summary": "Demo Scenarios",
+        "tags": [
+          "analyses"
+        ]
+      }
+    },
+    "/api/v1/extractions": {
+      "post": {
+        "description": "Read screenshots into a REVIEWABLE draft. Images are sanitized (type by content, pixel limits, metadata\nstripped, resized), processed in memory and never stored. The draft is not an analysis: the user must confirm\nthe fields and then call /api/v1/analyses.",
+        "operationId": "create_extraction_api_v1_extractions_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_extraction_api_v1_extractions_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionDraft"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown demo scenario or path"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error"
+          }
+        },
+        "summary": "Create Extraction",
         "tags": [
           "analyses"
         ]

@@ -18,6 +18,7 @@ from starlette.types import ASGIApp
 from app.api.routes import router
 from app.config import APP_VERSION, Settings, get_settings
 from app.security.middleware import SecurityMiddleware, SlidingWindowLimiter
+from app.security.uploads import MAX_IMAGE_BYTES
 
 log = logging.getLogger("subletshield")
 
@@ -65,8 +66,10 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
     api = create_fastapi(settings)
     secured = SecurityMiddleware(api, max_body_bytes=settings.max_body_bytes,
                                  limiter=SlidingWindowLimiter(settings.rate_limit_per_minute),
-                                 rate_limited_paths=("/api/v1/analyses",),
-                                 trust_forwarded_for=settings.trust_forwarded_for)
+                                 rate_limited_paths=("/api/v1/analyses", "/api/v1/extractions"),
+                                 trust_forwarded_for=settings.trust_forwarded_for,
+                                 path_body_limits={"/api/v1/extractions":
+                                                   settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000})
     return CORSMiddleware(secured, allow_origins=settings.cors_origin_list(), allow_methods=["GET", "POST"],
                           allow_headers=["content-type"], expose_headers=["x-request-id"], max_age=600)
 

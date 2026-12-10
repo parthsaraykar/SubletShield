@@ -1,13 +1,14 @@
 """HTTP routes: health, readiness, demo scenario listing and analysis creation."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 
 from app.agents.pipeline import run_analysis
 from app.config import APP_VERSION, get_settings
+from app.extraction import ExtractionDraft, extract_from_images
 from app.providers.fixtures import load_scenarios
-from app.providers.registry import fixture_providers, live_providers, provider_status
+from app.providers.registry import fixture_providers, live_providers, provider_status, vision_provider
 from app.risk.engine import RULESET_VERSION
 from app.schemas.report import (
     AnalysisReport,
@@ -17,6 +18,7 @@ from app.schemas.report import (
     HealthResponse,
     ReadyResponse,
 )
+from app.security.uploads import MAX_IMAGE_BYTES, UploadRejected, sanitize_image
 
 router = APIRouter()
 # Explicit descriptions: FastAPI otherwise uses http.HTTPStatus phrases, which differ between Python versions
@@ -73,3 +75,35 @@ async def create_analysis(body: AnalysisRequest, request: Request) -> AnalysisRe
     return await run_analysis(body.listing, live_providers(), demo_scenario=None,
                               engine_timeout_s=settings.engine_timeout_s)
 
+
+
+@router.post("/api/v1/extractions", response_model=ExtractionDraft, responses=_ERRORS, tags=["analyses"])
+async def create_extraction(
+    request: Request,
+    consent_external_ai: bool = Form(False, description="Explicit consent to send the images to Cloudflare Workers "
+                                                        "AI for reading. Without it nothing is sent to a model."),
+    listing_screenshots: list[UploadFile] = File(default_factory=list),
+    chat_screenshots: list[UploadFile] = File(default_factory=list),
+    photos: list[UploadFile] = File(default_factory=list),
+) -> ExtractionDraft | JSONResponse:
+    """Read screenshots into a REVIEWABLE draft. Images are sanitized (type by content, pixel limits, metadata
+    stripped, resized), processed in memory and never stored. The draft is not an analysis: the user must confirm
+    the fields and then call /api/v1/analyses."""
+    settings = get_settings()
+    rid = request.scope.get("state", {}).get("request_id")
+    groups = [("listing_screenshot", listing_screenshots), ("chat_screenshot", chat_screenshots), ("photo", photos)]
+    total = sum(len(g) for _, g in groups)
+    if total == 0 or total > settings.max_images_per_analysis:
+        return JSONResponse(status_code=422, content={"error": {
+            "code": "validation_error", "request_id": rid,
+            "message": f"Upload between 1 and {settings.max_images_per_analysis} images."}})
+    accepted, rejected = [], []
+    for kind, files in groups:
+        for i, f in enumerate(files, start=1):
+            data = await f.read(MAX_IMAGE_BYTES + 1)
+            try:
+                accepted.append((kind, sanitize_image(data)))
+            except UploadRejected as e:
+                rejected.append(f"{kind} {i}: {e}")
+    return await extract_from_images(accepted, vision_provider() if consent_external_ai else None,
+                                     consent_external_ai, rejected)

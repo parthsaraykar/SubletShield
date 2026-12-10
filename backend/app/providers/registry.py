@@ -6,7 +6,7 @@ from __future__ import annotations
 from app.agents.pipeline import ProviderSet
 from app.config import get_settings
 from app.providers.boston import BostonPropertySource
-from app.providers.cloudflare import CloudflareClient, CloudflareTextGenerationProvider
+from app.providers.cloudflare import CloudflareClient, CloudflareTextGenerationProvider, CloudflareVisionProvider
 from app.providers.contextual import ModelContextualAnalyzer
 from app.providers.fixtures import (
     FixtureAuthorizationSource,
@@ -105,3 +105,10 @@ def provider_status() -> dict[str, str]:
         "conversation_analysis": f"{conversation.ANALYZER} (local, no external calls)",
         "ai_models": ai_status(),
     }
+
+
+def vision_provider(analysis_budget: AnalysisBudget | None = None):
+    client = cloudflare_client()
+    if client is None:
+        return None
+    return CloudflareVisionProvider(client, inference_budget(), analysis_budget or inference_budget().new_analysis())

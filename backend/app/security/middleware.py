@@ -67,9 +67,11 @@ class SlidingWindowLimiter:
 
 class SecurityMiddleware:
     def __init__(self, app: ASGIApp, *, max_body_bytes: int, limiter: SlidingWindowLimiter,
-                 rate_limited_paths: tuple[str, ...], trust_forwarded_for: bool):
+                 rate_limited_paths: tuple[str, ...], trust_forwarded_for: bool,
+                 path_body_limits: dict[str, int] | None = None):
         self.app = app
         self.max_body = max_body_bytes
+        self.path_limits = path_body_limits or {}
         self.limiter = limiter
         self.rate_paths = rate_limited_paths
         self.trust_xff = trust_forwarded_for
@@ -113,10 +115,11 @@ class SecurityMiddleware:
             if method == "POST" and path in self.rate_paths and not self.limiter.allow(self._client_key(scope)):
                 await reject(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
                 return
+            limit = self.path_limits.get(path, self.max_body)
             declared = next((v for k, v in scope.get("headers", []) if k == b"content-length"), None)
             if declared is not None:
                 try:
-                    too_big = int(declared) > self.max_body
+                    too_big = int(declared) > limit
                 except ValueError:
                     await reject(400, "bad_request", "Invalid Content-Length header.")
                     return
@@ -134,7 +137,7 @@ class SecurityMiddleware:
                         return
                     chunk = message.get("body", b"")
                     size += len(chunk)
-                    if size > self.max_body:
+                    if size > limit:
                         await reject(413, "payload_too_large", "Request body is too large.")
                         return
                     chunks.append(chunk)
