@@ -28,10 +28,11 @@ from app.tools.engines.common import EngineContext, EvidenceBuilder, availabilit
 
 TITLE = "Photo reuse check"
 _SCOPE_LIMITATION = ("Reverse image search only finds photos that search engines have indexed; photos that "
-                     "are not found may still be copied.")
+                     "are not found may still be copied. Not finding a match does not show the photos are authentic.")
 
 
-async def run(listing: ExtractedListing, source: ImageSearchSource, ctx: EngineContext) -> ImageResult:
+async def run(listing: ExtractedListing, source: ImageSearchSource, ctx: EngineContext,
+              images: list[bytes] | None = None) -> ImageResult:
     if listing.listing_has_photos is False:
         return ImageResult(status=CheckStatus.NOT_APPLICABLE,
                            availability=EvidenceAvailability.DECLARED_NOT_APPLICABLE, title=TITLE,
@@ -39,7 +40,7 @@ async def run(listing: ExtractedListing, source: ImageSearchSource, ctx: EngineC
                            limitations=["Listings without photos deserve extra care: ask for a live video "
                                         "tour or an in-person viewing."])
     try:
-        result = await source.search(listing.address)
+        result = await source.search(images or [], listing.address)
     except Exception as exc:  # noqa: BLE001
         availability, msg = availability_for_error(exc)
         return ImageResult(status=CheckStatus.UNKNOWN, availability=availability, title=TITLE,
@@ -62,7 +63,7 @@ async def run(listing: ExtractedListing, source: ImageSearchSource, ctx: EngineC
                      result.source_name, citation=result.citation,
                      data={"conflicting_addresses": [m.associated_address for m in conflicting][:5]})
         indicators.append(RiskIndicator(
-            code="PHOTOS_AT_OTHER_ADDRESS", severity=Severity.HIGH, evidence_ids=[eid],
+            code="PHOTOS_AT_OTHER_ADDRESS", severity=Severity.HIGH, evidence_ids=[eid], basis=["image_search"],
             description="Listing photos appear elsewhere with a different address — a common sign of a "
                         "copied listing."))
         status, availability = CheckStatus.HIGH_RISK, EvidenceAvailability.AVAILABLE

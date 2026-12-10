@@ -174,6 +174,27 @@
         "title": "AnalysisRequest",
         "type": "object"
       },
+      "AnalysisStepStatus": {
+        "enum": [
+          "COMPLETED",
+          "NOT_CONFIGURED",
+          "QUOTA_EXHAUSTED",
+          "FAILED",
+          "NOT_REQUESTED",
+          "SKIPPED"
+        ],
+        "title": "AnalysisStepStatus",
+        "type": "string"
+      },
+      "AttributionConfidence": {
+        "enum": [
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "title": "AttributionConfidence",
+        "type": "string"
+      },
       "CheckName": {
         "enum": [
           "PROPERTY",
@@ -295,7 +316,8 @@
           "AUTHORIZATION_INDEPENDENTLY_CONFIRMED",
           "RENT_NOT_ANOMALOUSLY_LOW",
           "IMAGES_NOT_REUSED_ELSEWHERE",
-          "CONVERSATION_FREE_OF_SCAM_PATTERNS",
+          "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+          "USER_REPORTED_VERIFICATION",
           "PAYMENT_REQUEST_SAFE"
         ],
         "title": "ClaimType",
@@ -418,6 +440,21 @@
             "title": "Missing Information",
             "type": "array"
           },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id"
+          },
+          "model_status": {
+            "$ref": "#/components/schemas/AnalysisStepStatus",
+            "default": "NOT_REQUESTED"
+          },
           "risk_severity": {
             "anyOf": [
               {
@@ -429,6 +466,10 @@
             ],
             "description": "Highest indicator severity; None when no indicators. Not a probability.",
             "readOnly": true
+          },
+          "rules_status": {
+            "$ref": "#/components/schemas/AnalysisStepStatus",
+            "default": "NOT_REQUESTED"
           },
           "signals": {
             "items": {
@@ -448,6 +489,13 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationTurn"
+            },
+            "title": "Turns",
+            "type": "array"
           }
         },
         "required": [
@@ -463,6 +511,10 @@
           "limitations",
           "error",
           "analyzer",
+          "rules_status",
+          "model_status",
+          "model_id",
+          "turns",
           "signals",
           "claim",
           "risk_severity",
@@ -476,6 +528,22 @@
         "properties": {
           "code": {
             "title": "Code",
+            "type": "string"
+          },
+          "context": {
+            "default": "ASSERTED",
+            "title": "Context",
+            "type": "string"
+          },
+          "detected_by": {
+            "default": "RULES",
+            "enum": [
+              "RULES",
+              "MODEL",
+              "RULES+MODEL",
+              "STRUCTURED_INPUT"
+            ],
+            "title": "Detected By",
             "type": "string"
           },
           "excerpt": {
@@ -501,17 +569,105 @@
             ],
             "title": "Guidance Citation Id"
           },
+          "legitimate_interpretation": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legitimate Interpretation"
+          },
           "severity": {
             "$ref": "#/components/schemas/Severity"
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/SpeakerRole",
+            "default": "UNKNOWN"
+          },
+          "turn_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turn Id"
+          },
+          "verification_recommendation": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Recommendation"
           }
         },
         "required": [
           "code",
           "severity",
           "excerpt",
-          "guidance_citation_id"
+          "guidance_citation_id",
+          "turn_id",
+          "speaker",
+          "context",
+          "detected_by",
+          "legitimate_interpretation",
+          "verification_recommendation"
         ],
         "title": "ConversationSignal",
+        "type": "object"
+      },
+      "ConversationTurn": {
+        "additionalProperties": false,
+        "description": "One message of a conversation with explicit, uncertainty-aware speaker attribution.",
+        "properties": {
+          "attribution_basis": {
+            "maxLength": 200,
+            "title": "Attribution Basis",
+            "type": "string"
+          },
+          "attribution_confidence": {
+            "$ref": "#/components/schemas/AttributionConfidence"
+          },
+          "content": {
+            "maxLength": 5000,
+            "title": "Content",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9_:-]{1,40}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "source_ref": {
+            "description": "e.g. 'messages_text:line:3' or 'screenshot:2'",
+            "maxLength": 80,
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "speaker": {
+            "$ref": "#/components/schemas/SpeakerRole"
+          }
+        },
+        "required": [
+          "id",
+          "speaker",
+          "content",
+          "source_ref",
+          "attribution_confidence",
+          "attribution_basis"
+        ],
+        "title": "ConversationTurn",
         "type": "object"
       },
       "DemoScenarioInfo": {
@@ -608,7 +764,12 @@
           "SOURCE_ERROR",
           "NOT_CONFIGURED",
           "NO_SUITABLE_BENCHMARK",
-          "DECLARED_NOT_APPLICABLE"
+          "DECLARED_NOT_APPLICABLE",
+          "UNSUPPORTED_GEOGRAPHY",
+          "AMBIGUOUS_MATCH",
+          "INSUFFICIENT_CONTENT",
+          "UNCERTAIN_INTERPRETATION",
+          "QUOTA_EXHAUSTED"
         ],
         "title": "EvidenceAvailability",
         "type": "string"
@@ -771,6 +932,7 @@
           "DETERMINISTIC_RULE",
           "SEARCH_SERVICE",
           "USER_ATTESTATION",
+          "INDEPENDENT_VERIFICATION",
           "MODEL_INFERENCE"
         ],
         "title": "EvidenceQuality",
@@ -1159,11 +1321,28 @@
       },
       "LandlordResult": {
         "additionalProperties": false,
+        "description": "Separates four things that are easy to conflate: what the user reports, whether public ownership records\nare consistent with the claimed role, whether SubletShield independently verified authorization, and identity\n(never verified).",
         "properties": {
           "applicable": {
             "readOnly": true,
             "title": "Applicable",
             "type": "boolean"
+          },
+          "authorization_independently_verified": {
+            "default": false,
+            "title": "Authorization Independently Verified",
+            "type": "boolean"
+          },
+          "authorization_verification_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Authorization Verification Method"
           },
           "availability": {
             "$ref": "#/components/schemas/EvidenceAvailability"
@@ -1274,6 +1453,9 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "user_reported_verification": {
+            "$ref": "#/components/schemas/VerificationSteps-Output"
           }
         },
         "required": [
@@ -1291,6 +1473,9 @@
           "claimed_role",
           "record_owner_name",
           "name_match",
+          "user_reported_verification",
+          "authorization_independently_verified",
+          "authorization_verification_method",
           "identity_verified",
           "claim",
           "risk_severity",
@@ -1359,6 +1544,19 @@
             "$ref": "#/components/schemas/LandlordRole",
             "default": "UNKNOWN"
           },
+          "deposit_usd": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deposit Usd"
+          },
           "landlord_contacted": {
             "anyOf": [
               {
@@ -1420,6 +1618,11 @@
             ],
             "title": "Listing Url"
           },
+          "messages_source": {
+            "$ref": "#/components/schemas/MessagesSource",
+            "default": "UNKNOWN",
+            "description": "LANDLORD_ONLY if every pasted line was written by the landlord; FULL_CONVERSATION if both sides are included (unlabelled lines are then of unknown speaker)."
+          },
           "messages_text": {
             "anyOf": [
               {
@@ -1430,7 +1633,7 @@
                 "type": "null"
               }
             ],
-            "description": "Pasted landlord conversation. Treated as untrusted data.",
+            "description": "Pasted conversation. Treated as untrusted data. Lines may be labelled 'Landlord:' / 'Me:' to attribute speakers.",
             "title": "Messages Text"
           },
           "payment_requests": {
@@ -1445,8 +1648,20 @@
             "$ref": "#/components/schemas/RentalType",
             "default": "UNSPECIFIED"
           },
+          "utilities_included": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether advertised rent includes utilities.",
+            "title": "Utilities Included"
+          },
           "verification_steps": {
-            "$ref": "#/components/schemas/VerificationSteps"
+            "$ref": "#/components/schemas/VerificationSteps-Input"
           },
           "zip_code": {
             "anyOf": [
@@ -1463,6 +1678,15 @@
         },
         "title": "ListingInput",
         "type": "object"
+      },
+      "MessagesSource": {
+        "enum": [
+          "LANDLORD_ONLY",
+          "FULL_CONVERSATION",
+          "UNKNOWN"
+        ],
+        "title": "MessagesSource",
+        "type": "string"
       },
       "NameMatch": {
         "enum": [
@@ -1646,6 +1870,12 @@
           "availability": {
             "$ref": "#/components/schemas/EvidenceAvailability"
           },
+          "candidate_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Candidate Count",
+            "type": "integer"
+          },
           "check": {
             "const": "PROPERTY",
             "default": "PROPERTY",
@@ -1703,6 +1933,16 @@
             "title": "Limitations",
             "type": "array"
           },
+          "match_level": {
+            "default": "NONE",
+            "enum": [
+              "UNIT",
+              "BUILDING",
+              "NONE"
+            ],
+            "title": "Match Level",
+            "type": "string"
+          },
           "matched_record": {
             "anyOf": [
               {
@@ -1719,6 +1959,16 @@
             },
             "title": "Missing Information",
             "type": "array"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "risk_severity": {
             "anyOf": [
@@ -1758,12 +2008,92 @@
           "limitations",
           "error",
           "matched_record",
+          "match_level",
+          "candidate_count",
+          "provenance",
           "housing_issues",
           "claim",
           "risk_severity",
           "applicable"
         ],
         "title": "PropertyResult",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "match_quality": {
+            "title": "Match Quality",
+            "type": "string"
+          },
+          "record_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Id"
+          },
+          "resource_id": {
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "source_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Date"
+          },
+          "source_organization": {
+            "title": "Source Organization",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_organization",
+          "dataset_id",
+          "resource_id",
+          "source_url",
+          "record_id",
+          "source_date",
+          "retrieved_at",
+          "match_quality",
+          "limitations",
+          "is_fixture"
+        ],
+        "title": "Provenance",
         "type": "object"
       },
       "ReadyResponse": {
@@ -1835,9 +2165,32 @@
             ],
             "title": "Citation Id"
           },
+          "effective_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date the benchmark takes effect",
+            "title": "Effective Date"
+          },
           "geography": {
             "title": "Geography",
             "type": "string"
+          },
+          "includes_utilities": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Includes Utilities"
           },
           "is_fixture": {
             "default": false,
@@ -1859,13 +2212,38 @@
             "title": "Source",
             "type": "string"
           },
+          "source_kind": {
+            "default": "OTHER",
+            "enum": [
+              "HUD_SAFMR",
+              "ZILLOW_ZORI",
+              "OTHER"
+            ],
+            "title": "Source Kind",
+            "type": "string"
+          },
           "statistic": {
             "title": "Statistic",
             "type": "string"
+          },
+          "zip_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip Code"
           }
         },
         "required": [
           "source",
+          "source_kind",
+          "zip_code",
+          "effective_date",
+          "includes_utilities",
           "geography",
           "rental_type",
           "bedrooms",
@@ -2046,6 +2424,14 @@
         "additionalProperties": false,
         "description": "A specific warning sign found by a check. `direct_scam_indicator` marks behaviours that\nauthoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests).",
         "properties": {
+          "basis": {
+            "description": "Identifiers of the underlying observations (e.g. 'turn:t3', 'payment_request:0', 'benchmark:hud', 'image_search'). Rules that require several independent findings use these to avoid counting the same or correlated observations twice.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Basis",
+            "type": "array"
+          },
           "code": {
             "pattern": "^[A-Z0-9_]{2,60}$",
             "title": "Code",
@@ -2077,7 +2463,8 @@
           "severity",
           "description",
           "direct_scam_indicator",
-          "evidence_ids"
+          "evidence_ids",
+          "basis"
         ],
         "title": "RiskIndicator",
         "type": "object"
@@ -2101,7 +2488,17 @@
         "title": "Severity",
         "type": "string"
       },
-      "VerificationSteps": {
+      "SpeakerRole": {
+        "enum": [
+          "LANDLORD",
+          "STUDENT",
+          "THIRD_PARTY",
+          "UNKNOWN"
+        ],
+        "title": "SpeakerRole",
+        "type": "string"
+      },
+      "VerificationSteps-Input": {
         "additionalProperties": false,
         "description": "Things the user states they have done. These are user attestations, not verified facts.",
         "properties": {
@@ -2129,6 +2526,41 @@
             "title": "Toured In Person"
           }
         },
+        "title": "VerificationSteps",
+        "type": "object"
+      },
+      "VerificationSteps-Output": {
+        "additionalProperties": false,
+        "description": "Things the user states they have done. These are user attestations, not verified facts.",
+        "properties": {
+          "owner_confirmed_independently": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True if the user contacted the owner or management company using contact details obtained independently of the listing (e.g. public records), and they confirmed it.",
+            "title": "Owner Confirmed Independently"
+          },
+          "toured_in_person": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toured In Person"
+          }
+        },
+        "required": [
+          "toured_in_person",
+          "owner_confirmed_independently"
+        ],
         "title": "VerificationSteps",
         "type": "object"
       }
@@ -2174,7 +2606,7 @@
                 }
               }
             },
-            "description": "Bad Request"
+            "description": "Bad request"
           },
           "404": {
             "content": {
@@ -2184,7 +2616,7 @@
                 }
               }
             },
-            "description": "Not Found"
+            "description": "Unknown demo scenario or path"
           },
           "413": {
             "content": {
@@ -2194,7 +2626,7 @@
                 }
               }
             },
-            "description": "Request Entity Too Large"
+            "description": "Request body too large"
           },
           "422": {
             "content": {
@@ -2204,7 +2636,7 @@
                 }
               }
             },
-            "description": "Unprocessable Entity"
+            "description": "Validation error"
           },
           "429": {
             "content": {
@@ -2214,7 +2646,7 @@
                 }
               }
             },
-            "description": "Too Many Requests"
+            "description": "Rate limited"
           },
           "500": {
             "content": {
@@ -2224,7 +2656,7 @@
                 }
               }
             },
-            "description": "Internal Server Error"
+            "description": "Internal error"
           }
         },
         "summary": "Create Analysis",

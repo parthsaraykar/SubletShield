@@ -20,7 +20,9 @@
       }
     ],
     "listing_has_photos": true,
-    "landlord_contacted": true
+    "landlord_contacted": true,
+    "messages_source": "LANDLORD_ONLY",
+    "utilities_included": true
   },
   "property": {
     "outcome": "FOUND",
@@ -47,7 +49,11 @@
       "benchmark_date": "FY2027 (fictional)",
       "statistic": "40th-percentile gross rent (SAFMR-style)",
       "relevance": "DIRECT",
-      "is_fixture": true
+      "is_fixture": true,
+      "source_kind": "HUD_SAFMR",
+      "zip_code": "02116",
+      "effective_date": "2026-10-01",
+      "includes_utilities": true
     }
   },
   "image_search": {

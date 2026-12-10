@@ -1,9 +1,11 @@
 """Builders for minimal *valid* check results, used by risk-engine and invariant tests."""
 from __future__ import annotations
 
+from app.providers.base import ContextualAnalysis
 from app.schemas.checks import (
     PASSING_QUALITIES,
     PRIMARY_CLAIM,
+    REQUIRED_PASSING_QUALITIES,
     ConversationResult,
     ImageResult,
     LandlordResult,
@@ -37,8 +39,10 @@ def make(check: CheckName, status: CheckStatus, *, direct_indicator: bool = Fals
     cls = CLS[check]
     base = dict(title=check.value.title(), summary="test")
     if status == CheckStatus.PASSED:
-        return cls(status=status, availability=EvidenceAvailability.AVAILABLE,
-                   evidence=[ev(check, fixture=fixture)], **base)
+        quals = sorted(REQUIRED_PASSING_QUALITIES.get(check, frozenset())) or [None]
+        evidence = [ev(check, quality=q, eid=f"{check.value.lower()}-p{i}", fixture=fixture)
+                    for i, q in enumerate(quals)]
+        return cls(status=status, availability=EvidenceAvailability.AVAILABLE, evidence=evidence, **base)
     if status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK):
         e = ev(check, stance=EvidenceStance.CONTRADICTS, fixture=fixture)
         sev = Severity.HIGH if status == CheckStatus.HIGH_RISK else Severity.MODERATE
@@ -58,3 +62,17 @@ def checks(**statuses: CheckStatus) -> Checks:
     built = {name: make(CheckName(name.upper()), statuses.get(name, CheckStatus.PASSED))
              for name in ("property", "landlord", "rent", "image", "conversation")}
     return mark_critical(Checks(**built))
+
+
+class StubAnalyzer:
+    """Test double for ContextualConversationAnalyzer (mocked — not a model)."""
+
+    name = "test:stub-analyzer"
+
+    def __init__(self, findings=None, exc: Exception | None = None):
+        self.findings, self.exc = findings or [], exc
+
+    async def analyze(self, turns):
+        if self.exc:
+            raise self.exc
+        return ContextualAnalysis(findings=self.findings, model_id="test:stub")

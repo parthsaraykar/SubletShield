@@ -10,7 +10,13 @@ docs/DATA_SOURCE_FEASIBILITY.md):
 """
 from __future__ import annotations
 
-from app.providers.base import ImageSearch, PropertyLookup, SourceNotConfigured
+from app.providers.base import (
+    AuthorizationVerification,
+    ContextualAnalysis,
+    ImageSearch,
+    PropertyLookup,
+    SourceNotConfigured,
+)
 from app.schemas.checks import RentBenchmark
 from app.schemas.enums import RentalType
 from app.schemas.evidence import Citation
@@ -35,5 +41,22 @@ class UnconfiguredRentSource:
 class UnconfiguredImageSource:
     name = "live:image-search (not configured)"
 
-    async def search(self, listing_address: NormalizedAddress | None) -> ImageSearch:
+    async def search(self, images: list[bytes], listing_address: NormalizedAddress | None) -> ImageSearch:
+        raise SourceNotConfigured()
+
+
+class UnconfiguredAuthorizationSource:
+    """No SubletShield-run authorization verification exists yet (licence-registry automation is blocked by
+    mass.gov; an owner-confirmation workflow is future work). Landlord checks therefore stay UNKNOWN in LIVE."""
+
+    name = "live:authorization-verification (not available)"
+
+    async def verify(self, landlord_name, claimed_role, record) -> AuthorizationVerification:
+        raise SourceNotConfigured()
+
+
+class UnconfiguredConversationAnalyzer:
+    name = "live:contextual-analysis (not configured)"
+
+    async def analyze(self, turns) -> ContextualAnalysis:
         raise SourceNotConfigured()

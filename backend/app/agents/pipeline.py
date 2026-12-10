@@ -18,7 +18,13 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from app.agents import report_builder
-from app.providers.base import ImageSearchSource, PropertyRecordsSource, RentBenchmarkSource
+from app.providers.base import (
+    AuthorizationVerificationSource,
+    ContextualConversationAnalyzer,
+    ImageSearchSource,
+    PropertyRecordsSource,
+    RentBenchmarkSource,
+)
 from app.risk import aggregate
 from app.risk.engine import RULESET_VERSION, RiskInputs, assess
 from app.schemas.checks import (
@@ -34,6 +40,7 @@ from app.schemas.listing import ExtractedListing, ExtractionMethod, ListingInput
 from app.schemas.report import DEMONSTRATION_NOTICE, AnalysisReport, Checks, InputSummary
 from app.security.url_safety import url_host
 from app.tools.address import normalize_address
+from app.tools.conversation_turns import parse_turns
 from app.tools.engines import conversation, image, landlord, property, rent
 from app.tools.engines.common import EngineContext
 
@@ -46,6 +53,8 @@ class ProviderSet:
     property_source: PropertyRecordsSource
     rent_source: RentBenchmarkSource
     image_source: ImageSearchSource
+    auth_source: AuthorizationVerificationSource | None = None
+    conversation_analyzer: ContextualConversationAnalyzer | None = None
 
 
 def extract(listing: ListingInput) -> ExtractedListing:
@@ -56,7 +65,11 @@ def extract(listing: ListingInput) -> ExtractedListing:
         advertised_rent_usd=listing.advertised_rent_usd, rental_type=listing.rental_type,
         bedrooms=listing.bedrooms, lease_duration_months=listing.lease_duration_months,
         landlord_name=listing.landlord_name, claimed_role=listing.claimed_role,
-        messages_text=listing.messages_text, payment_requests=listing.payment_requests,
+        messages_text=listing.messages_text, messages_source=listing.messages_source,
+        turns=parse_turns(listing.messages_text, listing.messages_source, listing.landlord_name)
+        if listing.messages_text else [],
+        utilities_included=listing.utilities_included, deposit_usd=listing.deposit_usd,
+        payment_requests=listing.payment_requests,
         listing_has_photos=listing.listing_has_photos, landlord_contacted=listing.landlord_contacted,
         verification_steps=listing.verification_steps, listing_url_host=url_host(listing.listing_url))
 
@@ -79,7 +92,7 @@ async def _guard[T: CheckResult](coro: Awaitable[T], cls: type[T], timeout_s: fl
 
 
 async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_scenario: str | None,
-                       engine_timeout_s: float) -> AnalysisReport:
+                       engine_timeout_s: float, images: list[bytes] | None = None) -> AnalysisReport:
     fixture = providers.mode == AnalysisMode.FIXTURE
     if fixture != (demo_scenario is not None):
         raise ValueError("fixture providers are only valid for an explicitly selected demo scenario")
@@ -89,10 +102,10 @@ async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_sc
     prop_r, rent_r, image_r, conv_r = await asyncio.gather(
         _guard(property.run(x, providers.property_source, ctx), PropertyResult, engine_timeout_s),
         _guard(rent.run(x, providers.rent_source, ctx), RentResult, engine_timeout_s),
-        _guard(image.run(x, providers.image_source, ctx), ImageResult, engine_timeout_s),
-        _guard(conversation.run(x, ctx), ConversationResult, engine_timeout_s),
+        _guard(image.run(x, providers.image_source, ctx, images), ImageResult, engine_timeout_s),
+        _guard(conversation.run(x, providers.conversation_analyzer, ctx), ConversationResult, engine_timeout_s),
     )
-    land_r = await _guard(landlord.run(x, prop_r, ctx), LandlordResult, engine_timeout_s)
+    land_r = await _guard(landlord.run(x, prop_r, ctx, providers.auth_source), LandlordResult, engine_timeout_s)
 
     checks = aggregate.mark_critical(Checks(property=prop_r, landlord=land_r, rent=rent_r, image=image_r,
                                             conversation=conv_r))

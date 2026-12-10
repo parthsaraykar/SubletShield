@@ -15,7 +15,8 @@
     "landlord_contacted": true,
     "verification_steps": {
       "owner_confirmed_independently": true
-    }
+    },
+    "messages_source": "LANDLORD_ONLY"
   },
   "property": {
     "outcome": "ERROR"
@@ -30,10 +31,13 @@
     "verdict": "CAUTION",
     "statuses": {
       "PROPERTY": "UNKNOWN",
-      "LANDLORD": "PASSED",
+      "LANDLORD": "UNKNOWN",
       "RENT": "UNKNOWN",
       "IMAGE": "UNKNOWN",
-      "CONVERSATION": "PASSED"
+      "CONVERSATION": "UNKNOWN"
     }
+  },
+  "conversation_model": {
+    "outcome": "ERROR"
   }
 }

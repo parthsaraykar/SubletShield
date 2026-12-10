@@ -58,7 +58,10 @@ class StubRent:
 
 
 def bench(amount, relevance=EvidenceRelevance.DIRECT, rt=RentalType.ENTIRE_UNIT):
-    return RentBenchmark(source="t", geography="ZIP 02115", rental_type=rt, bedrooms=2, monthly_rent_usd=amount,
+    # relevance is the provider's label; since Phase 2.0 the engine recomputes it from source_kind/metadata.
+    kind = "HUD_SAFMR" if relevance == EvidenceRelevance.DIRECT else "ZILLOW_ZORI"
+    return RentBenchmark(source="t", source_kind=kind, zip_code="02115", effective_date="2026-10-01",
+                         geography="ZIP 02115", rental_type=rt, bedrooms=2, monthly_rent_usd=amount,
                          benchmark_date="2026", statistic="t", relevance=relevance)
 
 
@@ -145,10 +148,27 @@ async def test_subletter_mismatch_not_a_fraud_signal():
     assert r.status == CheckStatus.UNKNOWN and not r.indicators and r.name_match == NameMatch.NOT_COMPARABLE
 
 
-async def test_independent_confirmation_passes():
+async def test_user_attestation_alone_never_passes_but_is_preserved():
+    # Phase 2.0 (external review): the user's statement is context, not SubletShield verification.
     x = X(address="10 Test St, 02115", landlord_name="Jane Smith", claimed_role="OWNER",
           verification_steps={"owner_confirmed_independently": True})
-    assert (await landlord.run(x, await _prop_with(), CTX())).status == CheckStatus.PASSED
+    r = await landlord.run(x, await _prop_with(), CTX())
+    assert r.status == CheckStatus.UNKNOWN and r.authorization_independently_verified is False
+    assert r.user_reported_verification.owner_confirmed_independently is True
+    assert any(e.quality.value == "USER_ATTESTATION" and e.stance.value == "NEUTRAL" for e in r.evidence)
+
+
+async def test_independent_verification_source_passes():
+    from app.providers.base import AuthorizationVerification
+
+    class Verifier:
+        name = "test"
+
+        async def verify(self, name, role, record):
+            return AuthorizationVerification(verified=True, method="test registry", source_name="test")
+    x = X(address="10 Test St, 02115", landlord_name="Jane Smith", claimed_role="OWNER")
+    r = await landlord.run(x, await _prop_with(), CTX(), Verifier())
+    assert r.status == CheckStatus.PASSED and r.authorization_independently_verified
 
 
 # ---- Rent --------------------------------------------------------------------------------------------
@@ -194,7 +214,7 @@ class StubImage:
     def __init__(self, result):
         self.result = result
 
-    async def search(self, addr):
+    async def search(self, images, addr):
         return self.result
 
 
@@ -214,8 +234,9 @@ async def test_image_states():
 
 # ---- Conversation --------------------------------------------------------------------------------------
 
-async def conv(text=None, **kw):
-    return await conversation.run(X(messages_text=text, **kw), CTX())
+async def conv(text=None, analyzer=None, **kw):
+    kw.setdefault("messages_source", "LANDLORD_ONLY")  # these cases model text written by the landlord
+    return await conversation.run(X(messages_text=text, **kw), analyzer, CTX())
 
 
 async def test_conversation_negation_is_respected():
@@ -238,9 +259,13 @@ async def test_no_tour_without_payment_is_only_warning():
     assert r.status == CheckStatus.WARNING
 
 
-async def test_mild_urgency_alone_still_passes_with_low_signal():
-    r = await conv("Several other students are interested, so let me know soon if you'd like to schedule a tour.")
+async def test_mild_urgency_alone_with_completed_analysis_passes_with_low_signal():
+    from tests.helpers import StubAnalyzer
+    text = "Several other students are interested, so let me know soon if you'd like to schedule a tour."
+    r = await conv(text, analyzer=StubAnalyzer())
     assert r.status == CheckStatus.PASSED and r.risk_severity.value == "LOW"
+    r2 = await conv(text)  # rules only: never PASSED (Phase 2.0)
+    assert r2.status == CheckStatus.UNKNOWN
 
 
 async def test_prompt_injection_text_is_treated_as_data():
@@ -264,7 +289,8 @@ async def test_structured_payment_requests():
     r3 = await conv(None, payment_requests=[{"method": "VENMO", "purpose": "FIRST_MONTH",
                                              "requested_before_viewing": False}])
     assert r3.status == CheckStatus.UNKNOWN  # no conversation text => never PASSED (review finding H1)
+    from tests.helpers import StubAnalyzer
     r4 = await conv("Great meeting you at the apartment. I'll send the lease to review; first month by Venmo after "
-                    "we both sign.", payment_requests=[{"method": "VENMO", "purpose": "FIRST_MONTH",
-                                                        "requested_before_viewing": False}])
+                    "we both sign.", analyzer=StubAnalyzer(),
+                    payment_requests=[{"method": "VENMO", "purpose": "FIRST_MONTH", "requested_before_viewing": False}])
     assert r4.status == CheckStatus.PASSED

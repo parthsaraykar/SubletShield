@@ -83,7 +83,12 @@ async def test_live_mode_with_scenario_input_has_no_fixture_data_and_fails_close
 
 
 async def test_live_mode_still_runs_local_conversation_analysis():
-    r = await run_analysis(ListingInput(messages_text="Please pay the deposit in Bitcoin before the tour."),
+    text = "Please pay the deposit in Bitcoin before the tour."
+    r = await run_analysis(ListingInput(messages_text=text, messages_source="LANDLORD_ONLY"),
                            live_providers(), demo_scenario=None, engine_timeout_s=1)
     assert r.checks.conversation.status == CheckStatus.HIGH_RISK
     assert r.verdict == RiskVerdict.LIKELY_SCAM
+    # Same words from an unidentified speaker: high risk, but no direct indicator (attribution uncertain).
+    r2 = await run_analysis(ListingInput(messages_text=text), live_providers(), demo_scenario=None, engine_timeout_s=1)
+    assert r2.checks.conversation.status == CheckStatus.HIGH_RISK
+    assert r2.verdict == RiskVerdict.CAUTION

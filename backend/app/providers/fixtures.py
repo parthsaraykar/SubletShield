@@ -18,10 +18,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.providers.base import (
+    AuthorizationVerification,
+    ContextualAnalysis,
     ImageSearch,
     ImageSearchStatus,
     LookupStatus,
+    ModelFinding,
     PropertyLookup,
+    QuotaExhausted,
     SourceFailed,
     SourceNotConfigured,
     SourceUnavailable,
@@ -63,6 +67,26 @@ class FixtureImageOutcome(_M):
     matches: list[ImageMatch] = Field(default_factory=list)
 
 
+class FixtureAuthorizationOutcome(_M):
+    outcome: Literal["VERIFIED", "NOT_VERIFIED"] | Failure = "NOT_CONFIGURED"
+    method: str = "Fictional demonstration verification"
+
+
+class FixtureModelFinding(_M):
+    code: str
+    turn_id: str
+    excerpt: str
+    severity: Literal["LOW", "MODERATE", "HIGH"]
+    context: str = "ASSERTED"
+    legitimate_interpretation: str | None = None
+    verification_recommendation: str | None = None
+
+
+class FixtureConversationModelOutcome(_M):
+    outcome: Literal["COMPLETED"] | Failure | Literal["QUOTA_EXHAUSTED"] = "NOT_CONFIGURED"
+    findings: list[FixtureModelFinding] = Field(default_factory=list)
+
+
 class FixtureExpectation(_M):
     """Expected outcome, used only by regression tests (never by the pipeline)."""
 
@@ -79,13 +103,15 @@ class FixtureScenario(_M):
     property: FixturePropertyOutcome
     rent_benchmark: FixtureRentOutcome
     image_search: FixtureImageOutcome
+    authorization: FixtureAuthorizationOutcome = Field(default_factory=FixtureAuthorizationOutcome)
+    conversation_model: FixtureConversationModelOutcome = Field(default_factory=FixtureConversationModelOutcome)
     expected: FixtureExpectation
 
 
 async def _fail(outcome: str) -> None:
     if outcome == "TIMEOUT":
         await asyncio.sleep(3600)
-    raise {"ERROR": SourceFailed, "UNAVAILABLE": SourceUnavailable,
+    raise {"ERROR": SourceFailed, "UNAVAILABLE": SourceUnavailable, "QUOTA_EXHAUSTED": QuotaExhausted,
            "NOT_CONFIGURED": SourceNotConfigured}.get(outcome, SourceFailed)()
 
 
@@ -136,7 +162,7 @@ class FixtureRentSource(_FixtureBase):
 class FixtureImageSource(_FixtureBase):
     name = "fixture:image-search"
 
-    async def search(self, listing_address: NormalizedAddress | None) -> ImageSearch:
+    async def search(self, images: list[bytes], listing_address: NormalizedAddress | None) -> ImageSearch:
         self._guard_address(listing_address)
         o = self.scenario.image_search
         if o.outcome not in ("NO_MATCHES", "MATCHES"):
@@ -144,6 +170,31 @@ class FixtureImageSource(_FixtureBase):
         return ImageSearch(status=ImageSearchStatus(o.outcome), scope=o.scope, images_checked=o.images_checked,
                            matches=o.matches, source_name="Demonstration image search (fictional)",
                            citation=FIXTURE_CITATION)
+
+
+class FixtureAuthorizationSource(_FixtureBase):
+    name = "fixture:authorization-verification"
+
+    async def verify(self, landlord_name, claimed_role, record) -> AuthorizationVerification:
+        o = self.scenario.authorization
+        if o.outcome not in ("VERIFIED", "NOT_VERIFIED"):
+            await _fail(o.outcome)
+        return AuthorizationVerification(verified=o.outcome == "VERIFIED", method=o.method,
+                                         source_name="Demonstration verification (fictional)",
+                                         citation=FIXTURE_CITATION)
+
+
+class FixtureConversationAnalyzer(_FixtureBase):
+    """Returns the scenario's pre-written contextual findings. Not a model; labelled as demonstration data."""
+
+    name = "fixture:contextual-analysis"
+
+    async def analyze(self, turns) -> ContextualAnalysis:
+        o = self.scenario.conversation_model
+        if o.outcome != "COMPLETED":
+            await _fail(o.outcome)
+        return ContextualAnalysis(
+            findings=[ModelFinding(**f.model_dump()) for f in o.findings], model_id="fixture:demo-analysis")
 
 
 @lru_cache(maxsize=1)

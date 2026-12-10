@@ -12,7 +12,8 @@
     "landlord_contacted": true,
     "verification_steps": {
       "owner_confirmed_independently": true
-    }
+    },
+    "messages_source": "LANDLORD_ONLY"
   },
   "property": {
     "outcome": "FOUND",
@@ -43,5 +44,9 @@
       "IMAGE": "NOT_APPLICABLE",
       "CONVERSATION": "PASSED"
     }
+  },
+  "conversation_model": {
+    "outcome": "COMPLETED",
+    "findings": []
   }
 }

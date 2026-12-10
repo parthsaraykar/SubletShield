@@ -104,16 +104,11 @@ class AnalysisReport(BaseModel):
     input_summary: InputSummary
 
     def for_storage(self) -> dict:
-        """Serialized form for persistence (saved reports). Removes verbatim conversation excerpts so stored
-        reports never contain the user's pasted messages (review finding M4). Signal codes, severities and
-        guidance remain."""
+        """Persistable form built from an explicit ALLOW-LIST (Phase 2, external review): anything not listed is
+        dropped, so new fields are private by default. Never includes conversation turns or excerpts, record
+        owner names, image match URLs or free-form evidence data."""
         d = self.model_dump(mode="json")
-        for s in d["checks"]["conversation"]["signals"]:
-            s["excerpt"] = None
-        for check in d["checks"].values():
-            for e in check["evidence"]:
-                e["data"].pop("excerpt", None)
-        return d
+        return _allow(d, STORAGE_ALLOWLIST)
 
     def all_evidence(self) -> list[EvidenceItem]:
         return [e for c in self.checks.all() for e in c.evidence]
@@ -218,3 +213,52 @@ class ReadyResponse(BaseModel):
     ruleset_version: str
     demo_scenarios_enabled: bool
     providers: dict[str, str]
+
+
+# ---- storage allow-list ---------------------------------------------------------------------------------
+def _k(*names: str, **nested: dict) -> dict:
+    """Allow-list spec: listed names kept as-is (None), nested specs filter sub-objects/lists."""
+    return {**{n: None for n in names}, **nested}
+
+
+_EVIDENCE = _k("id", "check", "claim", "stance", "relevance", "quality", "summary", "source_name", "citation_id",
+               "retrieved_at", "is_fixture",
+               data=_k("parcel_id", "land_use", "residential_units", "match_level", "ratio", "benchmark_usd",
+                       "advertised_usd"))
+_INDICATOR = _k("code", "severity", "description", "direct_scam_indicator", "basis", "evidence_ids")
+
+
+def _check(*extra: str, **nested: dict) -> dict:
+    return _k("check", "claim", "status", "availability", "critical", "title", "summary", "risk_severity",
+              "applicable", "missing_information", "limitations", "error", *extra,
+              evidence=_EVIDENCE, indicators=_INDICATOR, **nested)
+
+
+STORAGE_ALLOWLIST: dict = _k(
+    "report_id", "created_at", "mode", "demo_scenario", "demonstration_notice", "ruleset_version", "verdict",
+    "headline", "explanation", "fired_rules", "contradictions", "completeness", "missing_information",
+    "questions_for_landlord", "next_actions", "limitations", "citations", "input_summary",
+    checks=_k(
+        property=_check("match_level", "candidate_count", "provenance", "housing_issues",
+                        matched_record=_k("parcel_id", "address", "zip_code", "land_use", "residential_units",
+                                          "source_dataset", "is_fixture")),
+        landlord=_check("claimed_role", "name_match", "authorization_independently_verified",
+                        "authorization_verification_method", "identity_verified"),
+        rent=_check("advertised_rent_usd", "rental_type", "benchmark", "ratio_to_benchmark"),
+        image=_check("search_scope", "images_checked"),
+        conversation=_check("analyzer", "rules_status", "model_status", "model_id",
+                            signals=_k("code", "severity", "guidance_citation_id", "speaker", "context",
+                                       "detected_by")),
+    ),
+)
+
+
+def _allow(value, spec):
+    """Recursively keep only allow-listed keys (spec None = keep value)."""
+    if spec is None:
+        return value
+    if isinstance(value, list):
+        return [_allow(v, spec) for v in value]
+    if not isinstance(value, dict):
+        return None
+    return {k: _allow(value[k], sub) for k, sub in spec.items() if k in value}

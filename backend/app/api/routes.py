@@ -19,7 +19,12 @@ from app.schemas.report import (
 )
 
 router = APIRouter()
-_ERRORS = {r: {"model": ErrorResponse} for r in (400, 404, 413, 422, 429, 500)}
+# Explicit descriptions: FastAPI otherwise uses http.HTTPStatus phrases, which differ between Python versions
+# (e.g. 413 "Request Entity Too Large" vs "Content Too Large"; 422 "Unprocessable Entity" vs "Unprocessable
+# Content"), making the committed OpenAPI file runtime-dependent (external review finding).
+_ERROR_DESCRIPTIONS = {400: "Bad request", 404: "Unknown demo scenario or path", 413: "Request body too large",
+                       422: "Validation error", 429: "Rate limited", 500: "Internal error"}
+_ERRORS = {code: {"model": ErrorResponse, "description": d} for code, d in _ERROR_DESCRIPTIONS.items()}
 
 
 @router.get("/health", response_model=HealthResponse, tags=["ops"])

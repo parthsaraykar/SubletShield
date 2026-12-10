@@ -1,0 +1,20 @@
+_____________ test_rules_alone_never_establish_conversation_passed _____________
+    async def test_rules_alone_never_establish_conversation_passed():
+FAILED tests/unit/test_phase2_safety_regressions.py::test_external_review_false_reassurance_scenario
+FAILED tests/unit/test_phase2_safety_regressions.py::test_rules_alone_never_establish_conversation_passed
+FAILED tests/unit/test_phase2_safety_regressions.py::test_student_question_is_not_attributed_to_landlord
+FAILED tests/unit/test_phase2_safety_regressions.py::test_unlabelled_text_with_unknown_speaker_gets_no_direct_indicator
+FAILED tests/unit/test_phase2_safety_regressions.py::test_address_parser_keeps_place_names_in_street[25 Boston Street, Boston, MA 02127-BOSTON ST-BOSTON-BOSTON]
+FAILED tests/unit/test_phase2_safety_regressions.py::test_address_parser_keeps_place_names_in_street[12 Beacon Hill Avenue, Boston MA 02108-BEACON HILL AV-BOSTON-BOSTON]
+FAILED tests/unit/test_phase2_safety_regressions.py::test_address_parser_keeps_place_names_in_street[100 Cambridge Street, Cambridge MA 02141-CAMBRIDGE ST-CAMBRIDGE-OUTSIDE_BOSTON]
+FAILED tests/unit/test_phase2_safety_regressions.py::test_address_parser_keeps_place_names_in_street[100 Cambridge Street, Boston MA 02114-CAMBRIDGE ST-BOSTON-BOSTON]
+FAILED tests/unit/test_phase2_safety_regressions.py::test_address_parser_keeps_place_names_in_street[10 Allston Street, Allston, MA 02134-ALLSTON ST-BOSTON-BOSTON]
+FAILED tests/unit/test_phase2_safety_regressions.py::test_conflicting_zip_is_flagged
+FAILED tests/unit/test_phase2_safety_regressions.py::test_unsupported_geography_is_not_looked_up
+FAILED tests/unit/test_phase2_safety_regressions.py::test_property_engine_reports_unsupported_geography
+12 failed, 1 warning in 0.61s
+BEFORE combined: CHECKS_PASSED {'PROPERTY': 'PASSED', 'LANDLORD': 'PASSED', 'RENT': 'UNKNOWN', 'IMAGE': 'UNKNOWN', 'CONVERSATION': 'PASSED'}
+BEFORE attribution: LIKELY_SCAM [('GIFT_CARD_PAYMENT', 'HIGH')]
+BEFORE address: 25 Boston Street, Boston, MA 02127 -> 25 ST, 02127
+BEFORE address: 12 Beacon Hill Avenue, Boston MA 02108 -> 12 AV, 02108
+BEFORE address: 100 Cambridge Street, Cambridge MA 02141 -> 100 CAMBRIDGE ST, 02141

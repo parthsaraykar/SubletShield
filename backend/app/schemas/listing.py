@@ -2,10 +2,19 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas.enums import LandlordRole, PaymentMethod, PaymentPurpose, RentalType
+from app.schemas.enums import (
+    AttributionConfidence,
+    LandlordRole,
+    MessagesSource,
+    PaymentMethod,
+    PaymentPurpose,
+    RentalType,
+    SpeakerRole,
+)
 from app.security.url_safety import UnsafeURLError, validate_listing_url
 
 _STRICT = ConfigDict(extra="forbid", str_strip_whitespace=True, json_schema_serialization_defaults_required=True)
@@ -51,7 +60,14 @@ class ListingInput(BaseModel):
     landlord_name: str | None = Field(default=None, max_length=120)
     claimed_role: LandlordRole = LandlordRole.UNKNOWN
     messages_text: str | None = Field(default=None, max_length=20_000,
-                                      description="Pasted landlord conversation. Treated as untrusted data.")
+                                      description="Pasted conversation. Treated as untrusted data. Lines may be "
+                                                  "labelled 'Landlord:' / 'Me:' to attribute speakers.")
+    messages_source: MessagesSource = Field(
+        default=MessagesSource.UNKNOWN,
+        description="LANDLORD_ONLY if every pasted line was written by the landlord; FULL_CONVERSATION if both "
+                    "sides are included (unlabelled lines are then of unknown speaker).")
+    utilities_included: bool | None = Field(default=None, description="Whether advertised rent includes utilities.")
+    deposit_usd: float | None = Field(default=None, ge=0, le=100_000)
     payment_requests: list[PaymentRequest] = Field(default_factory=list, max_length=10)
     listing_has_photos: bool | None = Field(
         default=None, description="False means the listing explicitly has no photos (image check N/A).")
@@ -93,8 +109,27 @@ class NormalizedAddress(BaseModel):
     street_name: str | None = None  # uppercase body, Boston-assessment style suffix ("COMMONWEALTH AV")
     unit: str | None = None
     zip_code: str | None = None
+    municipality: str | None = None
+    neighborhood: str | None = None
+    state: str | None = None
+    zip_conflict: bool = False
+    geography: Literal["BOSTON", "OUTSIDE_BOSTON", "AMBIGUOUS", "UNKNOWN"] = "UNKNOWN"
     normalized: str
     parse_complete: bool
+    notes: list[str] = Field(default_factory=list)
+
+
+class ConversationTurn(BaseModel):
+    """One message of a conversation with explicit, uncertainty-aware speaker attribution."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
+
+    id: str = Field(pattern=r"^[a-z0-9_:-]{1,40}$")
+    speaker: SpeakerRole
+    content: str = Field(max_length=5_000)
+    source_ref: str = Field(max_length=80, description="e.g. 'messages_text:line:3' or 'screenshot:2'")
+    attribution_confidence: AttributionConfidence
+    attribution_basis: str = Field(max_length=200)
 
 
 class ExtractedListing(BaseModel):
@@ -111,6 +146,10 @@ class ExtractedListing(BaseModel):
     landlord_name: str | None
     claimed_role: LandlordRole
     messages_text: str | None
+    messages_source: MessagesSource = MessagesSource.UNKNOWN
+    turns: list[ConversationTurn] = Field(default_factory=list)
+    utilities_included: bool | None = None
+    deposit_usd: float | None = None
     payment_requests: list[PaymentRequest]
     listing_has_photos: bool | None
     landlord_contacted: bool | None

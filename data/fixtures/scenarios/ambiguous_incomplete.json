@@ -13,7 +13,8 @@
     "claimed_role": "SUBLETTER",
     "messages_text": "Hi! The room is available June through August while I'm away for a summer internship. I can't do in-person showings this week, but I can video call you so you can see the room. Rent is $950/month.",
     "listing_has_photos": true,
-    "landlord_contacted": true
+    "landlord_contacted": true,
+    "messages_source": "LANDLORD_ONLY"
   },
   "property": {
     "outcome": "FOUND",

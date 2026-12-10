@@ -6,13 +6,16 @@ an independent channel. Public records can only show *consistency*:
     public records. A name match alone therefore never yields PASSED.
   * A mismatch does NOT prove fraud — tenants, subletters, brokers and managers legitimately differ
     from the record owner, and owners often hold property through LLCs or trusts.
-PASSED requires an independent confirmation (user attestation that they contacted the owner/manager
-through contact details obtained independently of the listing) and no contradiction with records.
+Phase 2.0 (external review): PASSED requires a verification performed by a SubletShield-run
+AuthorizationVerificationSource (INDEPENDENT_VERIFICATION evidence) and no contradiction with records. The
+user's own verification steps are preserved as USER_ATTESTATION context but never upgraded to verification.
+No live verification source exists yet, so in LIVE mode this check is UNKNOWN unless a contradiction is found.
 """
 from __future__ import annotations
 
 import re
 
+from app.providers.base import AuthorizationVerificationSource
 from app.retrieval.guidance import guidance_for
 from app.schemas.checks import LandlordResult, PropertyRecord, PropertyResult
 from app.schemas.enums import (
@@ -60,7 +63,8 @@ def compare_names(claimed: str, record_owner: str) -> NameMatch:
     return NameMatch.MISMATCH
 
 
-async def run(listing: ExtractedListing, prop: PropertyResult, ctx: EngineContext) -> LandlordResult:
+async def run(listing: ExtractedListing, prop: PropertyResult, ctx: EngineContext,
+              auth_source: AuthorizationVerificationSource | None = None) -> LandlordResult:
     role = listing.claimed_role
     name = listing.landlord_name
     steps = listing.verification_steps
@@ -70,26 +74,27 @@ async def run(listing: ExtractedListing, prop: PropertyResult, ctx: EngineContex
     missing: list[str] = []
     limitations = [_IDENTITY_LIMITATION]
     name_match = NameMatch.UNKNOWN
+    common = dict(title=TITLE, claimed_role=role, user_reported_verification=steps,
+                  record_owner_name=record.owner_name if record else None)
 
-    if not name and role == LandlordRole.UNKNOWN and steps.owner_confirmed_independently is None:
+    if not name and role == LandlordRole.UNKNOWN and steps.owner_confirmed_independently is None \
+            and steps.toured_in_person is None:
         return LandlordResult(
-            status=CheckStatus.UNKNOWN, availability=EvidenceAvailability.MISSING_USER_INPUT, title=TITLE,
-            summary="No landlord name, role or independent confirmation was provided, so authorization "
-                    "could not be assessed.",
-            missing_information=["Landlord or agent name", "Their role (owner, broker, manager, tenant, subletter)",
-                                 "Whether you confirmed them through an independent source"],
-            limitations=limitations)
+            status=CheckStatus.UNKNOWN, availability=EvidenceAvailability.MISSING_USER_INPUT,
+            summary="No landlord name, role or verification steps were provided, so authorization could not be "
+                    "assessed.",
+            missing_information=["Landlord or agent name", "Their role (owner, broker, manager, tenant, subletter)"],
+            limitations=limitations, **common)
 
-    # --- Consistency with public records -------------------------------------------------------
+    # --- 1. Public ownership consistency (never authorization, never identity) ----------------------
     if record is None or not record.owner_name:
         missing.append("Public ownership record (property lookup did not return an owner)")
     elif role in (LandlordRole.TENANT, LandlordRole.SUBLETTER):
         name_match = NameMatch.NOT_COMPARABLE
         ev.add(ClaimType.ROLE_CONSISTENT_WITH_RECORDS, EvidenceStance.NEUTRAL, EvidenceRelevance.INDIRECT,
                EvidenceQuality.OFFICIAL_RECORD,
-               "A tenant or subletter is not expected to be the record owner; the owner's or "
-               "management company's consent to sublet should be confirmed separately.",
-               record.source_dataset)
+               "A tenant or subletter is not expected to be the record owner; the owner's or management "
+               "company's consent to sublet should be confirmed separately.", record.source_dataset)
         missing.append("Written confirmation that the owner/management permits this sublet")
     elif role in (LandlordRole.BROKER, LandlordRole.PROPERTY_MANAGER):
         name_match = NameMatch.NOT_COMPARABLE
@@ -102,71 +107,84 @@ async def run(listing: ExtractedListing, prop: PropertyResult, ctx: EngineContex
         if name_match == NameMatch.MATCH:
             ev.add(ClaimType.ROLE_CONSISTENT_WITH_RECORDS, EvidenceStance.SUPPORTS, EvidenceRelevance.DIRECT,
                    EvidenceQuality.OFFICIAL_RECORD,
-                   "The name given matches the owner in public records. This shows consistency only, not "
-                   "identity.", record.source_dataset)
+                   "The name given matches the owner in public records. This shows consistency only — it does not "
+                   "show that the person you are talking to is that owner.", record.source_dataset)
         elif name_match == NameMatch.MISMATCH and role == LandlordRole.OWNER:
             eid = ev.add(ClaimType.ROLE_CONSISTENT_WITH_RECORDS, EvidenceStance.CONTRADICTS,
                          EvidenceRelevance.DIRECT, EvidenceQuality.OFFICIAL_RECORD,
                          "The person claims to be the owner, but the name does not match the owner in "
                          "public records.", record.source_dataset)
             indicators.append(RiskIndicator(
-                code="OWNER_NAME_MISMATCH", severity=Severity.MODERATE,
+                code="OWNER_NAME_MISMATCH", severity=Severity.MODERATE, basis=["record:owner_name"],
                 description="Claimed owner's name differs from the public ownership record. This is not proof "
                             "of fraud (records can be outdated or list a trust or co-owner), but should be "
                             "explained.", evidence_ids=[eid]))
-        elif name_match in (NameMatch.PARTIAL, NameMatch.MISMATCH):
+        elif name_match in (NameMatch.PARTIAL, NameMatch.MISMATCH, NameMatch.NOT_COMPARABLE):
             ev.add(ClaimType.ROLE_CONSISTENT_WITH_RECORDS, EvidenceStance.NEUTRAL, EvidenceRelevance.INDIRECT,
                    EvidenceQuality.OFFICIAL_RECORD,
-                   f"Name comparison with the record owner was inconclusive ({name_match.value.lower()}).",
+                   ("The record owner is an organization (e.g. LLC or trust), so a personal name cannot be "
+                    "compared directly." if name_match == NameMatch.NOT_COMPARABLE else
+                    f"Name comparison with the record owner was inconclusive ({name_match.value.lower()})."),
                    record.source_dataset)
-        elif name_match == NameMatch.NOT_COMPARABLE:
-            ev.add(ClaimType.ROLE_CONSISTENT_WITH_RECORDS, EvidenceStance.NEUTRAL, EvidenceRelevance.INDIRECT,
-                   EvidenceQuality.OFFICIAL_RECORD,
-                   "The record owner is an organization (e.g. LLC or trust), so a personal name cannot be "
-                   "compared directly.", record.source_dataset)
     else:
         missing.append("Landlord or agent name")
 
-    # --- Independent confirmation (user attestation) ------------------------------------------
+    # --- 2. User-reported verification: preserved, never upgraded ---------------------------------
+    reported = []
     if steps.owner_confirmed_independently:
-        ev.add(ClaimType.AUTHORIZATION_INDEPENDENTLY_CONFIRMED, EvidenceStance.SUPPORTS, EvidenceRelevance.DIRECT,
-               EvidenceQuality.USER_ATTESTATION,
-               "You reported confirming this rental with the owner or management using contact details "
-               "found independently of the listing.", "User attestation")
-    else:
-        missing.append("Independent confirmation with the owner/management (using contact details from "
-                       "public records, not from the listing)")
+        reported.append("confirming the rental with the owner or management using contact details you found "
+                         "yourself")
     if steps.toured_in_person:
-        ev.add(ClaimType.AUTHORIZATION_INDEPENDENTLY_CONFIRMED, EvidenceStance.SUPPORTS,
-               EvidenceRelevance.INDIRECT, EvidenceQuality.USER_ATTESTATION,
-               "You reported touring the unit in person with the landlord or agent.", "User attestation")
+        reported.append("touring the unit in person")
+    if reported:
+        ev.add(ClaimType.USER_REPORTED_VERIFICATION, EvidenceStance.NEUTRAL, EvidenceRelevance.CONTEXTUAL,
+               EvidenceQuality.USER_ATTESTATION,
+               "You reported " + " and ".join(reported) + ". SubletShield has not verified this.",
+               "Your answers")
 
-    # --- Status ---------------------------------------------------------------------------------
+    # --- 3. Independent verification by a SubletShield-run source -------------------------------------
+    verified = False
+    method = None
+    if auth_source is not None:
+        try:
+            v = await auth_source.verify(name, role.value, record)
+            if v.verified:
+                verified, method = True, v.method
+                ev.add(ClaimType.AUTHORIZATION_INDEPENDENTLY_CONFIRMED, EvidenceStance.SUPPORTS,
+                       EvidenceRelevance.DIRECT, EvidenceQuality.INDEPENDENT_VERIFICATION,
+                       f"Authorization independently verified: {v.method}.", v.source_name, citation=v.citation)
+        except Exception as exc:  # noqa: BLE001 — unavailable verification leaves authorization unverified
+            limitations.append(f"Authorization verification was unavailable ({type(exc).__name__}).")
+    if not verified:
+        missing.append("Independent verification of the landlord's authority to rent the unit (not available "
+                       "automatically yet — see the questions below)")
+
+    # --- Status ----------------------------------------------------------------------------------------
     if indicators:
         status = CheckStatus.WARNING
         summary = ("The person says they own the property, but their name does not match public ownership "
                    "records. Ask them to explain and confirm with the owner independently.")
-    elif steps.owner_confirmed_independently:
+    elif verified:
         status = CheckStatus.PASSED
-        compared = record is not None and record.owner_name is not None
-        summary = ("Based on your statement that you confirmed this rental with the owner or management through "
-                   "contact details you found yourself." +
-                   (" The ownership record we checked does not contradict the landlord's stated role."
-                    if compared else " Ownership records could not be compared."))
+        summary = (f"Authorization was independently verified ({method}). Identity is still not verified, and "
+                   "nothing in the records we checked contradicts the landlord's stated role.")
     else:
         status = CheckStatus.UNKNOWN
-        summary = ("Authorization is not confirmed. " +
-                   ("The name matches public records, but scammers often copy owner names from public "
-                    "records, so this alone does not confirm who you are dealing with."
-                    if name_match == NameMatch.MATCH else
-                    "Public records alone cannot confirm that this person may rent out the unit."))
+        parts = ["SubletShield could not independently verify that this person may rent out the unit."]
+        if name_match == NameMatch.MATCH:
+            parts.append("The name matches public records, but scammers often copy owner names from public "
+                         "records, so this does not confirm who you are dealing with.")
+        if reported:
+            parts.append("Your own verification steps are noted, but they are your report, not a check we "
+                         "performed.")
+        summary = " ".join(parts)
     if (g := guidance_for("VERIFY_OWNER")) is not None:
         limitations.append(g[1])
         ctx.cite(g[0])
 
-    availability = (EvidenceAvailability.AVAILABLE if ev.items and not missing
-                    else EvidenceAvailability.PARTIAL if ev.items else EvidenceAvailability.MISSING_USER_INPUT)
+    availability = (EvidenceAvailability.AVAILABLE if verified else
+                    EvidenceAvailability.PARTIAL if ev.items else EvidenceAvailability.MISSING_USER_INPUT)
     return LandlordResult(
-        status=status, availability=availability, title=TITLE, summary=summary, evidence=ev.items,
-        indicators=indicators, missing_information=missing, limitations=limitations, claimed_role=role,
-        record_owner_name=record.owner_name if record else None, name_match=name_match)
+        status=status, availability=availability, summary=summary, evidence=ev.items, indicators=indicators,
+        missing_information=missing, limitations=limitations, name_match=name_match,
+        authorization_independently_verified=verified, authorization_verification_method=method, **common)

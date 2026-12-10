@@ -56,7 +56,10 @@ class ClaimType(StrEnum):
     AUTHORIZATION_INDEPENDENTLY_CONFIRMED = "AUTHORIZATION_INDEPENDENTLY_CONFIRMED"
     RENT_NOT_ANOMALOUSLY_LOW = "RENT_NOT_ANOMALOUSLY_LOW"
     IMAGES_NOT_REUSED_ELSEWHERE = "IMAGES_NOT_REUSED_ELSEWHERE"
-    CONVERSATION_FREE_OF_SCAM_PATTERNS = "CONVERSATION_FREE_OF_SCAM_PATTERNS"
+    # Phase 2 semantics: "no warning signs were detected by BOTH the deterministic rules and a completed contextual
+    # model analysis". It never means the conversation is proven safe.
+    CONVERSATION_NO_WARNING_SIGNS_DETECTED = "CONVERSATION_NO_WARNING_SIGNS_DETECTED"
+    USER_REPORTED_VERIFICATION = "USER_REPORTED_VERIFICATION"
     PAYMENT_REQUEST_SAFE = "PAYMENT_REQUEST_SAFE"
 
 
@@ -78,7 +81,8 @@ class EvidenceQuality(StrEnum):
     AUTHORITATIVE_GUIDANCE = "AUTHORITATIVE_GUIDANCE"  # e.g. FTC consumer guidance
     DETERMINISTIC_RULE = "DETERMINISTIC_RULE"  # output of a transparent rule over user input
     SEARCH_SERVICE = "SEARCH_SERVICE"  # result of an image/web search service
-    USER_ATTESTATION = "USER_ATTESTATION"  # something the user states they did/observed
+    USER_ATTESTATION = "USER_ATTESTATION"  # something the user states they did/observed — never verified by us
+    INDEPENDENT_VERIFICATION = "INDEPENDENT_VERIFICATION"  # verification performed by a SubletShield-run source
     MODEL_INFERENCE = "MODEL_INFERENCE"  # LLM/vision output (Phase 2+)
 
 
@@ -94,6 +98,11 @@ class EvidenceAvailability(StrEnum):
     NOT_CONFIGURED = "NOT_CONFIGURED"
     NO_SUITABLE_BENCHMARK = "NO_SUITABLE_BENCHMARK"
     DECLARED_NOT_APPLICABLE = "DECLARED_NOT_APPLICABLE"
+    UNSUPPORTED_GEOGRAPHY = "UNSUPPORTED_GEOGRAPHY"
+    AMBIGUOUS_MATCH = "AMBIGUOUS_MATCH"
+    INSUFFICIENT_CONTENT = "INSUFFICIENT_CONTENT"
+    UNCERTAIN_INTERPRETATION = "UNCERTAIN_INTERPRETATION"
+    QUOTA_EXHAUSTED = "QUOTA_EXHAUSTED"
 
 
 class Severity(StrEnum):
@@ -163,3 +172,31 @@ class ImageSearchScope(StrEnum):
     NONE = "NONE"
     LOCAL_DUPLICATE = "LOCAL_DUPLICATE"  # perceptual-hash comparison against our own corpus only
     INTERNET_REVERSE_SEARCH = "INTERNET_REVERSE_SEARCH"
+
+
+class SpeakerRole(StrEnum):
+    LANDLORD = "LANDLORD"  # landlord, owner, broker, manager or subletter offering the unit
+    STUDENT = "STUDENT"  # the user / prospective renter
+    THIRD_PARTY = "THIRD_PARTY"
+    UNKNOWN = "UNKNOWN"
+
+
+class AttributionConfidence(StrEnum):
+    HIGH = "HIGH"  # explicit role label ("Landlord:", "Me:")
+    MEDIUM = "MEDIUM"  # landlord's name as label, or user declared all text is from the landlord
+    LOW = "LOW"  # unlabelled or unrecognised label
+
+
+class MessagesSource(StrEnum):
+    LANDLORD_ONLY = "LANDLORD_ONLY"  # the user states every pasted line was written by the landlord
+    FULL_CONVERSATION = "FULL_CONVERSATION"  # both sides; unlabelled lines are of unknown speaker
+    UNKNOWN = "UNKNOWN"
+
+
+class AnalysisStepStatus(StrEnum):
+    COMPLETED = "COMPLETED"
+    NOT_CONFIGURED = "NOT_CONFIGURED"
+    QUOTA_EXHAUSTED = "QUOTA_EXHAUSTED"
+    FAILED = "FAILED"
+    NOT_REQUESTED = "NOT_REQUESTED"
+    SKIPPED = "SKIPPED"

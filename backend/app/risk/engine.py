@@ -7,9 +7,14 @@ most severe effect among fired rules. There are no probabilities.
 Ruleset (RULESET_VERSION below). Evaluation order does not matter; severity order does.
   LS-1  Any direct scam indicator (e.g. gift-card / crypto / wire payment, money before viewing,
         keys by mail)                                                       -> LIKELY_SCAM
-  LS-2  Two or more checks HIGH_RISK                                        -> LIKELY_SCAM
-  LS-3  Photos reused at another address (image HIGH_RISK) together with any other WARNING or
-        HIGH_RISK check                                                     -> LIKELY_SCAM
+  LS-2  Two or more HIGH_RISK checks whose HIGH findings rest on separate observations
+        (indicator `basis` sets are disjoint)                               -> LIKELY_SCAM
+  LS-3  Photos reused at another address (image HIGH_RISK) together with another WARNING/HIGH_RISK
+        check based on separate observations                                -> LIKELY_SCAM
+p2.0 change (external review): LS-2/LS-3 no longer treat checks as independent merely because they belong to
+different engines; they compare the underlying observation identifiers. Direct indicators are narrower: plain bank
+transfers, remote landlords and mailed keys are only escalated in combination with payment/no-viewing context, and
+only for messages attributed to the landlord.
   CA-1  Any check HIGH_RISK                                                 -> CAUTION
         (e.g. very low rent alone is never enough for LIKELY_SCAM)
   CA-2  Any check WARNING                                                   -> CAUTION
@@ -30,7 +35,7 @@ from app.schemas.enums import CheckName, CheckStatus, RiskVerdict
 from app.schemas.evidence import Contradiction
 from app.schemas.report import Checks, EvidenceCompleteness, FiredRule
 
-RULESET_VERSION = "2026.12-p1.0"
+RULESET_VERSION = "2026.12-p2.0"
 MIN_COMPLETENESS = 0.6
 _ORDER = {RiskVerdict.CHECKS_PASSED: 0, RiskVerdict.CAUTION: 1, RiskVerdict.LIKELY_SCAM: 2}
 
@@ -54,17 +59,37 @@ def _statuses(x: RiskInputs) -> list[CheckStatus]:
     return [c.status for c in x.checks.all()]
 
 
+def _basis(c, min_rank: int) -> set[str]:
+    rank = {"LOW": 1, "MODERATE": 2, "HIGH": 3}
+    out: set[str] = set()
+    for i in c.indicators:
+        if rank[i.severity.value] >= min_rank:
+            out |= set(i.basis) or {f"check:{c.check.value}"}
+    return out
+
+
+def _independent_high_pair(x: RiskInputs) -> bool:
+    highs = [_basis(c, 3) for c in x.checks.all() if c.status == CheckStatus.HIGH_RISK]
+    return any(a.isdisjoint(b) for i, a in enumerate(highs) for b in highs[i + 1:])
+
+
+def _image_plus_independent_concern(x: RiskInputs) -> bool:
+    img = x.checks.image
+    if img.status != CheckStatus.HIGH_RISK:
+        return False
+    ib = _basis(img, 3)
+    return any(c.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK) and _basis(c, 2).isdisjoint(ib)
+               for c in x.checks.all() if c.check != CheckName.IMAGE)
+
+
 RULES: tuple[Rule, ...] = (
     Rule("LS-1", RiskVerdict.LIKELY_SCAM, "A direct scam indicator was found (for example a request for gift "
          "cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
          lambda x: any(i.direct_scam_indicator for c in x.checks.all() for i in c.indicators)),
-    Rule("LS-2", RiskVerdict.LIKELY_SCAM, "Two or more independent checks found high-risk results.",
-         lambda x: _statuses(x).count(CheckStatus.HIGH_RISK) >= 2),
-    Rule("LS-3", RiskVerdict.LIKELY_SCAM, "Listing photos appear with a different address, and another check "
-         "also raised a concern.",
-         lambda x: x.checks.image.status == CheckStatus.HIGH_RISK and any(
-             c.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK) for c in x.checks.all()
-             if c.check != CheckName.IMAGE)),
+    Rule("LS-2", RiskVerdict.LIKELY_SCAM, "Two or more checks found high-risk results based on separate "
+         "observations.", _independent_high_pair),
+    Rule("LS-3", RiskVerdict.LIKELY_SCAM, "Listing photos appear with a different address, and a separate "
+         "observation in another check also raised a concern.", _image_plus_independent_concern),
     Rule("CA-1", RiskVerdict.CAUTION, "At least one check found a high-risk result.",
          lambda x: CheckStatus.HIGH_RISK in _statuses(x)),
     Rule("CA-2", RiskVerdict.CAUTION, "At least one check raised a warning.",

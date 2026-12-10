@@ -25,7 +25,8 @@
     "verification_steps": {
       "toured_in_person": true,
       "owner_confirmed_independently": true
-    }
+    },
+    "messages_source": "LANDLORD_ONLY"
   },
   "property": {
     "outcome": "FOUND",
@@ -58,5 +59,13 @@
       "IMAGE": "PASSED",
       "CONVERSATION": "PASSED"
     }
+  },
+  "authorization": {
+    "outcome": "VERIFIED",
+    "method": "fictional demonstration of a future management-company confirmation check"
+  },
+  "conversation_model": {
+    "outcome": "COMPLETED",
+    "findings": []
   }
 }

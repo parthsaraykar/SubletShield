@@ -30,10 +30,10 @@ def explanation(verdict: RiskVerdict, fired: list[FiredRule], checks: Checks) ->
         if checks.property.status == CheckStatus.PASSED:
             found.append("the address matches a public property record")
         if checks.landlord.status == CheckStatus.PASSED:
-            found.append("you reported confirming the rental with the owner or management independently")
+            found.append("the landlord's authorization was independently verified")
         conv = checks.conversation.status
         if conv == CheckStatus.PASSED:
-            found.append("the messages you provided showed no known scam patterns")
+            found.append("no warning signs were detected in the messages by the rules or the contextual analysis")
         elif conv == CheckStatus.NOT_APPLICABLE:
             found.append("there is no conversation to check yet because you have not contacted the landlord")
         text = "The checks that could be run did not find warning signs: " + "; ".join(found) + "."

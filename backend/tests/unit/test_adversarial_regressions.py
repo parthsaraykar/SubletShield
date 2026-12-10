@@ -15,7 +15,8 @@ SC = load_scenarios()["low_risk_verified"]
 
 
 async def conv(text=None, **kw):
-    return await conversation.run(extract(ListingInput(messages_text=text, **kw)), EngineContext(fixture=False))
+    kw.setdefault("messages_source", "LANDLORD_ONLY")  # Phase 1 cases model landlord-written text
+    return await conversation.run(extract(ListingInput(messages_text=text, **kw)), None, EngineContext(fixture=False))
 
 
 async def demo_with(**changes):
@@ -96,13 +97,14 @@ def test_non_ascii_or_encoded_hosts_rejected(url):
 
 
 # ---- M2/M3: report text must match what was actually checked ------------------------------------------
-async def test_landlord_pass_by_attestation_is_labelled_and_live_never_claims_records():
+async def test_landlord_attestation_is_labelled_and_live_never_claims_records():
+    # Phase 1 M2 fix labelled attestation-based passes; Phase 2.0 removed attestation-based passes entirely.
     r = await run_analysis(ListingInput(landlord_name="Bob", verification_steps={"owner_confirmed_independently": True}),
                            live_providers(), demo_scenario=None, engine_timeout_s=1)
     ll = r.checks.landlord
-    assert ll.status == CheckStatus.PASSED
-    assert "your statement" in ll.summary.lower()
-    assert "public records" not in ll.summary.lower()
+    assert ll.status == CheckStatus.UNKNOWN
+    assert "your report, not a check we performed" in ll.summary.lower()
+    assert "nothing in public records" not in ll.summary.lower()
 
 
 async def test_checks_passed_explanation_reflects_not_applicable_conversation():

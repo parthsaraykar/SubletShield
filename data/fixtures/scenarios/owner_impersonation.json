@@ -16,7 +16,8 @@
     "verification_steps": {
       "toured_in_person": false,
       "owner_confirmed_independently": false
-    }
+    },
+    "messages_source": "LANDLORD_ONLY"
   },
   "property": {
     "outcome": "FOUND",
@@ -43,7 +44,11 @@
       "benchmark_date": "FY2027 (fictional)",
       "statistic": "40th-percentile gross rent (SAFMR-style)",
       "relevance": "DIRECT",
-      "is_fixture": true
+      "is_fixture": true,
+      "source_kind": "HUD_SAFMR",
+      "zip_code": "02120",
+      "effective_date": "2026-10-01",
+      "includes_utilities": true
     }
   },
   "image_search": {

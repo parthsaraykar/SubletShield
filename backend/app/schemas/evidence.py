@@ -53,6 +53,10 @@ class RiskIndicator(BaseModel):
     description: str = Field(max_length=400)
     direct_scam_indicator: bool = False
     evidence_ids: list[str] = Field(default_factory=list)
+    basis: list[str] = Field(default_factory=list, description=(
+        "Identifiers of the underlying observations (e.g. 'turn:t3', 'payment_request:0', 'benchmark:hud', "
+        "'image_search'). Rules that require several independent findings use these to avoid counting the "
+        "same or correlated observations twice."))
 
 
 class Contradiction(BaseModel):
