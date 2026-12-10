@@ -1,0 +1,47 @@
+{
+  "id": "wrong_owner_match",
+  "title": "[test] Similar but different owner name",
+  "description": "'Samantha Rivers' claims to own a property recorded to 'Rivera Sam'. Similar names must not match.",
+  "ui_visible": false,
+  "input": {
+    "address": "7 Mockup Terrace, Boston, MA 02130",
+    "landlord_name": "Samantha Rivers",
+    "claimed_role": "OWNER",
+    "messages_text": "Hello, thanks for reaching out. The apartment is still available. We can schedule a viewing any weekday evening, and the lease and deposit are handled at our office after you see the unit.",
+    "listing_has_photos": false,
+    "landlord_contacted": true,
+    "verification_steps": {
+      "owner_confirmed_independently": true
+    }
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0007",
+      "address": "7 MOCKUP TE",
+      "zip_code": "02130",
+      "land_use": "RESIDENTIAL 2-3 FAMILY",
+      "residential_units": 3,
+      "owner_name": "RIVERA SAM",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "NONE"
+  },
+  "image_search": {
+    "outcome": "NO_MATCHES"
+  },
+  "expected": {
+    "verdict": "CAUTION",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "WARNING",
+      "RENT": "UNKNOWN",
+      "IMAGE": "NOT_APPLICABLE",
+      "CONVERSATION": "PASSED"
+    }
+  }
+}

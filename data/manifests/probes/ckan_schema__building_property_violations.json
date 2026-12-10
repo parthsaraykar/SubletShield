@@ -1,0 +1,117 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&limit=0",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:46Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "1520"
+  },
+  "body_bytes_read": 1520,
+  "elapsed_ms": 127,
+  "response_excerpt": {
+    "total_records": 17538,
+    "fields": [
+      {
+        "id": "_id",
+        "type": "int"
+      },
+      {
+        "id": "case_no",
+        "type": "text"
+      },
+      {
+        "id": "ap_case_defn_key",
+        "type": "text"
+      },
+      {
+        "id": "status_dttm",
+        "type": "text"
+      },
+      {
+        "id": "status",
+        "type": "text"
+      },
+      {
+        "id": "code",
+        "type": "text"
+      },
+      {
+        "id": "value",
+        "type": "text"
+      },
+      {
+        "id": "description",
+        "type": "text"
+      },
+      {
+        "id": "violation_stno",
+        "type": "text"
+      },
+      {
+        "id": "violation_sthigh",
+        "type": "text"
+      },
+      {
+        "id": "violation_street",
+        "type": "text"
+      },
+      {
+        "id": "violation_suffix",
+        "type": "text"
+      },
+      {
+        "id": "violation_city",
+        "type": "text"
+      },
+      {
+        "id": "violation_state",
+        "type": "text"
+      },
+      {
+        "id": "violation_zip",
+        "type": "text"
+      },
+      {
+        "id": "ward",
+        "type": "text"
+      },
+      {
+        "id": "contact_addr1",
+        "type": "text"
+      },
+      {
+        "id": "contact_addr2",
+        "type": "text"
+      },
+      {
+        "id": "contact_city",
+        "type": "text"
+      },
+      {
+        "id": "contact_state",
+        "type": "text"
+      },
+      {
+        "id": "contact_zip",
+        "type": "text"
+      },
+      {
+        "id": "sam_id",
+        "type": "text"
+      },
+      {
+        "id": "latitude",
+        "type": "text"
+      },
+      {
+        "id": "longitude",
+        "type": "text"
+      },
+      {
+        "id": "location",
+        "type": "text"
+      }
+    ]
+  }
+}

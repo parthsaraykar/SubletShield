@@ -1,0 +1,62 @@
+{
+  "id": "legit_discounted_sublet",
+  "title": "[test] Legitimate discounted summer sublet",
+  "description": "Cheap short-term sublet, toured in person, management confirmed sublets are allowed, payment after signing.",
+  "ui_visible": false,
+  "input": {
+    "address": "45 Illustration Place, Boston, MA 02115",
+    "advertised_rent_usd": 1100,
+    "rental_type": "SHORT_TERM_SUBLET",
+    "bedrooms": 2,
+    "lease_duration_months": 3,
+    "landlord_name": "Morgan Example",
+    "claimed_role": "SUBLETTER",
+    "messages_text": "Great meeting you at the apartment yesterday! As we discussed, the management office confirmed sublets are allowed and they'll add you to the building access list. I'm offering a discount because I need someone for the summer. I'll send the sublease agreement for you to review, and you can pay the first month by Venmo once we've both signed.",
+    "payment_requests": [
+      {
+        "method": "VENMO",
+        "purpose": "FIRST_MONTH",
+        "amount_usd": 1100,
+        "requested_before_viewing": false
+      }
+    ],
+    "listing_has_photos": true,
+    "landlord_contacted": true,
+    "verification_steps": {
+      "toured_in_person": true,
+      "owner_confirmed_independently": true
+    }
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0045",
+      "address": "45 ILLUSTRATION PL",
+      "zip_code": "02115",
+      "land_use": "APARTMENTS 4-6 UNITS",
+      "residential_units": 6,
+      "owner_name": "SAMPLE REALTY TRUST",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "NONE"
+  },
+  "image_search": {
+    "outcome": "NO_MATCHES",
+    "scope": "INTERNET_REVERSE_SEARCH",
+    "images_checked": 3
+  },
+  "expected": {
+    "verdict": "CHECKS_PASSED",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "PASSED",
+      "RENT": "UNKNOWN",
+      "IMAGE": "PASSED",
+      "CONVERSATION": "PASSED"
+    }
+  }
+}

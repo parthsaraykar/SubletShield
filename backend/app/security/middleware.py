@@ -1,0 +1,138 @@
+"""HTTP security middleware: request IDs, body-size limit, per-client rate limit, security headers,
+privacy-preserving access logs (method, path, status, duration — never bodies or query strings)."""
+from __future__ import annotations
+
+import logging
+import time
+import uuid
+from collections import deque
+from threading import Lock
+
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.security.errors import error_body
+
+log = logging.getLogger("subletshield.access")
+
+SECURITY_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"cache-control", b"no-store"),
+    (b"content-security-policy", b"default-src 'none'; frame-ancestors 'none'"),
+]
+
+
+class SlidingWindowLimiter:
+    """In-memory per-key limiter. Single-process only — adequate for one Render Free instance; a shared
+    store (Postgres quota tables) is required before scaling out."""
+
+    def __init__(self, limit: int, window_s: float = 60.0):
+        self.limit, self.window = limit, window_s
+        self._hits: dict[str, deque[float]] = {}
+        self._lock = Lock()
+
+    def allow(self, key: str, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        with self._lock:
+            q = self._hits.setdefault(key, deque())
+            while q and now - q[0] >= self.window:
+                q.popleft()
+            if len(q) >= self.limit:
+                return False
+            q.append(now)
+            if len(self._hits) > 50_000:  # bound memory
+                self._hits = {k: v for k, v in self._hits.items() if v}
+            return True
+
+
+class SecurityMiddleware:
+    def __init__(self, app: ASGIApp, *, max_body_bytes: int, limiter: SlidingWindowLimiter,
+                 rate_limited_paths: tuple[str, ...], trust_forwarded_for: bool):
+        self.app = app
+        self.max_body = max_body_bytes
+        self.limiter = limiter
+        self.rate_paths = rate_limited_paths
+        self.trust_xff = trust_forwarded_for
+
+    def _client_key(self, scope: Scope) -> str:
+        if self.trust_xff:
+            for k, v in scope.get("headers", []):
+                if k == b"x-forwarded-for":
+                    return v.decode("latin-1").split(",")[0].strip()
+        client = scope.get("client")
+        return client[0] if client else "unknown"
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = uuid.uuid4().hex[:16]
+        scope.setdefault("state", {})["request_id"] = request_id
+        started = time.perf_counter()
+        status_holder = {"status": 500}
+
+        async def send_wrapper(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                status_holder["status"] = message["status"]
+                headers = list(message.get("headers", []))
+                headers += SECURITY_HEADERS + [(b"x-request-id", request_id.encode())]
+                message["headers"] = headers
+            await send(message)
+
+        async def reject(status: int, code: str, msg: str) -> None:
+            body = error_body(code, msg, request_id)
+            await send_wrapper({"type": "http.response.start", "status": status,
+                                "headers": [(b"content-type", b"application/json"),
+                                            (b"content-length", str(len(body)).encode())]})
+            await send({"type": "http.response.body", "body": body})
+
+        try:
+            method, path = scope["method"], scope["path"]
+            if method == "POST" and path in self.rate_paths and not self.limiter.allow(self._client_key(scope)):
+                await reject(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
+                return
+            declared = next((v for k, v in scope.get("headers", []) if k == b"content-length"), None)
+            if declared is not None:
+                try:
+                    too_big = int(declared) > self.max_body
+                except ValueError:
+                    await reject(400, "bad_request", "Invalid Content-Length header.")
+                    return
+                if too_big:
+                    await reject(413, "payload_too_large", "Request body is too large.")
+                    return
+
+            if method in ("POST", "PUT", "PATCH"):
+                # Buffer the (small) body up to the limit so chunked bodies without Content-Length are
+                # bounded too, then replay it to the application.
+                chunks, size = [], 0
+                while True:
+                    message = await receive()
+                    if message["type"] == "http.disconnect":
+                        return
+                    chunk = message.get("body", b"")
+                    size += len(chunk)
+                    if size > self.max_body:
+                        await reject(413, "payload_too_large", "Request body is too large.")
+                        return
+                    chunks.append(chunk)
+                    if not message.get("more_body", False):
+                        break
+                body = b"".join(chunks)
+                replayed = False
+
+                async def replay_receive() -> Message:
+                    nonlocal replayed
+                    if not replayed:
+                        replayed = True
+                        return {"type": "http.request", "body": body, "more_body": False}
+                    return await receive()
+
+                await self.app(scope, replay_receive, send_wrapper)
+            else:
+                await self.app(scope, receive, send_wrapper)
+        finally:
+            log.info("%s %s %s %.0fms rid=%s", scope.get("method"), scope.get("path"), status_holder["status"],
+                     (time.perf_counter() - started) * 1000, request_id)
+

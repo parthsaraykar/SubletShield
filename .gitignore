@@ -1,0 +1,40 @@
+# Secrets — never commit real env files; the template is explicitly allowed
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+*.tsbuildinfo
+
+# Model weights and large data
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.onnx
+data/raw/
+
+# Review bundle artifacts (generated)
+docs/review/phase_*_bundle/
+docs/review/*.zip
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

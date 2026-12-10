@@ -1,0 +1,48 @@
+import pytest
+
+from app.security.middleware import SlidingWindowLimiter
+from app.security.uploads import UploadRejected, validate_image, validate_image_batch
+from app.security.url_safety import UnsafeURLError, validate_listing_url
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.zillow.com/homedetails/123", "http://craigslist.org/apa/d/x.html",
+    "https://boston.craigslist.org/gbs/apa/1.html", "https://example.com:443/a?b=c",
+])
+def test_safe_urls_accepted(url):
+    assert validate_listing_url(url) == url
+
+
+@pytest.mark.parametrize("url", [
+    "javascript:alert(1)", "file:///etc/passwd", "ftp://example.com/x", "gopher://x.com",
+    "http://localhost/admin", "http://127.0.0.1/", "http://10.0.0.5/", "http://192.168.1.1/",
+    "http://169.254.169.254/latest/meta-data/", "http://[::1]/", "http://[::ffff:127.0.0.1]/",
+    "http://0.0.0.0/", "http://2130706433/", "http://0x7f.1/", "http://127.1/",
+    "http://user:pass@example.com/", "http://example.com@evil.com/", "http://example.com:8080/",
+    "http://metadata.google.internal/", "http://printer.local/", "http://intranet/",
+    "http://exa mple.com/", "https://example.com/\nheader", "http://172.16.0.1/", "http://100.64.0.1/",
+])
+def test_unsafe_urls_rejected(url):
+    with pytest.raises(UnsafeURLError):
+        validate_listing_url(url)
+
+
+def test_rate_limiter_window():
+    lim = SlidingWindowLimiter(limit=2, window_s=60)
+    assert lim.allow("a", now=0) and lim.allow("a", now=1)
+    assert not lim.allow("a", now=2)
+    assert lim.allow("b", now=2)  # per-client
+    assert lim.allow("a", now=61)  # window slides
+
+
+def test_image_validation_by_magic_bytes():
+    assert validate_image(b"\xff\xd8\xff\xe0" + b"0" * 10).mime_type == "image/jpeg"
+    assert validate_image(b"\x89PNG\r\n\x1a\n" + b"0" * 10).mime_type == "image/png"
+    assert validate_image(b"RIFF\x00\x00\x00\x00WEBPVP8 ").mime_type == "image/webp"
+    for bad in [b"", b"<svg onload=alert(1)>", b"GIF89a....", b"%PDF-1.7"]:
+        with pytest.raises(UploadRejected):
+            validate_image(bad)
+    with pytest.raises(UploadRejected):
+        validate_image(b"\xff\xd8\xff" + b"0" * (5 * 1024 * 1024))
+    with pytest.raises(UploadRejected):
+        validate_image_batch([b"\xff\xd8\xff"] * 7)

@@ -1,0 +1,289 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&limit=0",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:45Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "3080"
+  },
+  "body_bytes_read": 3080,
+  "elapsed_ms": 172,
+  "response_excerpt": {
+    "total_records": 184552,
+    "fields": [
+      {
+        "id": "_id",
+        "type": "int"
+      },
+      {
+        "id": "PID",
+        "type": "text"
+      },
+      {
+        "id": "CM_ID",
+        "type": "text"
+      },
+      {
+        "id": "GIS_ID",
+        "type": "text"
+      },
+      {
+        "id": "ST_NUM",
+        "type": "text"
+      },
+      {
+        "id": "ST_ALPHA",
+        "type": "text"
+      },
+      {
+        "id": "ST_NUM2",
+        "type": "text"
+      },
+      {
+        "id": "ST_NAME",
+        "type": "text"
+      },
+      {
+        "id": "UNIT_NUM",
+        "type": "text"
+      },
+      {
+        "id": "CITY",
+        "type": "text"
+      },
+      {
+        "id": "ZIP_CODE",
+        "type": "text"
+      },
+      {
+        "id": "BLDG_SEQ",
+        "type": "text"
+      },
+      {
+        "id": "NUM_BLDGS",
+        "type": "text"
+      },
+      {
+        "id": "LUC",
+        "type": "text"
+      },
+      {
+        "id": "LU",
+        "type": "text"
+      },
+      {
+        "id": "LU_DESC",
+        "type": "text"
+      },
+      {
+        "id": "BLDG_TYPE",
+        "type": "text"
+      },
+      {
+        "id": "OWN_OCC",
+        "type": "text"
+      },
+      {
+        "id": "OWNER",
+        "type": "text"
+      },
+      {
+        "id": "MAIL_ADDRESSEE",
+        "type": "text"
+      },
+      {
+        "id": "MAIL_STREET_ADDRESS",
+        "type": "text"
+      },
+      {
+        "id": "MAIL_CITY",
+        "type": "text"
+      },
+      {
+        "id": "MAIL_STATE",
+        "type": "text"
+      },
+      {
+        "id": "MAIL_ZIP_CODE",
+        "type": "text"
+      },
+      {
+        "id": "RES_FLOOR",
+        "type": "text"
+      },
+      {
+        "id": "CD_FLOOR",
+        "type": "text"
+      },
+      {
+        "id": "RES_UNITS",
+        "type": "text"
+      },
+      {
+        "id": "COM_UNITS",
+        "type": "text"
+      },
+      {
+        "id": "RC_UNITS",
+        "type": "text"
+      },
+      {
+        "id": "LAND_SF",
+        "type": "text"
+      },
+      {
+        "id": "GROSS_AREA",
+        "type": "text"
+      },
+      {
+        "id": "LIVING_AREA",
+        "type": "text"
+      },
+      {
+        "id": "LAND_VALUE",
+        "type": "text"
+      },
+      {
+        "id": "BLDG_VALUE",
+        "type": "text"
+      },
+      {
+        "id": "SFYI_VALUE",
+        "type": "text"
+      },
+      {
+        "id": "TOTAL_VALUE",
+        "type": "text"
+      },
+      {
+        "id": "GROSS_TAX",
+        "type": "text"
+      },
+      {
+        "id": "YR_BUILT",
+        "type": "text"
+      },
+      {
+        "id": "YR_REMODEL",
+        "type": "text"
+      },
+      {
+        "id": "STRUCTURE_CLASS",
+        "type": "text"
+      },
+      {
+        "id": "ROOF_STRUCTURE",
+        "type": "text"
+      },
+      {
+        "id": "ROOF_COVER",
+        "type": "text"
+      },
+      {
+        "id": "INT_WALL",
+        "type": "text"
+      },
+      {
+        "id": "EXT_FNISHED",
+        "type": "text"
+      },
+      {
+        "id": "INT_COND",
+        "type": "text"
+      },
+      {
+        "id": "EXT_COND",
+        "type": "text"
+      },
+      {
+        "id": "OVERALL_COND",
+        "type": "text"
+      },
+      {
+        "id": "BED_RMS",
+        "type": "text"
+      },
+      {
+        "id": "FULL_BTH",
+        "type": "text"
+      },
+      {
+        "id": "HLF_BTH",
+        "type": "text"
+      },
+      {
+        "id": "KITCHENS",
+        "type": "text"
+      },
+      {
+        "id": "TT_RMS",
+        "type": "text"
+      },
+      {
+        "id": "BDRM_COND",
+        "type": "text"
+      },
+      {
+        "id": "BTHRM_STYLE1",
+        "type": "text"
+      },
+      {
+        "id": "BTHRM_STYLE2",
+        "type": "text"
+      },
+      {
+        "id": "BTHRM_STYLE3",
+        "type": "text"
+      },
+      {
+        "id": "KITCHEN_TYPE",
+        "type": "text"
+      },
+      {
+        "id": "KITCHEN_STYLE1",
+        "type": "text"
+      },
+      {
+        "id": "KITCHEN_STYLE2",
+        "type": "text"
+      },
+      {
+        "id": "KITCHEN_STYLE3",
+        "type": "text"
+      },
+      {
+        "id": "HEAT_TYPE",
+        "type": "text"
+      },
+      {
+        "id": "HEAT_SYSTEM",
+        "type": "text"
+      },
+      {
+        "id": "AC_TYPE",
+        "type": "text"
+      },
+      {
+        "id": "FIREPLACES",
+        "type": "text"
+      },
+      {
+        "id": "ORIENTATION",
+        "type": "text"
+      },
+      {
+        "id": "NUM_PARKING",
+        "type": "text"
+      },
+      {
+        "id": "PROP_VIEW",
+        "type": "text"
+      },
+      {
+        "id": "CORNER_UNIT",
+        "type": "text"
+      }
+    ]
+  }
+}

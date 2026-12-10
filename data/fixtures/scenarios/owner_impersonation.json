@@ -1,0 +1,64 @@
+{
+  "id": "owner_impersonation",
+  "title": "[test] Name copied from public records",
+  "description": "The 'owner' uses the real record owner's name but is overseas, wants money and will ship keys.",
+  "ui_visible": false,
+  "input": {
+    "address": "300 Fixture Lane, Boston, MA 02120",
+    "advertised_rent_usd": 2000,
+    "rental_type": "ENTIRE_UNIT",
+    "bedrooms": 2,
+    "landlord_name": "Casey Mockup",
+    "claimed_role": "OWNER",
+    "messages_text": "Yes, I am the owner, you can check the city property records, my name is on them. I'm currently traveling overseas so I can't show the apartment. Send the first month and deposit through Zelle and I will ship the keys to you by FedEx.",
+    "listing_has_photos": true,
+    "landlord_contacted": true,
+    "verification_steps": {
+      "toured_in_person": false,
+      "owner_confirmed_independently": false
+    }
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0300",
+      "address": "300 FIXTURE LA",
+      "zip_code": "02120",
+      "land_use": "RESIDENTIAL 2-3 FAMILY",
+      "residential_units": 3,
+      "owner_name": "MOCKUP CASEY",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "FOUND",
+    "benchmark": {
+      "source": "Demonstration benchmark modelled on HUD Small Area FMR (fictional value)",
+      "geography": "ZIP 02120",
+      "rental_type": "ENTIRE_UNIT",
+      "bedrooms": 2,
+      "monthly_rent_usd": 3200,
+      "benchmark_date": "FY2027 (fictional)",
+      "statistic": "40th-percentile gross rent (SAFMR-style)",
+      "relevance": "DIRECT",
+      "is_fixture": true
+    }
+  },
+  "image_search": {
+    "outcome": "NO_MATCHES",
+    "scope": "INTERNET_REVERSE_SEARCH",
+    "images_checked": 2
+  },
+  "expected": {
+    "verdict": "LIKELY_SCAM",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "UNKNOWN",
+      "RENT": "WARNING",
+      "IMAGE": "PASSED",
+      "CONVERSATION": "HIGH_RISK"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "url": "https://www.huduser.gov/hudapi/public/fmr/data/2502599999",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:52Z",
+  "status": 401,
+  "error": "HTTPError 401: Unauthorized",
+  "elapsed_ms": 279,
+  "response_excerpt_text": "{\"error\":\"Unauthenticated\"}"
+}

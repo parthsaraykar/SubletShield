@@ -1,0 +1,149 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=6d6cfc99-6f26-4974-bbb3-17b5dbad49a9&limit=0",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:46Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "1849"
+  },
+  "body_bytes_read": 1849,
+  "elapsed_ms": 584,
+  "response_excerpt": {
+    "total_records": 399288,
+    "fields": [
+      {
+        "id": "_id",
+        "type": "int"
+      },
+      {
+        "id": "sam_address_id",
+        "type": "text"
+      },
+      {
+        "id": "building_id",
+        "type": "text"
+      },
+      {
+        "id": "relationship_type",
+        "type": "text"
+      },
+      {
+        "id": "full_address",
+        "type": "text"
+      },
+      {
+        "id": "street_number",
+        "type": "text"
+      },
+      {
+        "id": "is_range",
+        "type": "text"
+      },
+      {
+        "id": "range_from",
+        "type": "text"
+      },
+      {
+        "id": "range_to",
+        "type": "text"
+      },
+      {
+        "id": "unit",
+        "type": "text"
+      },
+      {
+        "id": "full_street_name",
+        "type": "text"
+      },
+      {
+        "id": "street_id",
+        "type": "text"
+      },
+      {
+        "id": "street_prefix",
+        "type": "text"
+      },
+      {
+        "id": "street_body",
+        "type": "text"
+      },
+      {
+        "id": "street_suffix_abbr",
+        "type": "text"
+      },
+      {
+        "id": "street_full_suffix",
+        "type": "text"
+      },
+      {
+        "id": "street_suffix_dir",
+        "type": "text"
+      },
+      {
+        "id": "street_number_sort",
+        "type": "text"
+      },
+      {
+        "id": "mailing_neighborhood",
+        "type": "text"
+      },
+      {
+        "id": "zip_code",
+        "type": "text"
+      },
+      {
+        "id": "x_coord",
+        "type": "text"
+      },
+      {
+        "id": "y_coord",
+        "type": "text"
+      },
+      {
+        "id": "sam_street_id",
+        "type": "text"
+      },
+      {
+        "id": "ward",
+        "type": "text"
+      },
+      {
+        "id": "map_par_id",
+        "type": "text"
+      },
+      {
+        "id": "parcel_id",
+        "type": "text"
+      },
+      {
+        "id": "segment_id",
+        "type": "text"
+      },
+      {
+        "id": "trash_day",
+        "type": "text"
+      },
+      {
+        "id": "created_date",
+        "type": "text"
+      },
+      {
+        "id": "last_edited_date",
+        "type": "text"
+      },
+      {
+        "id": "shape_wkt",
+        "type": "text"
+      },
+      {
+        "id": "POINT_X",
+        "type": "text"
+      },
+      {
+        "id": "POINT_Y",
+        "type": "text"
+      }
+    ]
+  }
+}

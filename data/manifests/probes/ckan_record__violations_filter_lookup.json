@@ -1,0 +1,73 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&limit=5&filters=%7B%22violation_stno%22%3A+%22249%22%2C+%22violation_zip%22%3A+%2202116%22%7D",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:48Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "3039"
+  },
+  "body_bytes_read": 3039,
+  "elapsed_ms": 172,
+  "response_excerpt": {
+    "total_matches": 2,
+    "returned": 2,
+    "sample_records": [
+      {
+        "_id": 12224,
+        "case_no": "V162470",
+        "ap_case_defn_key": "1013",
+        "status_dttm": "2013-09-30 13:04:18",
+        "status": "Closed",
+        "code": "105.1",
+        "value": "N/A",
+        "description": "Failure to Obtain Permit",
+        "violation_stno": "249",
+        "violation_sthigh": null,
+        "violation_street": "Newbury",
+        "violation_suffix": "ST",
+        "violation_city": "Boston",
+        "violation_state": "MA",
+        "violation_zip": "02116",
+        "ward": "05",
+        "contact_addr1": "249 newbury st condo",
+        "contact_addr2": "29 southfield ct",
+        "contact_city": "needham",
+        "contact_state": "ma",
+        "contact_zip": "02492",
+        "sam_id": "101461",
+        "latitude": "42.34975499995038",
+        "longitude": "-71.0827930008613",
+        "location": "(42.34975499995038, -71.0827930008613)"
+      },
+      {
+        "_id": 12225,
+        "case_no": "V162470",
+        "ap_case_defn_key": "1013",
+        "status_dttm": "2013-09-30 13:04:18",
+        "status": "Closed",
+        "code": "105.1",
+        "value": "N/A",
+        "description": "Failure to Obtain Permit",
+        "violation_stno": "249",
+        "violation_sthigh": null,
+        "violation_street": "Newbury",
+        "violation_suffix": "ST",
+        "violation_city": "Boston",
+        "violation_state": "MA",
+        "violation_zip": "02116",
+        "ward": "05",
+        "contact_addr1": "249 newbury st condo",
+        "contact_addr2": "29 southfield ct",
+        "contact_city": "needham",
+        "contact_state": "ma",
+        "contact_zip": "02492",
+        "sam_id": "101461",
+        "latitude": "42.34975499995038",
+        "longitude": "-71.0827930008613",
+        "location": "(42.34975499995038, -71.0827930008613)"
+      }
+    ],
+    "sql_or_filters": "resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&limit=5&filters=%7B%22violation_stno%22%3A+%22249%22%2C+%22violation_zip%22%3A+%2202116%22%7D"
+  }
+}

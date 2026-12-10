@@ -1,0 +1,29 @@
+{
+  "url": "https://data.boston.gov/api/3/action/package_show?id=building-and-property-violations1",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:45Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "6940"
+  },
+  "body_bytes_read": 6940,
+  "elapsed_ms": 108,
+  "response_excerpt": {
+    "package_name": "building-and-property-violations1",
+    "title": "Building and Property Violations",
+    "license_title": "Open Data Commons Public Domain Dedication and License (PDDL)",
+    "metadata_modified": "2026-12-09T17:10:13.833914",
+    "update_frequency": null,
+    "organization": "Inspectional Services Department",
+    "resource": {
+      "id": "800a2663-1d6a-46e7-9356-bedb70f5332c",
+      "name": "Building and Property Violations",
+      "format": "CSV",
+      "datastore_active": true,
+      "last_modified": "2026-12-09T17:10:13.817591",
+      "url": "https://data.boston.gov/dataset/705244a6-70a6-4ff8-ab8e-56441aff18e7/resource/800a2663-1d6a-46e7-9356-bedb70f5332c/download/tmpdwr7clx4.csv"
+    },
+    "resource_count": 2
+  }
+}

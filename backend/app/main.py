@@ -1,0 +1,75 @@
+"""FastAPI application factory.
+
+ASGI stack (outermost first): CORS -> SecurityMiddleware (request id, rate limit, body limit, headers,
+access log) -> FastAPI (validation, routes, structured error handlers).
+CORS is outermost so that browser clients can read 413/429 error bodies.
+"""
+from __future__ import annotations
+
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp
+
+from app.api.routes import router
+from app.config import APP_VERSION, Settings, get_settings
+from app.security.middleware import SecurityMiddleware, SlidingWindowLimiter
+
+log = logging.getLogger("subletshield")
+
+
+def _rid(request: Request) -> str | None:
+    return request.scope.get("state", {}).get("request_id")
+
+
+def _err(status: int, code: str, message: str, request: Request, fields: list[dict[str, str]] | None = None):
+    detail: dict = {"code": code, "message": message, "request_id": _rid(request)}
+    if fields is not None:
+        detail["fields"] = fields
+    return JSONResponse(status_code=status, content={"error": detail})
+
+
+def create_fastapi(settings: Settings) -> FastAPI:
+    api = FastAPI(title="SubletShield API", version=APP_VERSION,
+                  description="Rental scam risk screening. Phase 1 foundation: demonstration scenarios and a "
+                              "fail-closed LIVE path.")
+    api.include_router(router)
+
+    @api.exception_handler(RequestValidationError)
+    async def _validation(request: Request, exc: RequestValidationError):
+        # Report field locations and messages only — never echo submitted values.
+        fields = [{"field": ".".join(str(p) for p in e.get("loc", []) if p != "body"),
+                   "message": str(e.get("msg", "invalid"))[:200]} for e in exc.errors()][:20]
+        return _err(422, "validation_error", "Some fields are invalid.", request, fields)
+
+    @api.exception_handler(StarletteHTTPException)
+    async def _http(request: Request, exc: StarletteHTTPException):
+        code = {404: "not_found", 405: "method_not_allowed"}.get(exc.status_code, "http_error")
+        return _err(exc.status_code, code, "Not found." if exc.status_code == 404 else "Request not allowed.",
+                    request)
+
+    @api.exception_handler(Exception)
+    async def _unhandled(request: Request, exc: Exception):
+        log.error("unhandled error type=%s rid=%s", type(exc).__name__, _rid(request))
+        return _err(500, "internal_error", "Something went wrong. Please try again.", request)
+
+    return api
+
+
+def create_app(settings: Settings | None = None) -> ASGIApp:
+    settings = settings or get_settings()
+    api = create_fastapi(settings)
+    secured = SecurityMiddleware(api, max_body_bytes=settings.max_body_bytes,
+                                 limiter=SlidingWindowLimiter(settings.rate_limit_per_minute),
+                                 rate_limited_paths=("/api/v1/analyses",),
+                                 trust_forwarded_for=settings.trust_forwarded_for)
+    return CORSMiddleware(secured, allow_origins=settings.cors_origin_list(), allow_methods=["GET", "POST"],
+                          allow_headers=["content-type"], expose_headers=["x-request-id"], max_age=600)
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+app = create_app()

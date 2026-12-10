@@ -1,0 +1,18 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&limit=5&filters=%7B%22ST_NUM%22%3A+%22249%22%2C+%22ST_NAME%22%3A+%22Commonwealth%22%2C+%22ZIP_CODE%22%3A+%2202116%22%7D",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:46Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "3377"
+  },
+  "body_bytes_read": 3377,
+  "elapsed_ms": 231,
+  "response_excerpt": {
+    "total_matches": 0,
+    "returned": 0,
+    "sample_records": [],
+    "sql_or_filters": "resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&limit=5&filters=%7B%22ST_NUM%22%3A+%22249%22%2C+%22ST_NAME%22%3A+%22Commonwealth%22%2C+%22ZIP_CODE%22%3A+%2202116%22%7D"
+  }
+}

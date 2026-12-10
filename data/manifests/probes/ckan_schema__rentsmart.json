@@ -1,0 +1,73 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&limit=0",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:45Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "1073"
+  },
+  "body_bytes_read": 1073,
+  "elapsed_ms": 214,
+  "response_excerpt": {
+    "total_records": 313321,
+    "fields": [
+      {
+        "id": "_id",
+        "type": "int"
+      },
+      {
+        "id": "date",
+        "type": "text"
+      },
+      {
+        "id": "violation_type",
+        "type": "text"
+      },
+      {
+        "id": "description",
+        "type": "text"
+      },
+      {
+        "id": "address",
+        "type": "text"
+      },
+      {
+        "id": "neighborhood",
+        "type": "text"
+      },
+      {
+        "id": "zip_code",
+        "type": "text"
+      },
+      {
+        "id": "parcel",
+        "type": "text"
+      },
+      {
+        "id": "owner",
+        "type": "text"
+      },
+      {
+        "id": "year_built",
+        "type": "text"
+      },
+      {
+        "id": "year_remodeled",
+        "type": "text"
+      },
+      {
+        "id": "property_type",
+        "type": "text"
+      },
+      {
+        "id": "latitude",
+        "type": "text"
+      },
+      {
+        "id": "longitude",
+        "type": "text"
+      }
+    ]
+  }
+}

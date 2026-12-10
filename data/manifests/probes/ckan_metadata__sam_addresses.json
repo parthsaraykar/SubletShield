@@ -1,0 +1,29 @@
+{
+  "url": "https://data.boston.gov/api/3/action/package_show?id=live-street-address-management-sam-addresses",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:45Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "8562"
+  },
+  "body_bytes_read": 8562,
+  "elapsed_ms": 328,
+  "response_excerpt": {
+    "package_name": "live-street-address-management-sam-addresses",
+    "title": "Live Street Address Management (SAM) Addresses",
+    "license_title": "Open Data Commons Public Domain Dedication and License (PDDL)",
+    "metadata_modified": "2026-12-10T04:16:43.643230",
+    "update_frequency": null,
+    "organization": "Boston Maps",
+    "resource": {
+      "id": "6d6cfc99-6f26-4974-bbb3-17b5dbad49a9",
+      "name": "CSV",
+      "format": "CSV",
+      "datastore_active": true,
+      "last_modified": "2026-12-10T04:16:37.190932",
+      "url": "https://data.boston.gov/dataset/fc9562ca-02df-40bf-b4db-a36effb52ccc/resource/6d6cfc99-6f26-4974-bbb3-17b5dbad49a9/download/live_street_address_management_sam_addresses.csv"
+    },
+    "resource_count": 5
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "real_address_scam",
+  "title": "[test] Real address, wire transfer before showing",
+  "description": "Every record check looks fine, but the 'manager' demands a wire transfer before any showing.",
+  "ui_visible": false,
+  "input": {
+    "address": "200 Example Avenue, Boston, MA 02116",
+    "advertised_rent_usd": 2400,
+    "rental_type": "ENTIRE_UNIT",
+    "bedrooms": 1,
+    "landlord_name": "Taylor Placeholder",
+    "claimed_role": "PROPERTY_MANAGER",
+    "messages_text": "Thanks for your interest. To secure the apartment, please wire the deposit of $2,400 today; I'll arrange the showing after the funds clear.",
+    "payment_requests": [
+      {
+        "method": "WIRE_TRANSFER",
+        "purpose": "SECURITY_DEPOSIT",
+        "amount_usd": 2400,
+        "requested_before_viewing": true
+      }
+    ],
+    "listing_has_photos": true,
+    "landlord_contacted": true
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0200",
+      "address": "200 EXAMPLE AV",
+      "zip_code": "02116",
+      "land_use": "APT 7-30 UNITS",
+      "residential_units": 12,
+      "owner_name": "EXAMPLE HOLDINGS LLC",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "FOUND",
+    "benchmark": {
+      "source": "Demonstration benchmark modelled on HUD Small Area FMR (fictional value)",
+      "geography": "ZIP 02116",
+      "rental_type": "ENTIRE_UNIT",
+      "bedrooms": 1,
+      "monthly_rent_usd": 2600,
+      "benchmark_date": "FY2027 (fictional)",
+      "statistic": "40th-percentile gross rent (SAFMR-style)",
+      "relevance": "DIRECT",
+      "is_fixture": true
+    }
+  },
+  "image_search": {
+    "outcome": "NO_MATCHES",
+    "scope": "INTERNET_REVERSE_SEARCH",
+    "images_checked": 3
+  },
+  "expected": {
+    "verdict": "LIKELY_SCAM",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "UNKNOWN",
+      "RENT": "PASSED",
+      "IMAGE": "PASSED",
+      "CONVERSATION": "HIGH_RISK"
+    }
+  }
+}

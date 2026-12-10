@@ -1,0 +1,29 @@
+{
+  "url": "https://data.boston.gov/api/3/action/package_show?id=property-assessment",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:44Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "47286"
+  },
+  "body_bytes_read": 47286,
+  "elapsed_ms": 651,
+  "response_excerpt": {
+    "package_name": "property-assessment",
+    "title": "Property Assessment",
+    "license_title": "Open Data Commons Public Domain Dedication and License (PDDL)",
+    "metadata_modified": "2026-05-22T15:38:49.055112",
+    "update_frequency": null,
+    "organization": "Assessing Department",
+    "resource": {
+      "id": "ee73430d-96c0-423e-ad21-c4cfb54c8961",
+      "name": null,
+      "format": "CSV",
+      "datastore_active": true,
+      "last_modified": "2026-05-22T15:39:06.823803",
+      "url": "https://data.boston.gov/dataset/e02c44d2-3c64-459c-8fe2-e1ce5f38a035/resource/ee73430d-96c0-423e-ad21-c4cfb54c8961/download/fy2026-property-assessment-data_rev.csv"
+    },
+    "resource_count": 39
+  }
+}

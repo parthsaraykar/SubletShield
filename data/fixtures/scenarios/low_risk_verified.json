@@ -1,0 +1,83 @@
+{
+  "id": "low_risk_verified",
+  "title": "Verified owner, normal process",
+  "description": "An owner whose name matches property records, who the renter confirmed independently, offers an in-person tour and a written lease before any deposit.",
+  "ui_visible": true,
+  "input": {
+    "address": "100 Demonstration Way, Boston, MA 02115",
+    "advertised_rent_usd": 3100,
+    "rental_type": "ENTIRE_UNIT",
+    "bedrooms": 2,
+    "lease_duration_months": 12,
+    "landlord_name": "Jordan Sample",
+    "claimed_role": "OWNER",
+    "messages_text": "Hi! The apartment is available September 1. I'm happy to show it this Saturday at 11am. After the tour, if you'd like to apply, I'll send a standard lease for you to review. The security deposit is paid by check when we sign the lease.",
+    "payment_requests": [
+      {
+        "method": "CHECK",
+        "purpose": "SECURITY_DEPOSIT",
+        "amount_usd": 3100,
+        "requested_before_viewing": false
+      }
+    ],
+    "listing_has_photos": true,
+    "landlord_contacted": true,
+    "verification_steps": {
+      "toured_in_person": true,
+      "owner_confirmed_independently": true
+    }
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0100",
+      "address": "100 DEMONSTRATION WY",
+      "zip_code": "02115",
+      "land_use": "RESIDENTIAL 2-3 FAMILY",
+      "residential_units": 3,
+      "owner_name": "SAMPLE JORDAN",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    },
+    "housing_issues": [
+      {
+        "date": "2025-03-14",
+        "category": "Code enforcement (fictional)",
+        "description": "Improper trash storage",
+        "status": "Closed",
+        "source_dataset": "Demonstration property records (fictional)",
+        "is_fixture": true
+      }
+    ]
+  },
+  "rent_benchmark": {
+    "outcome": "FOUND",
+    "benchmark": {
+      "source": "Demonstration benchmark modelled on HUD Small Area FMR (fictional value)",
+      "geography": "ZIP 02115",
+      "rental_type": "ENTIRE_UNIT",
+      "bedrooms": 2,
+      "monthly_rent_usd": 3000,
+      "benchmark_date": "FY2027 (fictional)",
+      "statistic": "40th-percentile gross rent (SAFMR-style)",
+      "relevance": "DIRECT",
+      "is_fixture": true
+    }
+  },
+  "image_search": {
+    "outcome": "NO_MATCHES",
+    "scope": "INTERNET_REVERSE_SEARCH",
+    "images_checked": 4
+  },
+  "expected": {
+    "verdict": "CHECKS_PASSED",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "PASSED",
+      "RENT": "PASSED",
+      "IMAGE": "PASSED",
+      "CONVERSATION": "PASSED"
+    }
+  }
+}

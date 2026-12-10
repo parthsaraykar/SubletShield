@@ -1,0 +1,53 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search?resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&limit=5&q=249+Commonwealth",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:47Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "3378"
+  },
+  "body_bytes_read": 3378,
+  "elapsed_ms": 1350,
+  "response_excerpt": {
+    "total_matches": 38,
+    "returned": 5,
+    "sample_records": [
+      {
+        "_id": 1,
+        "date": "2026-12-09 00:00:00+00",
+        "violation_type": "Enforcement Violations",
+        "description": "Improper storage trash: res",
+        "address": "249 Commonwealth Ave, 02116",
+        "neighborhood": "Boston",
+        "zip_code": "02116",
+        "parcel": "0503394000",
+        "owner": "249 COMM DAVID REALTY LLC",
+        "year_built": "1900",
+        "year_remodeled": null,
+        "property_type": "Residential 7 or more units",
+        "latitude": "42.35094000022625",
+        "longitude": "-71.08332000170554",
+        "rank": 0.14962173
+      },
+      {
+        "_id": 187326,
+        "date": "2024-04-21 00:00:00+00",
+        "violation_type": "Enforcement Violations",
+        "description": "Improper storage trash: res",
+        "address": "249 Commonwealth Ave, 02116",
+        "neighborhood": "Boston",
+        "zip_code": "02116",
+        "parcel": "0503394000",
+        "owner": "249 COMM DAVID REALTY LLC",
+        "year_built": "1900",
+        "year_remodeled": null,
+        "property_type": "Residential 7 or more units",
+        "latitude": "42.35094000022625",
+        "longitude": "-71.08332000170554",
+        "rank": 0.14962173
+      }
+    ],
+    "sql_or_filters": "resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&limit=5&q=249+Commonwealth"
+  }
+}

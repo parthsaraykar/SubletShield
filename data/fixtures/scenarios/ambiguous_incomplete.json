@@ -1,0 +1,48 @@
+{
+  "id": "ambiguous_incomplete",
+  "title": "Summer room sublet, no in-person showing yet",
+  "description": "A student subletting a private room. No rent benchmark exists for rooms, photo search is unavailable, and the subletter cannot show the room in person this week.",
+  "ui_visible": true,
+  "input": {
+    "address": "12 Placeholder Road, Boston, MA 02134",
+    "advertised_rent_usd": 950,
+    "rental_type": "PRIVATE_ROOM",
+    "bedrooms": 3,
+    "lease_duration_months": 3,
+    "landlord_name": "Riley Student",
+    "claimed_role": "SUBLETTER",
+    "messages_text": "Hi! The room is available June through August while I'm away for a summer internship. I can't do in-person showings this week, but I can video call you so you can see the room. Rent is $950/month.",
+    "listing_has_photos": true,
+    "landlord_contacted": true
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0012",
+      "address": "12 PLACEHOLDER RD",
+      "zip_code": "02134",
+      "land_use": "APARTMENTS 4-6 UNITS",
+      "residential_units": 5,
+      "owner_name": "ILLUSTRATION PROPERTIES LLC",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "NONE"
+  },
+  "image_search": {
+    "outcome": "NOT_CONFIGURED"
+  },
+  "expected": {
+    "verdict": "CAUTION",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "UNKNOWN",
+      "RENT": "UNKNOWN",
+      "IMAGE": "UNKNOWN",
+      "CONVERSATION": "WARNING"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "url": "https://files.zillowstatic.com/research/public_csvs/zori/Zip_zori_uc_sfrcondomfr_sm_month.csv",
+  "method": "HEAD",
+  "accessed_at": "2026-12-10T15:58:50Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/octet-stream",
+    "Content-Length": "10239884",
+    "Last-Modified": "Mon, 16 Nov 2026 16:55:11 GMT",
+    "ETag": "\"73792c58ff376f9bd24828237280e817\""
+  },
+  "body_bytes_read": 0,
+  "elapsed_ms": 355
+}

@@ -1,0 +1,206 @@
+"""Final analysis report contract and API request/error envelopes."""
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.checks import (
+    CheckResult,
+    ConversationResult,
+    ImageResult,
+    LandlordResult,
+    PropertyResult,
+    RentResult,
+)
+from app.schemas.enums import AnalysisMode, CheckName, CheckStatus, RiskVerdict
+from app.schemas.evidence import Citation, Contradiction, EvidenceItem
+from app.schemas.listing import ListingInput
+
+DEMONSTRATION_NOTICE = (
+    "DEMONSTRATION ONLY: this report was generated from a fictional, pre-built demonstration scenario. "
+    "No real property records, rent benchmarks, image searches or landlords were checked. "
+    "Do not use it to make decisions about a real rental."
+)
+
+
+class Checks(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    property: PropertyResult
+    landlord: LandlordResult
+    rent: RentResult
+    image: ImageResult
+    conversation: ConversationResult
+
+    def all(self) -> list[CheckResult]:
+        return [self.property, self.landlord, self.rent, self.image, self.conversation]
+
+
+class EvidenceCompleteness(BaseModel):
+    """Coverage of the checks that apply to this listing. Not a probability and not a confidence.
+
+    denominator = applicable checks (status != NOT_APPLICABLE). NOT_APPLICABLE only arises from an
+    explicit user declaration, so omitting inputs cannot shrink the denominator: missing inputs
+    produce UNKNOWN checks that stay in the denominator and lower the score.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    applicable_checks: int = Field(ge=0, le=5)
+    determined_checks: int = Field(ge=0, le=5)
+    score: float = Field(ge=0, le=1, description="determined / applicable (0 when nothing applies)")
+    critical_checks: list[CheckName]
+    critical_checks_unresolved: list[CheckName]
+    missing_user_inputs: list[str]
+    unavailable_sources: list[str]
+
+
+class FiredRule(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    description: str
+    effect: RiskVerdict
+
+
+class InputSummary(BaseModel):
+    """Non-sensitive echo of the analysed listing. Conversation text is never echoed back."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    address: str | None
+    advertised_rent_usd: float | None
+    rental_type: str
+    bedrooms: int | None
+    claimed_role: str
+    listing_url_host: str | None
+    conversation_provided: bool
+    payment_requests_count: int
+
+
+class AnalysisReport(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    report_id: str
+    created_at: datetime
+    mode: AnalysisMode
+    demo_scenario: str | None = None
+    demonstration_notice: str | None = None
+    ruleset_version: str
+    verdict: RiskVerdict
+    headline: str
+    explanation: str
+    fired_rules: list[FiredRule]
+    checks: Checks
+    contradictions: list[Contradiction]
+    completeness: EvidenceCompleteness
+    missing_information: list[str]
+    questions_for_landlord: list[str]
+    next_actions: list[str]
+    limitations: list[str]
+    citations: list[Citation]
+    input_summary: InputSummary
+
+    def all_evidence(self) -> list[EvidenceItem]:
+        return [e for c in self.checks.all() for e in c.evidence]
+
+    @model_validator(mode="after")
+    def _report_invariants(self) -> AnalysisReport:
+        fixture_flags: list[bool] = [e.is_fixture for e in self.all_evidence()]
+        p = self.checks.property
+        if p.matched_record:
+            fixture_flags.append(p.matched_record.is_fixture)
+        fixture_flags += [h.is_fixture for h in p.housing_issues]
+        if self.checks.rent.benchmark:
+            fixture_flags.append(self.checks.rent.benchmark.is_fixture)
+        fixture_flags += [c.is_fixture for c in self.citations]
+
+        if self.mode == AnalysisMode.LIVE:
+            if any(fixture_flags):
+                raise ValueError("fixture data must never appear in a LIVE report")
+            if self.demo_scenario or self.demonstration_notice:
+                raise ValueError("LIVE reports cannot carry demo scenario fields")
+        else:
+            if not self.demo_scenario or self.demonstration_notice != DEMONSTRATION_NOTICE:
+                raise ValueError("FIXTURE reports must name the scenario and carry the demonstration notice")
+            if not all(e.is_fixture for e in self.all_evidence()):
+                raise ValueError("all evidence in a FIXTURE report must be marked is_fixture")
+
+        # Citation validation: every reference must resolve.
+        cids = {c.id for c in self.citations}
+        refs = [e.citation_id for e in self.all_evidence() if e.citation_id]
+        refs += [s.guidance_citation_id for s in self.checks.conversation.signals if s.guidance_citation_id]
+        if self.checks.rent.benchmark and self.checks.rent.benchmark.citation_id:
+            refs.append(self.checks.rent.benchmark.citation_id)
+        dangling = set(refs) - cids
+        if dangling:
+            raise ValueError(f"unresolved citation ids: {sorted(dangling)}")
+
+        # Defense in depth: CHECKS_PASSED invariants (the risk engine enforces these too).
+        if self.verdict == RiskVerdict.CHECKS_PASSED:
+            checks = self.checks.all()
+            if any(c.critical and c.status != CheckStatus.PASSED for c in checks):
+                raise ValueError("CHECKS_PASSED requires every critical check to be PASSED")
+            if any(c.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK) for c in checks):
+                raise ValueError("CHECKS_PASSED is incompatible with WARNING/HIGH_RISK checks")
+            if any(i.direct_scam_indicator for c in checks for i in c.indicators):
+                raise ValueError("CHECKS_PASSED is incompatible with direct scam indicators")
+            if any(x.significant and not x.resolved for x in self.contradictions):
+                raise ValueError("CHECKS_PASSED is incompatible with unresolved significant contradictions")
+        return self
+
+
+# ---- API envelopes ----------------------------------------------------------------------------
+
+class AnalysisRequest(BaseModel):
+    """Either an explicitly selected demonstration scenario (whose inputs are pre-populated by the
+    server) OR a user listing — never both. Supplying listing fields together with a demo scenario
+    is rejected so fictional records can never be attached to a real address."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    demo_scenario: str | None = Field(default=None, pattern=r"^[a-z0-9_]{1,64}$")
+    listing: ListingInput | None = None
+
+    @model_validator(mode="after")
+    def _exactly_one(self) -> AnalysisRequest:
+        if self.demo_scenario and self.listing is not None:
+            raise ValueError("Provide either demo_scenario or listing, not both. Demonstration scenarios "
+                             "use their own pre-defined inputs.")
+        if not self.demo_scenario and self.listing is None:
+            raise ValueError("Provide demo_scenario or listing.")
+        if self.listing is not None and not self.listing.has_substantive_content():
+            raise ValueError("Listing must include at least one of: URL, address, rent, landlord name, "
+                             "messages or payment requests.")
+        return self
+
+
+class DemoScenarioInfo(BaseModel):
+    id: str
+    title: str
+    description: str
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    request_id: str | None = None
+    fields: list[dict[str, str]] | None = None
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok"]
+
+
+class ReadyResponse(BaseModel):
+    status: Literal["ready", "degraded"]
+    version: str
+    ruleset_version: str
+    demo_scenarios_enabled: bool
+    providers: dict[str, str]

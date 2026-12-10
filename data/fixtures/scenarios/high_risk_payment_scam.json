@@ -1,0 +1,80 @@
+{
+  "id": "high_risk_payment_scam",
+  "title": "Overseas 'owner' wants a deposit by Zelle or gift cards",
+  "description": "A real-looking address, a name that does not match records, rent far below the benchmark, photos found with another address, and a request to pay before any viewing.",
+  "ui_visible": true,
+  "input": {
+    "address": "55 Sample Street, Boston, MA 02215",
+    "advertised_rent_usd": 1200,
+    "rental_type": "ENTIRE_UNIT",
+    "bedrooms": 2,
+    "landlord_name": "Chris Doe",
+    "claimed_role": "OWNER",
+    "messages_text": "I am currently out of the country on a missionary assignment, so I can't show the apartment. To hold it for you, please send the $1,200 deposit by Zelle or gift cards today, there are many other students interested. Once payment is received I will mail the keys to you.",
+    "payment_requests": [
+      {
+        "method": "ZELLE",
+        "purpose": "SECURITY_DEPOSIT",
+        "amount_usd": 1200,
+        "requested_before_viewing": true
+      }
+    ],
+    "listing_has_photos": true,
+    "landlord_contacted": true,
+    "verification_steps": {
+      "toured_in_person": false,
+      "owner_confirmed_independently": false
+    }
+  },
+  "property": {
+    "outcome": "FOUND",
+    "record": {
+      "parcel_id": "DEMO-0055",
+      "address": "55 SAMPLE ST",
+      "zip_code": "02215",
+      "land_use": "RESIDENTIAL 2-3 FAMILY",
+      "residential_units": 3,
+      "owner_name": "PLACEHOLDER ALEX",
+      "owner_occupied": false,
+      "source_dataset": "Demonstration property records (fictional)",
+      "is_fixture": true
+    }
+  },
+  "rent_benchmark": {
+    "outcome": "FOUND",
+    "benchmark": {
+      "source": "Demonstration benchmark modelled on HUD Small Area FMR (fictional value)",
+      "geography": "ZIP 02215",
+      "rental_type": "ENTIRE_UNIT",
+      "bedrooms": 2,
+      "monthly_rent_usd": 3300,
+      "benchmark_date": "FY2027 (fictional)",
+      "statistic": "40th-percentile gross rent (SAFMR-style)",
+      "relevance": "DIRECT",
+      "is_fixture": true
+    }
+  },
+  "image_search": {
+    "outcome": "MATCHES",
+    "scope": "INTERNET_REVERSE_SEARCH",
+    "images_checked": 5,
+    "matches": [
+      {
+        "page_url": "https://example.com/demo-listing-1",
+        "page_title": "Fictional listing page",
+        "associated_address": "88 Other Example Rd, Cambridge, MA (fictional)",
+        "conflicting_address": true
+      }
+    ]
+  },
+  "expected": {
+    "verdict": "LIKELY_SCAM",
+    "statuses": {
+      "PROPERTY": "PASSED",
+      "LANDLORD": "WARNING",
+      "RENT": "HIGH_RISK",
+      "IMAGE": "HIGH_RISK",
+      "CONVERSATION": "HIGH_RISK"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "url": "https://data.boston.gov/api/3/action/package_show?id=rentsmart",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:45Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "20069"
+  },
+  "body_bytes_read": 20069,
+  "elapsed_ms": 109,
+  "response_excerpt": {
+    "package_name": "rentsmart",
+    "title": "RentSmart",
+    "license_title": "Open Data Commons Public Domain Dedication and License (PDDL)",
+    "metadata_modified": "2026-12-09T17:11:04.114620",
+    "update_frequency": null,
+    "organization": "DoIT Data & Analytics",
+    "resource": {
+      "id": "dc615ff7-2ff3-416a-922b-f0f334f085d0",
+      "name": "RENTSMART 2016 - PRESENT",
+      "format": "CSV",
+      "datastore_active": true,
+      "last_modified": "2026-12-09T17:11:04.080701",
+      "url": "https://data.boston.gov/dataset/f506e000-b08c-4500-97c7-9f36e7ac125a/resource/dc615ff7-2ff3-416a-922b-f0f334f085d0/download/tmp5_547kww.csv"
+    },
+    "resource_count": 14
+  }
+}

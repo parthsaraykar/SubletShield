@@ -1,0 +1,59 @@
+{
+  "url": "https://files.zillowstatic.com/research/public_csvs/zori/Zip_zori_uc_sfrcondomfr_sm_month.csv",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:50Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/octet-stream",
+    "Content-Length": "10239884",
+    "Last-Modified": "Mon, 16 Nov 2026 16:55:11 GMT",
+    "ETag": "\"73792c58ff376f9bd24828237280e817\""
+  },
+  "body_bytes_read": 10239884,
+  "elapsed_ms": 1884,
+  "response_excerpt": {
+    "columns_first": [
+      "RegionID",
+      "SizeRank",
+      "RegionName",
+      "RegionType",
+      "StateName",
+      "State",
+      "City",
+      "Metro",
+      "CountyName"
+    ],
+    "latest_month": "2026-10-31",
+    "total_regions": 8355,
+    "boston_zip_count": 27,
+    "boston_latest": {
+      "02124": 3080.66,
+      "02128": 3072.27,
+      "02135": 2948.08,
+      "02130": 3087.58,
+      "02127": 3714.94,
+      "02136": 2880.5,
+      "02125": 3140.23,
+      "02131": 2854.17,
+      "02118": 3946.73,
+      "02115": 3245.91,
+      "02121": 3263.89,
+      "02119": 3205.33,
+      "02132": 2778.9,
+      "02126": 2813.89,
+      "02215": 3359.37,
+      "02122": 3115.04,
+      "02116": 3305.7,
+      "02134": 3131.56,
+      "02129": 3493.31,
+      "02120": 4429.96,
+      "02114": 3639.19,
+      "02111": 3922.38,
+      "02210": 4397.9,
+      "02113": 2766.59,
+      "02109": 3770.74,
+      "02108": 3740.08,
+      "02199": 5325.0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "url": "https://data.boston.gov/api/3/action/datastore_search_sql?sql=SELECT+%22PID%22%2C%22ST_NUM%22%2C%22ST_NAME%22%2C%22UNIT_NUM%22%2C%22ZIP_CODE%22%2C%22LU_DESC%22%2C%22RES_UNITS%22%2C%22OWN_OCC%22+FROM+%22ee73430d-96c0-423e-ad21-c4cfb54c8961%22+WHERE+%22ST_NUM%22%3D%27249%27+AND+upper%28%22ST_NAME%22%29+LIKE+%27COMMONWEALTH%25%27+AND+%22ZIP_CODE%22+LIKE+%27%252116%27+LIMIT+5",
+  "method": "GET",
+  "accessed_at": "2026-12-10T15:58:47Z",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/json;charset=utf-8",
+    "Content-Length": "853"
+  },
+  "body_bytes_read": 853,
+  "elapsed_ms": 153,
+  "response_excerpt": {
+    "total_matches": null,
+    "returned": 1,
+    "sample_records": [
+      {
+        "PID": "0503394000",
+        "ST_NUM": "249",
+        "ST_NAME": "COMMONWEALTH AV",
+        "UNIT_NUM": null,
+        "ZIP_CODE": "02116",
+        "LU_DESC": "APT 7-30 UNITS",
+        "RES_UNITS": null,
+        "OWN_OCC": "N"
+      }
+    ],
+    "sql_or_filters": "sql=SELECT+%22PID%22%2C%22ST_NUM%22%2C%22ST_NAME%22%2C%22UNIT_NUM%22%2C%22ZIP_CODE%22%2C%22LU_DESC%22%2C%22RES_UNITS%22%2C%22OWN_OCC%22+FROM+%22ee73430d-96c0-423e-ad21-c4cfb54c8961%22+WHERE+%22ST_NUM%22%3D%27249%27+AND+upper%28%22ST_NAME%22%29+LIKE+%27COMMONWEALTH%25%27+AND+%22ZIP_CODE%22+LIKE+%27%252116%27+LIMIT+5"
+  }
+}
