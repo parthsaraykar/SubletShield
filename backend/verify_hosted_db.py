@@ -304,6 +304,11 @@ def main(argv=None) -> int:
                 ),
             )
             chk.add("runtime_cannot_delete_reservations", expect_denied(conn, "delete from public.quota_reservations"))
+            chk.add(
+                "runtime_cannot_modify_quota_counters",
+                expect_denied(conn, "update public.quota_counters set used = 0"),
+            )
+            chk.add("runtime_cannot_read_quota_tables", expect_denied(conn, "select * from public.quota_reservations"))
             chk.add("runtime_cannot_purge", expect_denied(conn, "select public.purge_expired_analyses()"))
             conn.execute("reset role")
             fts = conn.execute("select count(*) from public.search_knowledge_chunks_text('gift cards', 3)").fetchone()[

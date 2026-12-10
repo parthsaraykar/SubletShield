@@ -159,9 +159,13 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
                   <li key={c.n} className="rounded-md bg-muted/50 p-2">
                     <p className="font-medium">
                       [{c.n}]{" "}
-                      <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline">
-                        {c.title}
-                      </a>{" "}
+                      {c.url.startsWith("https://") ? (
+                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline">
+                          {c.title}
+                        </a>
+                      ) : (
+                        <span>{c.title}</span>
+                      )}{" "}
                       <span className="text-muted-foreground">— {c.publisher}</span>
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">{c.excerpt}</p>

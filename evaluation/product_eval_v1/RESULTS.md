@@ -83,3 +83,11 @@ This confirms decision D-42, which was made on 4 dev chats before the held-out r
 - **Fixed design choices:** A's prompt and schema were written once and not optimised. A stronger standalone prompt might do better.
 - **Real records:** addresses are public-agency properties, so property results reflect real records, which are often
   non-residential (City Hall). That raises B's property warnings in scam cases independently of the conversation.
+
+## Post-evaluation change (disclosed)
+After the held-out run, an independent review found bypasses in the assistant validator (for example "Pay the deposit by Zelle
+now [1]." passed). The validator was hardened (D-44 safety fix, review H2). This changes B's assistant behaviour
+**after** these measurements. Checked against the stored grounded answers (truncated to 600 characters), the hardened validator rejects 0/8,
+so the Q&A results above are not expected to drop. They were not re-run, to preserve the single held-out run.
+The conversation-rule regression the review found (H1) was introduced in p2.2. It did not affect these
+results: none of the held-out scam texts contain the affected "don't give/share…, send…" shape.

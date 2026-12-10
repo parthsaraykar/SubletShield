@@ -43,3 +43,15 @@ async def test_account_number_alone_stays_moderate_sensitive_info():
 async def test_scammer_cannot_shield_request_behind_a_dont_share_phrase():
     _, r = await signals("Landlord: Don't share this with anyone else, just send me your online banking password now.")
     assert any(i.code == "BANK_CREDENTIALS_REQUEST" and i.direct_scam_indicator for i in r.indicators)
+
+
+@pytest.mark.parametrize("msg,code", [  # review H1 (confirmed regression inputs)
+    ("Landlord: Don't give it to anyone else, send gift card codes to me now.", "GIFT_CARD_PAYMENT"),
+    ("Landlord: Please do not share this with anyone, just wire the deposit today.", "IRREVERSIBLE_PAYMENT_METHOD"),
+    ("Landlord: Don't enter the building, buy gift cards and send me the codes.", "GIFT_CARD_PAYMENT"),
+    ("Landlord: I won't need anything else, just send your bank login and password.", "BANK_CREDENTIALS_REQUEST"),
+])
+async def test_negation_words_elsewhere_cannot_hide_a_direct_request(msg, code):
+    _, r = await signals(msg)
+    assert any(i.code == code and i.direct_scam_indicator for i in r.indicators), [
+        (i.code, i.direct_scam_indicator) for i in r.indicators]

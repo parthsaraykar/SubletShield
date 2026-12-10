@@ -576,3 +576,12 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Deterministic suite:** 14/14, now isolated from `.env`.
 - **Production-only environment** (`uv run --no-dev`, real config): RSS 52 MB idle and 93 MB after real analyses, an assistant call and an extraction, about 18% of Render Free's 512 MB. There are 56 pinned runtime packages.
 - **Not deployed:** this awaits owner authorization after review.
+
+## M37 — Independent adversarial review of the activation diff + corrections
+- **Reviewer result:** 2 HIGH, 5 MEDIUM and 6 LOW (`docs/review/PHASE_02_1_SELF_REVIEW.md` §Activation review). All are fixed with regression tests; M5 is partially mitigated, with the residual documented.
+- **Migration 0008** (quota functions are SECURITY DEFINER; the runtime role has no direct quota-table access; narrowed sequences; https-only source URLs) is applied to hosted Supabase. Hosted verifier: 28/28.
+- **Runtime password** rotated using a client-side SCRAM verifier.
+- **Real smoke test after hardening:**
+  - assistant: GENERATED_GROUNDED, 9.0 s, 42.9 neurons;
+  - analysis: LIKELY_SCAM with contextual model COMPLETED, 9.6 s, 9.7 neurons.
+- **Tests:** backend 2,392 passed / 3 skipped; Playwright deterministic 14/14.

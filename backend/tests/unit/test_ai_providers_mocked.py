@@ -229,3 +229,17 @@ def test_sanitizer_data_uri_exemption_is_strict():
     for bad in ["data:image/png;base64,abc 617-555-0123", "data:text/plain;base64,QUJD", "call 617-555-0123"]:
         assert sanitize_outbound({"url": bad})["url"] != bad or "617-555-0123" not in bad
     assert "617-555-0123" not in sanitize_outbound({"content": "data:image/png;base64,QQ== 617-555-0123"})["content"]
+
+
+@pytest.mark.parametrize("reported", [0, 1e-9, float("inf"), -5])
+def test_reported_neurons_never_under_count_or_break(reported):
+    """Review L2: 0 / tiny / inf / negative reported neurons settle at no less than the token price, never inf."""
+    import math
+
+    from app.providers.cloudflare import _usage
+    from app.quota import estimate_neurons
+
+    usage, rec = _usage({"usage": {"prompt_tokens": 1000, "completion_tokens": 500, "neurons": reported}},
+                        "@cf/openai/gpt-oss-20b", "p", "c")
+    floor = estimate_neurons("@cf/openai/gpt-oss-20b", 1000, 500)
+    assert math.isfinite(usage.estimated_neurons) and usage.estimated_neurons >= 0.99 * floor

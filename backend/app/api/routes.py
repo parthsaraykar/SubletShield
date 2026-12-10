@@ -14,7 +14,9 @@ from app.config import APP_VERSION, get_settings
 from app.extraction import ExtractionDraft, extract_from_images
 from app.providers.fixtures import load_scenarios
 from app.providers.registry import (
+    ai_allowance,
     assistant_providers,
+    exhausted_budget,
     fixture_providers,
     live_providers,
     provider_status,
@@ -109,7 +111,9 @@ async def create_analysis(body: AnalysisRequest, request: Request) -> AnalysisRe
             engine_timeout_s=settings.engine_timeout_s,
         )
     assert body.listing is not None
-    providers = live_providers(consent=body.listing.consent_external_ai)
+    consent = body.listing.consent_external_ai
+    over = consent and not ai_allowance(request.scope.get("state", {}).get("client_key"))
+    providers = live_providers(exhausted_budget() if over else None, consent=consent)
     try:  # overall deadline: a timed-out request returns an error, never a partial report
         return await asyncio.wait_for(
             run_analysis(body.listing, providers, demo_scenario=None, engine_timeout_s=settings.engine_timeout_s),
@@ -167,9 +171,9 @@ async def create_extraction(
                 accepted.append((kind, await run_in_threadpool(sanitize_image, data)))
             except UploadRejected as e:
                 rejected.append(f"{kind} {i}: {e}")
-    return await extract_from_images(
-        accepted, vision_provider() if consent_external_ai else None, consent_external_ai, rejected
-    )
+    over = consent_external_ai and bool(accepted) and not ai_allowance(request.scope.get("state", {}).get("client_key"))
+    vision = vision_provider(exhausted_budget() if over else None) if consent_external_ai else None
+    return await extract_from_images(accepted, vision, consent_external_ai, rejected)
 
 
 @router.post("/api/v1/assistant", response_model=AssistantAnswer, responses=_ERRORS, tags=["assistant"])
@@ -179,7 +183,8 @@ async def ask_assistant(body: AssistantRequest, request: Request) -> AssistantAn
     a model: deterministic routing and cited excerpts only. Never changes a report's verdict."""
     settings = get_settings()
     rid = request.scope.get("state", {}).get("request_id")
-    tools, text, retr, _budget = assistant_providers(body.consent_external_ai)
+    over = body.consent_external_ai and not ai_allowance(request.scope.get("state", {}).get("client_key"))
+    tools, text, retr, _budget = assistant_providers(body.consent_external_ai, exhausted_budget() if over else None)
     try:
         return await asyncio.wait_for(
             answer_question(body, tool_provider=tools, text_provider=text, retriever=retr),

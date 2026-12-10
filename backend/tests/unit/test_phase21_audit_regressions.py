@@ -98,3 +98,32 @@ async def test_cancelled_call_keeps_reservation():
         await asyncio.wait_for(b.run(a, "m", 40.0, slow), 0.05)
     await asyncio.sleep(0.01)
     assert q.used(GLOBAL_KEY) == pytest.approx(40.0) and a.unknown == pytest.approx(40.0) and a.in_flight == 0
+
+
+def test_review_m5_per_client_daily_ai_allowance_degrades_to_no_model(monkeypatch, settings):
+    """Over the per-client daily allowance a consented request still runs, but makes no model call."""
+    from starlette.testclient import TestClient
+
+    import app.providers.registry as reg
+    from app.config import get_settings
+    from app.main import create_app
+
+    calls = []
+    for k, v in {"SUBLETSHIELD_AI_ENABLED": "true", "SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID": "acct",
+                 "SUBLETSHIELD_CLOUDFLARE_API_TOKEN": "tok", "SUBLETSHIELD_QUOTA_STRICT": "false",
+                 "SUBLETSHIELD_AI_REQUESTS_PER_CLIENT_PER_DAY": "1"}.items():
+        monkeypatch.setenv(k, v)
+    get_settings.cache_clear()
+    reg.reset_for_tests(transport=httpx.MockTransport(lambda r: calls.append(r) or httpx.Response(
+        200, json={"result": {"response": json.dumps({"findings": []})}, "success": True})))
+    client = TestClient(create_app(get_settings()))
+    body = {"listing": {"messages_text": "Landlord: I'm abroad. Buy Apple gift cards and send me the codes.",
+                        "messages_source": "LANDLORD_ONLY", "consent_external_ai": True}}
+    r1 = client.post("/api/v1/analyses", json=body)
+    n_first = len(calls)
+    r2 = client.post("/api/v1/analyses", json=body)
+    assert r1.status_code == r2.status_code == 200 and n_first >= 1 and len(calls) == n_first
+    assert r2.json()["verdict"] == "LIKELY_SCAM"  # deterministic rules unaffected
+    assert r2.json()["checks"]["conversation"]["model_status"] == "QUOTA_EXHAUSTED"
+    reg.reset_for_tests()
+    get_settings.cache_clear()

@@ -1,5 +1,6 @@
 """HTTP security middleware: request IDs, body-size limit, per-client rate limit, security headers,
 privacy-preserving access logs (method, path, status, duration — never bodies or query strings)."""
+
 from __future__ import annotations
 
 import logging
@@ -66,9 +67,16 @@ class SlidingWindowLimiter:
 
 
 class SecurityMiddleware:
-    def __init__(self, app: ASGIApp, *, max_body_bytes: int, limiter: SlidingWindowLimiter,
-                 rate_limited_paths: tuple[str, ...], trust_forwarded_for: bool,
-                 path_body_limits: dict[str, int] | None = None):
+    def __init__(
+        self,
+        app: ASGIApp,
+        *,
+        max_body_bytes: int,
+        limiter: SlidingWindowLimiter,
+        rate_limited_paths: tuple[str, ...],
+        trust_forwarded_for: bool,
+        path_body_limits: dict[str, int] | None = None,
+    ):
         self.app = app
         self.max_body = max_body_bytes
         self.path_limits = path_body_limits or {}
@@ -92,6 +100,7 @@ class SecurityMiddleware:
             return
         request_id = uuid.uuid4().hex[:16]
         scope.setdefault("state", {})["request_id"] = request_id
+        scope["state"]["client_key"] = self._client_key(scope)  # for the per-client daily AI allowance
         started = time.perf_counter()
         status_holder = {"status": 500}
 
@@ -105,9 +114,13 @@ class SecurityMiddleware:
 
         async def reject(status: int, code: str, msg: str) -> None:
             body = error_body(code, msg, request_id)
-            await send_wrapper({"type": "http.response.start", "status": status,
-                                "headers": [(b"content-type", b"application/json"),
-                                            (b"content-length", str(len(body)).encode())]})
+            await send_wrapper(
+                {
+                    "type": "http.response.start",
+                    "status": status,
+                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+                }
+            )
             await send({"type": "http.response.body", "body": body})
 
         try:
@@ -157,6 +170,11 @@ class SecurityMiddleware:
             else:
                 await self.app(scope, receive, send_wrapper)
         finally:
-            log.info("%s %s %s %.0fms rid=%s", scope.get("method"), scope.get("path"), status_holder["status"],
-                     (time.perf_counter() - started) * 1000, request_id)
-
+            log.info(
+                "%s %s %s %.0fms rid=%s",
+                scope.get("method"),
+                scope.get("path"),
+                status_holder["status"],
+                (time.perf_counter() - started) * 1000,
+                request_id,
+            )

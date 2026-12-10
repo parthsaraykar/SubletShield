@@ -71,3 +71,23 @@ def test_outbound_request_urls_are_not_logged():
 
     assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
     assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING
+
+
+def test_scram_verifier_matches_postgres_format_and_rfc_derivation():
+    """Review L3: the runtime-role password is sent as a SCRAM verifier, never in plaintext. Cross-checked against
+    an independent derivation of RFC 7677 StoredKey/ServerKey."""
+    import base64
+    import hashlib
+    import hmac
+
+    from setup_runtime_role import scram_verifier
+
+    salt = b"0123456789abcdef"
+    v = scram_verifier("pencil", salt=salt)
+    algo, rest = v.split("$", 1)
+    it_salt, keys = rest.split("$")
+    assert algo == "SCRAM-SHA-256" and it_salt == f"4096:{base64.b64encode(salt).decode()}"
+    salted = hashlib.pbkdf2_hmac("sha256", b"pencil", salt, 4096)
+    stored = base64.b64encode(hashlib.sha256(hmac.new(salted, b"Client Key", "sha256").digest()).digest()).decode()
+    server = base64.b64encode(hmac.new(salted, b"Server Key", "sha256").digest()).decode()
+    assert keys == f"{stored}:{server}" and "pencil" not in v

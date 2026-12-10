@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     ai_per_analysis_neuron_limit: float = Field(default=1500, ge=0)
     ai_max_concurrency: int = Field(default=2, ge=1, le=10)
     max_images_per_analysis: int = Field(default=4, ge=1, le=6)
+    # Review M5: per-client daily allowance of AI-consented requests (analyses + extractions + assistant), so one
+    # client cannot drain the shared daily neuron cap. Over the allowance the request still runs, without AI.
+    ai_requests_per_client_per_day: int = Field(default=40, ge=1, le=10_000)
     # Report explanations. "template" (deterministic) is AUTHORITATIVE and the default. "constrained_selection" lets
     # the model only choose/order pre-validated deterministic sentences. "experimental_freeform" is development-only.
     explanation_mode: Literal["template", "constrained_selection", "experimental_freeform"] = "template"

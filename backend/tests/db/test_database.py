@@ -328,7 +328,9 @@ def test_function_hardening(db):
                        "record_quota_overage_for_reservation", "search_knowledge_chunks_any"}
     for name, (_, config, secdef, anon, auth_, svc) in by.items():
         assert config == ['search_path=""'], (name, config)
-        assert secdef is False  # no SECURITY DEFINER functions
+        # Only the three quota functions the API calls are SECURITY DEFINER (migration 0008, review M4), so the
+        # runtime role needs no direct access to the quota tables.
+        assert secdef is (name in {"reserve_quota", "settle_quota", "record_quota_overage_for_reservation"}), name
         assert svc is True
         if name == "search_knowledge_chunks_any":  # server runtime role only (migration 0007)
             assert not anon and not auth_
@@ -487,6 +489,8 @@ def test_runtime_role_is_least_privilege(db, users):
                      "insert into public.knowledge_documents (source_key, title, publisher, url, accessed_on) values "
                      "('x', 'x', 'x', 'x', current_date)",
                      "delete from public.quota_reservations", "select public.purge_expired_analyses()",
+                     "update public.quota_counters set used = 0", "select * from public.quota_counters",
+                     "select * from public.quota_reservations",
                      "insert into public.rent_benchmarks (source, geography_type, geography, rental_type, statistic, "
                      "monthly_rent_usd, period, relevance, retrieved_at) values ('x','ZIP','02115','ENTIRE_UNIT','s',1,"
                      "'p','DIRECT',now())"]:

@@ -121,11 +121,16 @@ def _usage(result: dict, model: str, prompt: str, completion: str) -> tuple[Mode
     if not measured:
         tin, tout = _tokens(prompt), _tokens(completion)
     reported_neurons = u.get("neurons")
+    from_tokens = estimate_neurons(model, tin, tout)
     if measured and isinstance(reported_neurons, int | float) and not isinstance(reported_neurons, bool) \
-            and reported_neurons >= 0:
-        neurons, nsrc = float(reported_neurons), "reported"
+            and math.isfinite(reported_neurons) and reported_neurons >= 0:
+        # Review L2: never settle below the published token price (a 0 or tiny report must not refund the call).
+        if reported_neurons >= 0.99 * from_tokens:
+            neurons, nsrc = float(reported_neurons), "reported"
+        else:
+            neurons, nsrc = from_tokens, "reported_below_token_price_used_token_price"
     else:
-        neurons, nsrc = estimate_neurons(model, tin, tout), "estimated_from_tokens"
+        neurons, nsrc = from_tokens, "estimated_from_tokens"
     usage = ModelUsage(model_id=model, input_tokens=tin, output_tokens=tout, estimated_neurons=neurons)
     return usage, {"input_tokens": tin, "output_tokens": tout, "tokens_source": "reported" if measured else
                    "estimated_chars_div_4", "neurons_estimate": neurons, "neurons_source": nsrc}

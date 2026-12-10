@@ -62,4 +62,14 @@ INFERENCE_COST_ANALYSIS.md has the full breakdown.
 4. **Academic deliverables:** Colab notebook, report PDF, slides, recording and submission ZIP (RUBRIC_EVIDENCE_MAP.md).
 
 ## 6. Independent review
-See `docs/review/PHASE_02_1_SELF_REVIEW.md`, §"Activation review".
+- **Result:** a fresh adversarial reviewer found 0 CRITICAL, 2 HIGH, 5 MEDIUM and 6 LOW issues. **All HIGH and MEDIUM issues are fixed** with regression tests;
+  M5 (quota draining) is mitigated with a per-client daily allowance, and the residual risk is documented.
+- **Fixes include:** migration 0008 (quota functions SECURITY DEFINER; runtime role without quota-table access) and rotation of the runtime
+  password using a SCRAM verifier.
+- **Details:** `docs/review/PHASE_02_1_SELF_REVIEW.md` §"Activation review".
+
+## 7. Final test status
+- **Backend:** 2,392 passed / 3 skipped.
+- **Database:** 36 local tests pass. The hosted verifier passes 28/28 after migration 0008.
+- **Playwright:** 14/14 deterministic; 5/5 real-infrastructure (before the hardening). A real smoke test after the hardening passed: assistant grounded, analysis
+  LIKELY_SCAM with the model completed.

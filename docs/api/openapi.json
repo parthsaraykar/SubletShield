@@ -2883,6 +2883,7 @@
           },
           "fired_rules": {
             "items": {
+              "pattern": "^[A-Z0-9_.-]{1,16}$",
               "type": "string"
             },
             "maxItems": 20,

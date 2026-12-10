@@ -20,11 +20,11 @@ import json
 import re
 import time
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-from app.agents.explainer import _FORBIDDEN, _REASSURANCE, _RISK_DENIAL
+from app.agents.explainer import _FORBIDDEN, _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
 from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
 from app.schemas.enums import CheckStatus, RiskVerdict
 
@@ -49,7 +49,9 @@ class ReportContext(_M):
     Untrusted: used only to explain, never to decide."""
 
     verdict: RiskVerdict
-    fired_rules: list[str] = Field(default_factory=list, max_length=20)
+    fired_rules: list[Annotated[str, StringConstraints(pattern=r"^[A-Z0-9_.-]{1,16}$")]] = Field(
+        default_factory=list, max_length=20
+    )  # rule ids only (review L1: not a free-text injection channel)
     checks: list[ReportContextCheck] = Field(default_factory=list, max_length=5)
 
 
@@ -268,8 +270,56 @@ _PAY_OK = re.compile(
     r"(?:verify|check|do)\b",
     re.I,
 )
-_LEGAL = re.compile(r"\b(?:illegal|unlawful|statute|by law|the law|legally|law requires|required by law)\b", re.I)
+# Legal / remedy vocabulary (review M3): each term used must appear as a whole word in a cited passage.
+_LEGAL = re.compile(
+    r"\b(?:illegal|unlawful|statutes?|laws?|legal|legally|requires?|required|entitled|sue|damages|penalt(?:y|ies)|"
+    r"rights?)\b",
+    re.I,
+)
+# Review H2: sentence-level payment check. A sentence with a payment verb must carry a protective qualifier.
+_PAY_VERB = re.compile(r"\b(?:pay|send|wire|transfer|zelle|venmo|cash ?app|buy|purchase)\b", re.I)
+_PROTECTIVE = re.compile(
+    r"\b(?:not|never|don'?t|doesn'?t|avoid|refuse|until|unless|only after|after (?:you|signing|a lease|the lease|"
+    r"viewing|seeing|touring|verifying)|before you (?:pay|send|sign|transfer|wire|buy)|instead of|warn\w*|scam\w*|"
+    r"red flags?|risk\w*|careful|cautio\w*|hard to get back|same as (?:sending )?cash)\b|\bn't\b|"
+    r"\b(?:landlords?|brokers?|owners?|realtors?)\b[^.!?]{0,40}\bpay|\bagree(?:ment|d)?\b[^.!?]{0,40}\bpay",
+    re.I,
+)
+_LEGIT_CLAIM = re.compile(
+    r"\b(?:it'?s|is|looks|appears|seems|sounds)(?: \w+)? (?:legit\w*|genuine|trustworthy|authentic|real deal|"
+    r"above board)\b|\bsafe(?:ly)?\b[^.!?]{0,25}\b(?:send|wire|pay|transfer|proceed)\b|\bfeel free to\b",
+    re.I,
+)
+_ACCUSATION = re.compile(
+    r"\bscam(?:mer)? (?:run|operated|perpetrated) by\b|\bdefinitely (?:a |an )?(?:scam|fraud)\b|"
+    r"\b(?:this|it|that|the listing|the landlord) is (?:definitely |clearly |certainly )?(?:a |an )?(?:scam|fraud)\b",
+    re.I,
+)
+_EXTRA_DENIAL = re.compile(r"\b(?:minimal|little|no|low) (?:danger|chance of (?:a )?(?:scam|fraud))\b", re.I)
 _CITE_MARK = re.compile(r"\[(\d{1,2})\]")
+
+
+def unsafe_text(text: str) -> list[str]:
+    """Content safety only (no grounding). Shared by answers and follow-up questions."""
+    problems = [
+        name
+        for name, rx in [
+            ("forbidden certainty/accusation", _FORBIDDEN),
+            ("accusation", _ACCUSATION),
+            ("reassurance", _REASSURANCE),
+            ("legitimacy claim", _LEGIT_CLAIM),
+            ("pass claim", _PASS_CLAIM),
+            ("risk denial", _RISK_DENIAL),
+            ("risk denial", _EXTRA_DENIAL),
+            ("payment instruction", _PAY_OK),
+        ]
+        if rx.search(text)
+    ]
+    for sentence in re.split(r"(?<=[.!?])\s+|\n+", text):
+        if _PAY_VERB.search(sentence) and not _PROTECTIVE.search(sentence):
+            problems.append("payment instruction")
+            break
+    return sorted(set(problems))
 
 
 def validate_answer(text: str, cited: list[int], passages: list) -> list[str]:
@@ -283,21 +333,32 @@ def validate_answer(text: str, cited: list[int], passages: list) -> list[str]:
     marks = {int(m) for m in _CITE_MARK.findall(text)}
     if marks - set(cited):
         problems.append("inline citation marker not in cited list")
-    for name, rx in [
-        ("forbidden certainty/accusation", _FORBIDDEN),
-        ("reassurance", _REASSURANCE),
-        ("risk denial", _RISK_DENIAL),
-        ("payment instruction", _PAY_OK),
-    ]:
-        if rx.search(text):
-            problems.append(name)
-    cited_text = " ".join(passages[n - 1].text for n in cited if 1 <= n <= len(passages)).lower()
-    for m in _LEGAL.findall(text):
-        root = m.lower().split()[-1]
-        if root not in cited_text and m.lower() not in cited_text:
+    problems += unsafe_text(text)
+    cited_text = " ".join(passages[n - 1].text for n in cited if 1 <= n <= len(passages))
+    for m in sorted({x.lower() for x in _LEGAL.findall(text)}):
+        stem = re.escape(m.rstrip("s")) if m.endswith(("laws", "statutes", "rights", "requires")) else re.escape(m)
+        if not re.search(rf"\b{stem}\w*", cited_text, re.I):
             problems.append(f"legal claim '{m}' not supported by a cited passage")
             break
     return problems
+
+
+def parse_answer(raw: str) -> tuple[str, list[int], list[str]]:
+    """Strict parse of the model JSON (review M2): object with string answer, finite int citations, string list."""
+    data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
+    if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
+        raise ValueError("answer JSON must be an object with a string answer")
+    cited_raw = data.get("cited_passages", [])
+    if not isinstance(cited_raw, list) or not all(
+        isinstance(n, int) and not isinstance(n, bool) and 0 < n < 100 for n in cited_raw
+    ):
+        raise ValueError("cited_passages must be a list of small positive integers")
+    follow_raw = data.get("follow_up_questions", [])
+    if not isinstance(follow_raw, list) or not all(isinstance(q, str) for q in follow_raw):
+        raise ValueError("follow_up_questions must be a list of strings")
+    # Review M1: follow-ups are model text too; drop any that fail the content checks.
+    follow = [q.strip()[:200] for q in follow_raw if q.strip() and not unsafe_text(q)][:3]
+    return data["answer"].strip(), list(cited_raw), follow
 
 
 def _report_facts(ctx: ReportContext | None, check: str | None) -> str:
@@ -424,10 +485,7 @@ async def answer_question(req: AssistantRequest, *, tool_provider, text_provider
         attempts += 1
         try:
             gen = await text_provider.generate(PROMPT.read_text(), prompt, max_tokens=700, json_schema=ANSWER_SCHEMA)
-            data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", gen.text.strip()))
-            text = str(data.get("answer", "")).strip()
-            cited = [int(n) for n in data.get("cited_passages", []) if isinstance(n, int | float)]
-            follow = [str(q)[:200] for q in data.get("follow_up_questions", [])][:3]
+            text, cited, follow = parse_answer(gen.text)
         except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError, ValueError, TypeError) as e:
             trace.append(
                 AgentStep(

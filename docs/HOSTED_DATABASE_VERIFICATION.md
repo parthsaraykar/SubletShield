@@ -1,6 +1,6 @@
 # Hosted Database Verification (Supabase)
 
-**Status (2026-12-10): VERIFIED on the owner's hosted Supabase Free project.** All 7 migrations applied in order with
+**Status (2026-12-10): VERIFIED on the owner's hosted Supabase Free project.** All 8 migrations (0008 after the activation review: SECURITY DEFINER quota functions, no direct quota-table access for the runtime role, 28/28 checks) applied in order with
 SHA-256 tracking; 32/32 verifier checks passed (first run with `--apply-migrations`), 26/26 on re-verification, and
 0007 applied later with every earlier migration hash-verified as unchanged. Log:
 `docs/review/phase_02_1_logs/hosted_db_verification.json` (no connection strings, hosts or credentials in it).

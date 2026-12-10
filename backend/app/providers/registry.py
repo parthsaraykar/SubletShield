@@ -44,6 +44,7 @@ from app.providers.rent_snapshot import SafmrSnapshotRentSource
 from app.quota import AnalysisBudget, InferenceBudget, InMemoryQuota, PostgresQuota
 from app.retrieval.knowledge import LocalRetriever, PgHybridRetriever
 from app.schemas.enums import AnalysisMode
+from app.security.middleware import SlidingWindowLimiter
 from app.tools.engines import conversation
 
 _BOSTON: BostonPropertySource | None = None
@@ -54,8 +55,8 @@ _CF_TRANSPORT: httpx.AsyncBaseTransport | None = None  # tests only
 
 def reset_for_tests(transport: httpx.AsyncBaseTransport | None = None) -> None:
     """Drop process singletons (and optionally route Cloudflare traffic to a mock transport). Tests only."""
-    global _BOSTON, _BUDGET, _CF, _CF_TRANSPORT
-    _BOSTON, _BUDGET, _CF, _CF_TRANSPORT = None, None, None, transport
+    global _BOSTON, _BUDGET, _CF, _CF_TRANSPORT, _AI_DAILY
+    _BOSTON, _BUDGET, _CF, _CF_TRANSPORT, _AI_DAILY = None, None, None, transport, None
 
 
 async def aclose_all() -> None:
@@ -123,8 +124,9 @@ def ai_status() -> str:
 
 
 def retriever(analysis_budget: AnalysisBudget, consent: bool = False):
-    """Select the guidance retriever. Query embeddings are requested only with consent: although queries are fixed
-    signal-derived strings (no user text), WHICH queries are sent reveals the detected signals (review L1)."""
+    """Select the guidance retriever. Query embeddings are requested only with consent. Investigation queries are
+    fixed signal-derived strings (which still reveal the detected signals); the rental assistant embeds the user's
+    question, redacted by sanitize_outbound (activation review L5)."""
     s = get_settings()
     mode = s.retrieval_mode
     if mode == "local" or (mode == "auto" and not s.database_url) or not s.database_url:
@@ -164,10 +166,26 @@ def live_providers(analysis_budget: AnalysisBudget | None = None, *, consent: bo
     )
 
 
-def assistant_providers(consent: bool):
+_AI_DAILY: SlidingWindowLimiter | None = None
+
+
+def ai_allowance(client_key: str | None) -> bool:
+    """True if this client may make another AI-consented request today (in-memory, single instance; review M5)."""
+    global _AI_DAILY
+    if _AI_DAILY is None:
+        _AI_DAILY = SlidingWindowLimiter(get_settings().ai_requests_per_client_per_day, window_s=86_400)
+    return _AI_DAILY.allow(client_key or "unknown")
+
+
+def exhausted_budget() -> AnalysisBudget:
+    """A zero allowance: model steps report QUOTA_EXHAUSTED (accurate wording) while deterministic checks run."""
+    return AnalysisBudget(limit=0)
+
+
+def assistant_providers(consent: bool, analysis_budget: AnalysisBudget | None = None):
     """(tool_provider, text_provider, retriever, analysis_budget) for the rental assistant. Without consent, or when AI
     is unconfigured, no model receives the question (deterministic routing + excerpts; FTS stays in our database)."""
-    budget = inference_budget().new_analysis()
+    budget = analysis_budget or inference_budget().new_analysis()
     client = cloudflare_client() if consent else None
     if client is None:
         return None, None, retriever(budget, consent=False), budget

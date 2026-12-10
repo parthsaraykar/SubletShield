@@ -30,3 +30,31 @@ documented, each with a regression test built from the reviewer's reproduction
 - **Database:** migrations 0004/0005 grant nothing to anon/authenticated.
 - **Activation scripts:** the Llama licence needs a typed confirmation, and no secrets are printed.
 - **Tests:** none were weakened.
+
+---
+
+## Activation review (2026-12-10): fresh independent adversarial reviewer
+**Scope:** `git diff dbfc6c3..HEAD` (backend, supabase, frontend/src, prompts, eval scripts). The reviewer received the code,
+not my conclusions. It executed probes with `SUBLETSHIELD_IGNORE_DOTENV=1`, fake providers and no network calls.
+**Result:** 0 CRITICAL, 2 HIGH (both confirmed by execution), 5 MEDIUM, 6 LOW. **All fixed except M5, which is partly mitigated, and the documented residuals.**
+
+| ID | Finding | Fix | Regression evidence |
+|---|---|---|---|
+| H1 | My new negation verbs (share/give/provide/enter) let "Don't give it to anyone else, send gift card codes" suppress a direct indicator. The old window could also cross "…, just send …" | Reverted the broad verbs; added a credential-specific negation that must directly govern the phrase. The negation window now stops at instruction breaks (`just`, `instead`, or a comma before an imperative); lists after a negation stay negated | `test_negation_words_elsewhere_cannot_hide_a_direct_request` (4 reviewer inputs); rules dev diagnostic unchanged |
+| H2 | The assistant validator let through "Pay the deposit by Zelle now [1]", "appears genuine", "definitely a scam run by John Smith", and similar | Sentence-level payment check (a payment verb needs a protective qualifier), `_PASS_CLAIM`, legitimacy-claim and named-accusation patterns, extra risk-denial patterns | `test_review_h2_unsafe_answers_are_rejected` (7 inputs). The real grounded answers still pass: 0/8 rejected |
+| M1 | Follow-up questions were not validated, and a string was split into characters | Strict list-of-strings check; unsafe follow-ups are dropped | `test_review_m1_unsafe_follow_ups_are_dropped` |
+| M2 | Model JSON such as `[1,2]` or `[1e309]` caused an unhandled 500 | `parse_answer` validates the structure (object, finite small integers); failure falls back to excerpts | `test_review_m2_malformed_model_json_degrades_to_excerpts` (4 inputs) |
+| M3 | The legal check was a substring test with a narrow vocabulary | Word-boundary match; vocabulary adds requires/entitled/sue/damages/penalty/rights/law(s) | `test_review_m3_legal_terms_need_whole_word_support` |
+| M4 | The runtime role could UPDATE quota counters, so a leaked credential could reset the cap | Migration 0008: the quota functions are SECURITY DEFINER (`search_path=''`); all quota-table privileges and policies for `subletshield_app` were revoked | Hosted verifier `runtime_cannot_modify_quota_counters`, `runtime_cannot_read_quota_tables`; DB test; concurrency race still 3/8 |
+| M5 | Rotating IPs could drain the shared daily neuron cap | Per-client daily AI allowance (default 40 consented requests). Over the allowance a request still runs, with a zero AI budget (QUOTA_EXHAUSTED) | `test_review_m5_per_client_daily_ai_allowance_degrades_to_no_model`. **Residual:** an attacker with many IPs can still exhaust the global cap. It fails closed (deterministic checks continue). A stronger defence (CAPTCHA, Cloudflare WAF rate rules) is future work |
+| L1 | `fired_rules` was a free-text injection channel | Constrained to `^[A-Z0-9_.-]{1,16}$` | `test_review_l1_report_context_rule_ids_are_constrained` |
+| L2 | Reported neurons of 0 or `inf` could under-count or block the quota | Value must be finite; below 99% of the token price, the token price is used instead | `test_reported_neurons_never_under_count_or_break` |
+| L3 | The plaintext runtime password was sent in `ALTER ROLE` (and could be logged) | Client-side SCRAM-SHA-256 verifier; **the password was rotated** with it (login verified through the pooler) | `test_scram_verifier_matches_postgres_format_and_rfc_derivation` |
+| L4 | Sequence grants covered every sequence | Only the `properties_cache` and `api_usage` sequences | Migration 0008 |
+| L5 | A stale comment said query embeddings contain no user text | Comment updated; threat model T-ASSIST | — |
+| L6 | Citation links were not scheme-checked | DB constraint `url ~ '^https://'` plus a UI check: only https links are rendered | Migration 0008; frontend |
+
+**Process notes:**
+- **The reviewer caught a regression I had introduced (H1).** My own test passed only because its phrase was 8 words long. The lesson: test the boundary of a regex window, not one convenient example.
+- **The assistant validator was hardened after the held-out run.** This was a safety fix from the review, not tuning toward a metric. The stored held-out answers would all still pass it (0/8 rejected).
+- **Residual risk:** the validators are lexical heuristics. They reduce, but cannot exclude, unsafe paraphrases. The excerpt fallback and the deterministic verdict remain the backstops.

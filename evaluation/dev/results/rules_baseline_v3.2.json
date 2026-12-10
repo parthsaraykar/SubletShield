@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-10T19:43:56+00:00",
+ "run_at": "2026-12-10T20:05:28+00:00",
  "dataset": "conversation_adversarial_v2.jsonl (dev, synthetic, n=39)",
  "system": "deterministic-rules-v3.2 (rules only)",
  "dev_label_agreement_TUNED_ON_THIS_SET": "32/39",

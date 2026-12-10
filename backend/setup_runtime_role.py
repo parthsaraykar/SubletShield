@@ -17,6 +17,9 @@ Supabase's pooler (Supavisor) addresses a project role as `<role>.<project_ref>`
 from __future__ import annotations
 
 import argparse
+import base64
+import hashlib
+import hmac
 import secrets
 import shutil
 import sys
@@ -42,6 +45,18 @@ def runtime_url(admin_url: str, password: str) -> str:
     if parts.port:
         netloc += f":{parts.port}"
     return urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
+def scram_verifier(password: str, iterations: int = 4096, salt: bytes | None = None) -> str:
+    """Client-side SCRAM-SHA-256 verifier (RFC 5802 / RFC 7677, PostgreSQL format). Sending this instead of the
+    plaintext keeps the password out of server statement logs (activation review L3)."""
+    salt = salt or secrets.token_bytes(16)
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations)
+    client_key = hmac.new(salted, b"Client Key", hashlib.sha256).digest()
+    stored_key = hashlib.sha256(client_key).digest()
+    server_key = hmac.new(salted, b"Server Key", hashlib.sha256).digest()
+    b64 = lambda b: base64.b64encode(b).decode()  # noqa: E731
+    return f"SCRAM-SHA-256${iterations}:{b64(salt)}${b64(stored_key)}:{b64(server_key)}"
 
 
 def set_env(text: str, key: str, value: str) -> str:
@@ -89,7 +104,7 @@ def main(argv=None) -> int:
         # Identifiers are constants; the password is passed as a literal via format() quoting, never logged.
         c.execute(
             sql.SQL("alter role {} login password {} connection limit {}").format(
-                sql.Identifier(ROLE), sql.Literal(password), sql.Literal(a.connection_limit)
+                sql.Identifier(ROLE), sql.Literal(scram_verifier(password)), sql.Literal(a.connection_limit)
             )
         )
         c.execute(sql.SQL("alter role {} set statement_timeout = '15s'").format(sql.Identifier(ROLE)))

@@ -160,9 +160,15 @@ PATTERNS: tuple[Pattern, ...] = (
 _PATTERN_BY_CODE = {p.code: p for p in PATTERNS}
 _HIGH_CODES = {p.code for p in PATTERNS if p.severity == Severity.HIGH}
 _NEGATION = _rx(r"\b(?:not|never|don'?t|do not|doesn'?t|does not|won'?t|will not|no longer|cannot|can'?t)"
-                r"(?: \w+){0,2} (?:accept|take|ask(?: you)? for|request|use|want|need|require|send|share|give|"
-                r"provide|enter|pay(?: with)?|"
+                r"(?: \w+){0,2} (?:accept|take|ask(?: you)? for|request|use|want|need|require|send|pay(?: with)?|"
                 r"deal (?:in|with))(?:[ ,]+\w+){0,6},? ?$|\bno (?:payments? (?:by|via|with|in) )$")
+# Credential-specific negation (review H1): only when the negated verb DIRECTLY governs the credential phrase
+# ("never share your bank login"). A general broadening of _NEGATION let scammers hide payment requests behind
+# "don't give it to anyone else, send gift card codes".
+_CRED_NEGATION = _rx(r"\b(?:never|don'?t|do not|not|won'?t|will not)\s+(?:share|give|send|provide|enter|tell|type)"
+                     r"(?:\s+(?:me|us|anyone|your|the|my|our)){0,2}\s*$")
+_INSTRUCTION_BREAK = _rx(r",\s*(?=(?:please |now |then |and )?(?:send|pay|buy|wire|transfer|give|text|zelle|venmo|"
+                         r"mail|get|purchase|deposit)\b)|\bjust\b|\binstead\b")
 _REFUSAL = _rx(r"^(?:absolutely not|no way|definitely not|no,? (?:i|we) (?:don'?t|do not|won'?t))\b")
 _CAUTION = _rx(r"\b(?:scam\w*|fraud\w*|warn\w*|beware|ftc|careful|watch out|red flags?)\b")
 _REASSURANCE = _rx(r"\b(?:not|no|isn'?t|ain'?t)(?: a| an)? (?:scam\w*|fraud\w*)\b")
@@ -205,7 +211,12 @@ def find_text_signals(raw_text: str) -> list[TextHit]:
         for m in p.regex.finditer(text):
             c0, c1 = _clause_bounds(text, m.start())
             before, clause = text[c0:m.start()], text[c0:c1]
-            if _NEGATION.search(before[-60:]) or _REFUSAL.search(clause):
+            # Review H1: a negation must not reach across a new instruction ("don't give it to anyone else, SEND
+            # gift card codes"; "won't need anything else, JUST send ..."). Lists after a negation stay negated
+            # ("we do not accept wire, gift cards or crypto": the comma is not followed by an imperative).
+            neg_before = _INSTRUCTION_BREAK.split(before)[-1]
+            if _NEGATION.search(neg_before[-60:]) or _REFUSAL.search(clause) or (
+                    p.code == "BANK_CREDENTIALS_REQUEST" and _CRED_NEGATION.search(neg_before[-40:])):
                 ctx = Context.NEGATED
             elif _CAUTION.search(_REASSURANCE.sub(" ", clause)):
                 ctx = Context.CAUTIONARY
