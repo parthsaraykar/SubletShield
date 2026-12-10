@@ -17,6 +17,31 @@
    "detail": "('vector', '0.5.0', '0.5.0')"
   },
   {
+   "check": "applied_unchanged:20261210000001_init.sql",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "applied_unchanged:20261210000002_phase2.sql",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "applied_unchanged:20261210000003_quota_overage.sql",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "applied_unchanged:20261210000004_quota_overage_by_reservation.sql",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "applied_unchanged:20261210000005_service_role_policies.sql",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "pgvector_installed",
    "ok": true,
    "detail": "('0.5.0',)"

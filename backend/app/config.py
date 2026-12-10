@@ -4,7 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_VERSION = "0.2.1-phase2.1"
@@ -37,8 +37,19 @@ class Settings(BaseSettings):
     # Guidance retrieval: auto = Postgres hybrid (FTS + pgvector when embeddings available) if DATABASE_URL is set,
     # otherwise local BM25 over the committed/ingested corpus.
     retrieval_mode: Literal["auto", "local", "postgres"] = "auto"
-    ai_stage_timeout_s: float = Field(default=45.0, gt=0, le=120)  # per AI-dependent graph node
+    environment: Literal["development", "production"] = "production"
+    ai_stage_timeout_s: float = Field(default=30.0, gt=0, le=120)  # per AI-dependent graph node
+    retrieval_timeout_s: float = Field(default=10.0, gt=0, le=60)  # guidance retrieval (incl. query embeddings)
     analysis_deadline_s: float = Field(default=90.0, gt=0, le=300)  # whole request (no partial reports)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Settings:
+        if self.explanation_mode == "experimental_freeform" and self.environment != "development":
+            raise ValueError("explanation_mode=experimental_freeform is development-only (set environment=development)")
+        # conversation AI stage + explanation AI stage + retrieval must fit inside the overall deadline
+        if 2 * self.ai_stage_timeout_s + self.retrieval_timeout_s >= self.analysis_deadline_s:
+            raise ValueError("stage timeouts must sum to less than analysis_deadline_s")
+        return self
 
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]

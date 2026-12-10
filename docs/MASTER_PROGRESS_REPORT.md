@@ -483,3 +483,11 @@ Synthetic screenshots + cases + runner; mock run validates scoring (first mock r
 
 ## M27 — Frontend consent
 Opt-in AI consent with provider disclosure, separate from screenshot consent; Playwright 14/14.
+
+## M28 — Phase 2.1 adversarial self-review and corrections
+Fresh reviewer: 0 CRITICAL, 0 HIGH, 3 MEDIUM, 5 LOW (`docs/review/PHASE_02_1_SELF_REVIEW.md`). Fixed with 12 regression
+tests reproducing the reviewer's executed cases. Defaults changed: `ai_stage_timeout_s` 45→30, new
+`retrieval_timeout_s` 10, settings validator enforces stage sum < deadline; new `environment` setting (default
+production) gating experimental explanations. **Process note:** an `&&` chain stopped on a lint failure and a later
+`;`-separated command ran with an unset variable, producing a bogus production-env log; detected by reading the output,
+re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quota OK).

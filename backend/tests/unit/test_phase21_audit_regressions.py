@@ -25,6 +25,7 @@ def test_ai_configured_but_no_consent_means_zero_external_requests(monkeypatch, 
     monkeypatch.setenv("SUBLETSHIELD_CLOUDFLARE_API_TOKEN", "tok")
     monkeypatch.setenv("SUBLETSHIELD_QUOTA_STRICT", "false")
     monkeypatch.setenv("SUBLETSHIELD_EXPLANATION_MODE", "experimental_freeform")
+    monkeypatch.setenv("SUBLETSHIELD_ENVIRONMENT", "development")
     get_settings.cache_clear()
     reg.reset_for_tests(transport=httpx.MockTransport(lambda r: calls.append(r) or httpx.Response(
         200, json={"result": {"response": json.dumps({"findings": []})}, "success": True})))

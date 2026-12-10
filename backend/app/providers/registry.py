@@ -110,14 +110,14 @@ def ai_status() -> str:
     return "Cloudflare Workers AI configured (used only with per-request consent)"
 
 
-def retriever(analysis_budget: AnalysisBudget):
-    """Select the guidance retriever. Embedding calls (for signal-derived queries only — no user text) share the
-    analysis budget."""
+def retriever(analysis_budget: AnalysisBudget, consent: bool = False):
+    """Select the guidance retriever. Query embeddings are requested only with consent: although queries are fixed
+    signal-derived strings (no user text), WHICH queries are sent reveals the detected signals (review L1)."""
     s = get_settings()
     mode = s.retrieval_mode
     if mode == "local" or (mode == "auto" and not s.database_url) or not s.database_url:
         return LocalRetriever()
-    client = cloudflare_client()
+    client = cloudflare_client() if consent else None
     embedder = CloudflareEmbeddingProvider(client, inference_budget(), analysis_budget) if client else None
     return PgHybridRetriever(s.database_url.get_secret_value(), embedder, fallback=LocalRetriever())
 
@@ -139,7 +139,7 @@ def live_providers(analysis_budget: AnalysisBudget | None = None, *, consent: bo
     return ProviderSet(mode=AnalysisMode.LIVE, property_source=prop, rent_source=rent,
                        image_source=UnconfiguredImageSource(), auth_source=UnconfiguredAuthorizationSource(),
                        conversation_analyzer=analyzer, text_provider=explain_text,
-                       retriever=retriever(analysis_budget), analysis_budget=analysis_budget,
+                       retriever=retriever(analysis_budget, consent), analysis_budget=analysis_budget,
                        explanation_mode=settings.explanation_mode)
 
 

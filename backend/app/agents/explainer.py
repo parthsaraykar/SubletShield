@@ -33,6 +33,14 @@ _UNSAFE_ADVICE = re.compile(r"\b(?:fine|ok(?:ay)?|safe|alright) to (?:send|pay|t
                             r"\b(?:send|pay|transfer|wire) (?:the |your )?(?:\S+ )?(?:deposit|rent|money|fee)\b", re.I)
 _REASSURANCE = re.compile(r"\ball checks (?:have )?passed\b|\bno (?:warning signs?|concerns?|red flags?|issues)\b|"
                           r"\bnothing to worry\b|\blooks (?:fine|good|ok)\b", re.I)
+# Never acceptable in any explanation: denials of risk and payment imperatives (Phase 2.1 review M2).
+_RISK_DENIAL = re.compile(r"\bnot (?:a |an )?(?:scam|fraud|risk)\b|\b(?:low|no|little|minimal|zero) risk\b|"
+                          r"\brisk (?:is|seems|looks) low\b|\bnothing (?:suspicious|wrong)\b", re.I)
+_PAY_IMPERATIVE = re.compile(r"(?:^|[.;!:]\s*)(?:do |please |just |go ahead and )?(?:pay|buy|send|purchase|wire|"
+                             r"transfer|zelle|venmo)\b|\b(?:pay|buy|send|wire|transfer|purchase)\b[^.;!]{0,40}\bnow\b",
+                             re.I)
+_PASS_CLAIM = re.compile(r"\bchecks? (?:were |have been |has been |are |all )?passed\b|\bpassed (?:all|the) checks\b|"
+                         r"\b(?:found|shows?|showed) no\b", re.I)
 _AMOUNT = re.compile(r"(?:\$|\busd\s?)\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(?:dollars?|usd)\b", re.I)
 _NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?")
 _WORD = re.compile(r"[a-z][a-z']{3,}")
@@ -96,7 +104,9 @@ def validate(text_json: str, ev_ids: set[str], context_text: str, verdict: RiskV
             return None
         if not set(ids) <= ev_ids or _FORBIDDEN.search(t) or _UNSAFE_ADVICE.search(t):
             return None
-        if verdict != RiskVerdict.CHECKS_PASSED and _REASSURANCE.search(t):
+        if _RISK_DENIAL.search(t) or _PAY_IMPERATIVE.search(t):
+            return None
+        if verdict != RiskVerdict.CHECKS_PASSED and (_REASSURANCE.search(t) or _PASS_CLAIM.search(t)):
             return None
         if verdict == RiskVerdict.CHECKS_PASSED and re.search(r"\blikely (?:a )?scam\b", t, re.I):
             return None

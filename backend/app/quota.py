@@ -174,8 +174,15 @@ class InferenceBudget:
             raise SourceNotConfigured()
         if not await budget.try_reserve(estimate):
             raise QuotaExhausted()
+        reserve_task = asyncio.ensure_future(self.backend.reserve(GLOBAL_KEY, estimate, self.daily_limit))
         try:
-            rid = await self.backend.reserve(GLOBAL_KEY, estimate, self.daily_limit)
+            rid = await asyncio.shield(reserve_task)
+        except asyncio.CancelledError:
+            # Cancelled mid-reservation: release the per-analysis hold; if the global reservation completes later,
+            # settle it at zero (no request was sent). (Phase 2.1 review L3)
+            await asyncio.shield(budget.release(estimate))
+            reserve_task.add_done_callback(self._settle_orphan)
+            raise
         except Exception as e:  # noqa: BLE001 — quota store unavailable
             await budget.release(estimate)
             log.warning("quota backend unavailable: %s", type(e).__name__)
@@ -184,14 +191,24 @@ class InferenceBudget:
             await budget.release(estimate)
             raise QuotaExhausted()
         actual: float | None = None
+        started = False
         try:
             async with self._sem:
+                started = True  # from here on a billable request may have been sent
                 result, actual, usage = await call()
             budget.calls.append({"model": model_id, "reserved_neurons_estimate": estimate,
                                  "settled": "reported" if actual is not None else "unknown_kept_full", **usage})
             return result
         finally:
+            if not started:
+                actual = 0.0  # cancelled while waiting for a slot: nothing was sent, nothing to charge
             await asyncio.shield(self._settle(budget, rid, estimate, actual))
+
+    def _settle_orphan(self, task: asyncio.Future) -> None:
+        if task.cancelled() or task.exception() is not None or task.result() is None:
+            return
+        rid = task.result()
+        asyncio.ensure_future(self.backend.settle(rid, 0.0))
 
     async def _settle(self, budget: AnalysisBudget, rid: str, estimate: float, actual: float | None) -> None:
         await budget.settle(estimate, actual)

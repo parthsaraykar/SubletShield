@@ -63,8 +63,11 @@ def main() -> int:
                       chunks, dsn, embeddings=None)
         report["knowledge_chunks_loaded"] = len(chunks)
 
-        env = {**os.environ, "SUBLETSHIELD_DATABASE_URL": dsn, "SUBLETSHIELD_BOSTON_DATA_ENABLED": "false",
-               "SUBLETSHIELD_RETRIEVAL_MODE": "postgres", "SUBLETSHIELD_QUOTA_STRICT": "true"}
+        # Minimal environment: never inherit real credentials; AI explicitly off (review L5).
+        env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", ""),
+               "SUBLETSHIELD_DATABASE_URL": dsn, "SUBLETSHIELD_BOSTON_DATA_ENABLED": "false",
+               "SUBLETSHIELD_RETRIEVAL_MODE": "postgres", "SUBLETSHIELD_QUOTA_STRICT": "true",
+               "SUBLETSHIELD_AI_ENABLED": "false"}
         proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "app.main:app", "--port", "8799"], cwd=ROOT / "backend",
                                 env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         t0 = time.time()

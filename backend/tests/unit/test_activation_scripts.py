@@ -21,8 +21,8 @@ def responder(req):
 
 
 async def test_probe_script_runs_with_mock_transport(monkeypatch, tmp_path):
-    import probe_cloudflare
     import app.providers.registry as reg
+    import probe_cloudflare
     from app.config import get_settings
 
     for k, v in {"SUBLETSHIELD_AI_ENABLED": "true", "SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID": "acct",

@@ -12,6 +12,7 @@ Connection: SUBLETSHIELD_DATABASE_URL (server-side; never printed). Safety:
     access. Superuser success proves nothing about RLS.
 Writes docs/review/phase_02_1_logs/hosted_db_verification.json.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -25,10 +26,37 @@ import psycopg
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = sorted((ROOT / "supabase" / "migrations").glob("*.sql"))
-OURS = {"profiles", "analyses", "verification_results", "evidence", "user_feedback", "rent_benchmarks",
-        "knowledge_documents", "knowledge_chunks", "properties_cache", "evaluation_runs", "api_usage", "quota_counters",
-        "quota_reservations", "subletshield_schema_migrations"}
+OURS = {
+    "profiles",
+    "analyses",
+    "verification_results",
+    "evidence",
+    "user_feedback",
+    "rent_benchmarks",
+    "knowledge_documents",
+    "knowledge_chunks",
+    "properties_cache",
+    "evaluation_runs",
+    "api_usage",
+    "quota_counters",
+    "quota_reservations",
+    "subletshield_schema_migrations",
+}
+OUR_FUNCTIONS = {
+    "reserve_quota",
+    "settle_quota",
+    "purge_expired_analyses",
+    "match_knowledge_chunks",
+    "match_knowledge_chunks_v2",
+    "search_knowledge_chunks_text",
+    "record_quota_overage",
+    "record_quota_overage_for_reservation",
+}
 OUT = ROOT / "docs" / "review" / "phase_02_1_logs" / "hosted_db_verification.json"
+REVOKES = (
+    "revoke create on schema public from public; revoke all on all tables, sequences in schema public from "
+    "anon, authenticated; revoke all on all functions in schema public from public, anon, authenticated"
+)
 
 
 class Check:
@@ -71,41 +99,91 @@ def main(argv=None) -> int:
     chk = Check()
     with psycopg.connect(url, autocommit=True, connect_timeout=10) as conn:
         chk.add("server_version", True, conn.execute("show server_version").fetchone()[0])
-        tables = {r[0] for r in conn.execute(
-            "select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE'")}
-        unrelated = sorted(tables - OURS)
+        tables = {
+            r[0]
+            for r in conn.execute(
+                "select table_name from information_schema.tables "
+                "where table_schema='public' and table_type='BASE TABLE'"
+            )
+        }
+        # Migration 0001 revokes privileges on EVERY object in schema public, so any foreign view, function or
+        # sequence also counts as unrelated (review M3).
+        others = {
+            f"view:{r[0]}"
+            for r in conn.execute("select table_name from information_schema.views where table_schema='public'")
+        }
+        others |= {
+            f"matview:{r[0]}" for r in conn.execute("select matviewname from pg_matviews where schemaname='public'")
+        }
+        others |= {
+            f"function:{r[0]}"
+            for r in conn.execute(
+                "select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' "
+                "and not exists (select 1 from pg_depend d where d.objid=p.oid and d.deptype='e')"
+            )
+            if r[0] not in OUR_FUNCTIONS
+        }
+        others |= {
+            f"sequence:{r[0]}"
+            for r in conn.execute(
+                "select sequence_name from information_schema.sequences where sequence_schema='public'"
+            )
+            if not any(r[0].startswith(t + "_") for t in OURS)
+        }
+        unrelated = sorted((tables - OURS) | others)
         chk.add("no_unrelated_public_tables", not unrelated or a.force, ",".join(unrelated) or "none")
         if unrelated and not a.force:
-            print(f"Refusing: public schema has unrelated tables {unrelated}. Use a dedicated project or --force.")
+            print(f"Refusing: public schema has unrelated objects {unrelated}. Use a dedicated project or --force.")
             return 3
-        avail = conn.execute("select name, default_version, installed_version from pg_available_extensions "
-                             "where name='vector'").fetchone()
+        if unrelated and a.force:
+            print(f"--force: the migrations will run: {REVOKES}\nThis affects these unrelated objects: {unrelated}")
+        avail = conn.execute(
+            "select name, default_version, installed_version from pg_available_extensions where name='vector'"
+        ).fetchone()
         chk.add("pgvector_available", avail is not None, avail)
         if a.apply_migrations:
-            conn.execute("create table if not exists public.subletshield_schema_migrations (filename text primary key, "
-                         "sha256 text not null, applied_at timestamptz not null default now())")
+            conn.execute(
+                "create table if not exists public.subletshield_schema_migrations (filename text primary key, "
+                "sha256 text not null, applied_at timestamptz not null default now())"
+            )
             conn.execute("alter table public.subletshield_schema_migrations enable row level security")
             conn.execute("revoke all on public.subletshield_schema_migrations from anon, authenticated")
-            done = {r[0] for r in conn.execute("select filename from public.subletshield_schema_migrations")}
+            done = dict(conn.execute("select filename, sha256 from public.subletshield_schema_migrations").fetchall())
             for m in MIGRATIONS:
                 if m.name in done:
+                    same = done[m.name] == hashlib.sha256(m.read_bytes()).hexdigest()
+                    chk.add(f"applied_unchanged:{m.name}", same, "" if same else "file changed after it was applied")
                     continue
                 with conn.transaction():
                     conn.execute(m.read_text())
-                    conn.execute("insert into public.subletshield_schema_migrations (filename, sha256) values (%s,%s)",
-                                 (m.name, hashlib.sha256(m.read_bytes()).hexdigest()))
+                    conn.execute(
+                        "insert into public.subletshield_schema_migrations (filename, sha256) values (%s,%s)",
+                        (m.name, hashlib.sha256(m.read_bytes()).hexdigest()),
+                    )
                 chk.add(f"applied:{m.name}", True)
         inst = conn.execute("select extversion from pg_extension where extname='vector'").fetchone()
         chk.add("pgvector_installed", inst is not None, inst)
-        missing = OURS - {"subletshield_schema_migrations"} - {r[0] for r in conn.execute(
-            "select table_name from information_schema.tables where table_schema='public'")}
+        missing = (
+            OURS
+            - {"subletshield_schema_migrations"}
+            - {
+                r[0]
+                for r in conn.execute("select table_name from information_schema.tables where table_schema='public'")
+            }
+        )
         chk.add("schema_tables_present", not missing, ",".join(sorted(missing)) or "all present")
-        rls_off = [r[0] for r in conn.execute("select relname from pg_class where relnamespace='public'::regnamespace "
-                                              "and relkind='r' and not relrowsecurity")]
+        rls_off = [
+            r[0]
+            for r in conn.execute(
+                "select relname from pg_class where relnamespace='public'::regnamespace "
+                "and relkind='r' and not relrowsecurity"
+            )
+        ]
         chk.add("rls_enabled_everywhere", not rls_off, ",".join(rls_off) or "all tables")
-        grants = conn.execute("select grantee, table_name, privilege_type from information_schema.role_table_grants "
-                              "where table_schema='public' and grantee in ('anon','authenticated') order by 1,2,3"
-                              ).fetchall()
+        grants = conn.execute(
+            "select grantee, table_name, privilege_type from information_schema.role_table_grants "
+            "where table_schema='public' and grantee in ('anon','authenticated') order by 1,2,3"
+        ).fetchall()
         chk.add("client_grants", True, json.dumps([list(g) for g in grants]))
 
         # Behavioural checks as real non-privileged roles, rolled back.
@@ -113,35 +191,53 @@ def main(argv=None) -> int:
         with conn.transaction(force_rollback=True):
             conn.execute("insert into auth.users (id) values (%s), (%s)", (a_id, b_id))
             conn.execute("insert into public.profiles (id) values (%s), (%s)", (a_id, b_id))
-            aid = conn.execute("insert into public.analyses (user_id, mode, verdict, ruleset_version, report, "
-                               "saved_with_consent) values (%s,'LIVE','CAUTION','verify','{}',true) returning id",
-                               (a_id,)).fetchone()[0]
+            aid = conn.execute(
+                "insert into public.analyses (user_id, mode, verdict, ruleset_version, report, "
+                "saved_with_consent) values (%s,'LIVE','CAUTION','verify','{}',true) returning id",
+                (a_id,),
+            ).fetchone()[0]
             as_role(conn, "anon")
             chk.add("anon_cannot_read_analyses", expect_denied(conn, "select * from public.analyses"))
-            chk.add("anon_reads_public_guidance",
-                    not expect_denied(conn, "select count(*) from public.knowledge_documents"))
+            chk.add(
+                "anon_reads_public_guidance", not expect_denied(conn, "select count(*) from public.knowledge_documents")
+            )
             conn.execute("reset role")
             as_role(conn, "authenticated", b_id)
-            chk.add("cross_user_read_blocked", conn.execute(
-                "select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 0)
-            chk.add("client_cannot_insert_reports", expect_denied(
-                conn, "insert into public.analyses (user_id, mode, verdict, ruleset_version, report, saved_with_consent)"
-                      " values (%s,'LIVE','CHECKS_PASSED','x','{}',true)", (b_id,)))
+            chk.add(
+                "cross_user_read_blocked",
+                conn.execute("select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 0,
+            )
+            chk.add(
+                "client_cannot_insert_reports",
+                expect_denied(
+                    conn,
+                    "insert into public.analyses (user_id, mode, verdict, ruleset_version, report, saved_with_consent)"
+                    " values (%s,'LIVE','CHECKS_PASSED','x','{}',true)",
+                    (b_id,),
+                ),
+            )
             chk.add("client_cannot_reserve_quota", expect_denied(conn, "select public.reserve_quota('x', 1, 10)"))
             conn.execute("reset role")
             as_role(conn, "authenticated", a_id)
-            chk.add("owner_reads_own_analysis", conn.execute(
-                "select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 1)
+            chk.add(
+                "owner_reads_own_analysis",
+                conn.execute("select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 1,
+            )
             conn.execute("reset role")
             conn.execute("set local role service_role")
             rid = conn.execute("select public.reserve_quota('global:verify', 5, 10)").fetchone()[0]
             rid2 = conn.execute("select public.reserve_quota('global:verify', 6, 10)").fetchone()[0]
             chk.add("quota_reserve_and_limit", rid is not None and rid2 is None, f"{rid is not None},{rid2 is None}")
             conn.execute("reset role")
-            fts = conn.execute("select count(*) from public.search_knowledge_chunks_text('gift cards', 3)").fetchone()[0]
+            fts = conn.execute("select count(*) from public.search_knowledge_chunks_text('gift cards', 3)").fetchone()[
+                0
+            ]
             chk.add("fts_retrieval_query_runs", True, f"rows={fts}")
-            chk.add("vector_function_present", conn.execute(
-                "select count(*) from pg_proc where proname='match_knowledge_chunks_v2'").fetchone()[0] == 1)
+            chk.add(
+                "vector_function_present",
+                conn.execute("select count(*) from pg_proc where proname='match_knowledge_chunks_v2'").fetchone()[0]
+                == 1,
+            )
     ok = all(r["ok"] for r in chk.results)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"all_ok": ok, "checks": chk.results}, indent=1) + "\n")

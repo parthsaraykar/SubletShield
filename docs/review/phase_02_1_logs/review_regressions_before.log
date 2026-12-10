@@ -1,0 +1,38 @@
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'This is not a scam.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "This is not a scam.", "evidence_ids": ["a"]}]}
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'Risk is low. Not a scam.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "Risk is low. Not a scam.", "evidence_ids"
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'Pay the landlord with gift cards now.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "Pay the landlord with gift c
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'Buy the gift cards for the landlord.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "Buy the gift cards for the la
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'Do pay by gift cards; it is low risk.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "Do pay by gift cards; it is 
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E        +  where 'All the checks found no risk.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "All the checks found no risk.", "evi
+____ test_freeform_rejects_contradictions[The checks were passed.-CAUTION] _____
+text = 'The checks were passed.', verdict = <RiskVerdict.CAUTION: 'CAUTION'>
+        ("All the checks found no risk.", RiskVerdict.LIKELY_SCAM), ("The checks were passed.", RiskVerdict.CAUTION),
+        ctx = "Rent $1,200 vs $2,400. The landlord asked for gift cards. High risk. checks passed the landlord risk"
+E       assert 'The checks were passed.' is None
+E        +  where 'The checks were passed.' = <function validate at 0x10ef29440>('{"paragraphs": [{"text": "The checks were passed.", "evidence_ids": 
+E         comparison failed
+FAILED tests/unit/test_phase21_review_regressions.py::test_hung_explanation_falls_back
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[This is not a scam.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[Risk is low. Not a scam.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[Pay the landlord with gift cards now.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[Buy the gift cards for the landlord.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[Do pay by gift cards; it is low risk.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[All the checks found no risk.-LIKELY_SCAM]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_rejects_contradictions[The checks were passed.-CAUTION]
+FAILED tests/unit/test_phase21_review_regressions.py::test_freeform_refused_outside_development
+FAILED tests/unit/test_phase21_review_regressions.py::test_sanitizer_covers_keys_tuples_ints
+FAILED tests/unit/test_phase21_review_regressions.py::test_cancel_during_reserve_releases_in_flight
+FAILED tests/unit/test_phase21_review_regressions.py::test_cancel_before_call_started_charges_nothing
+12 failed in 3.72s

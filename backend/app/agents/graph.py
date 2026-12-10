@@ -18,6 +18,7 @@ so skipped work is always reported as UNKNOWN/NOT_APPLICABLE, never PASSED.
 
 from __future__ import annotations
 
+import asyncio
 import operator
 import time
 import uuid
@@ -241,7 +242,15 @@ async def assess_risk(s: InvestigationState) -> dict:
 
 async def retrieve_guidance_node(s: InvestigationState) -> dict:
     t0 = time.perf_counter()
-    passages, cits, lims, stats = await retrieve_guidance(s["checks"], getattr(s["providers"], "retriever", None))
+    from app.config import get_settings
+
+    try:
+        passages, cits, lims, stats = await asyncio.wait_for(
+            retrieve_guidance(s["checks"], getattr(s["providers"], "retriever", None)),
+            timeout=get_settings().retrieval_timeout_s)
+    except TimeoutError:
+        passages, cits, stats = [], [], {"retriever": "timeout", "methods": [], "chunk_refs": [], "latency_ms": None}
+        lims = ["Guidance retrieval timed out; official guidance is linked below instead."]
     for c in cits:
         s["ctx"].citations.setdefault(c.id, c)
     detail = (f"retriever={stats['retriever']} methods={'+'.join(stats['methods']) or 'none'} "
@@ -254,10 +263,16 @@ async def explain_node(s: InvestigationState) -> dict:
     t0 = time.perf_counter()
     template = report_builder.explanation(s["verdict"], s["fired"], s["checks"])
     p = s["providers"]
-    text, source = await explainer.explain(
-        s["verdict"], s["fired"], s["checks"], template, getattr(p, "text_provider", None),
-        mode=getattr(p, "explanation_mode", "template"), guidance=s.get("guidance", []),
-    )
+    try:  # optional stage: a slow/hung model must never cost the user the whole report
+        text, source = await asyncio.wait_for(
+            explainer.explain(
+                s["verdict"], s["fired"], s["checks"], template, getattr(p, "text_provider", None),
+                mode=getattr(p, "explanation_mode", "template"), guidance=s.get("guidance", []),
+            ),
+            timeout=_ai_timeout(s),
+        )
+    except TimeoutError:
+        text, source = template, "TEMPLATE (model timed out)"
     return {"explanation": text, "explanation_source": source, "trace": _ev("explain", t0, detail=f"source={source}")}
 
 
