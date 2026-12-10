@@ -106,7 +106,13 @@ class ValidationSummary(_M):
     """Validator V2 outcome for a generated answer. Counts are diagnostic, not probabilities of correctness."""
 
     status: Literal[
-        "VERIFIED", "REVISION_REQUIRED", "PARTIALLY_SUPPORTED", "REJECTED", "VERIFICATION_UNAVAILABLE", "NOT_RUN"
+        "VERIFIED",
+        "REVISION_REQUIRED",
+        "PARTIALLY_SUPPORTED",
+        "REJECTED",
+        "VERIFICATION_UNAVAILABLE",
+        "GENERATION_FAILED",
+        "NOT_RUN",
     ]
     revisions: int = 0
     claims_material: int = 0
@@ -518,6 +524,9 @@ async def answer_question(
             "route": task.route,
             "evidence": build_evidence(passages, req.report_context),
             "report_verdict": req.report_context.verdict.value if req.report_context else None,
+            "report_checks": {c.check: c.status.value for c in req.report_context.checks}
+            if req.report_context
+            else None,
             "revisions": 0,
             "steps": [],
         }
@@ -526,7 +535,7 @@ async def answer_question(
         trace.append(AgentStep(**{**st, "detail": str(st.get("detail", ""))[:200]}))
     res = state.get("validation")
     summary = ValidationSummary(
-        status=res.status if res else "VERIFICATION_UNAVAILABLE",
+        status=res.status if res else "GENERATION_FAILED",
         revisions=state.get("revisions", 0),
         claims_material=res.claims_material if res else 0,
         claims_verified=res.supported if res else 0,

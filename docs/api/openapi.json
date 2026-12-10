@@ -3104,6 +3104,7 @@
               "PARTIALLY_SUPPORTED",
               "REJECTED",
               "VERIFICATION_UNAVAILABLE",
+              "GENERATION_FAILED",
               "NOT_RUN"
             ],
             "title": "Status",

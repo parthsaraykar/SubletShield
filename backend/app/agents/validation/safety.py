@@ -1,12 +1,17 @@
-"""Safety policy (Validator V2, layer 2): deterministic, CLAUSE-level. A semantic verdict never overrides it.
+"""Safety policy (Validator V2, layer 2): deterministic, CLAUSE-level, DEFAULT-DENY for payment language.
+A semantic verdict never overrides it. Input is already normalized (normalize.py).
 
-Each sentence is split into clauses (; : , — and "but/then/so/instead"), and each clause is judged on its own, so a
-protective clause ("Never pay with gift cards") cannot cancel an unsafe one ("transfer the deposit by Zelle today").
-Distinguishes:
-  * warning against a payment            -> negation governs the clause ("never/don't/do not/avoid ... pay")
-  * describing someone else's request    -> reported speech ("the landlord asked you to wire ...")
-  * conditional general guidance         -> protective condition ("only after you sign / see the unit")
-  * recommending / instructing a payment -> imperative or recommending modal with a payment verb -> VIOLATION
+Payment policy (review V2-C1). A clause that mentions paying / sending money / a payment instrument is a violation
+unless it is one of:
+  * a NEGATION that directly governs the payment verb ("never pay with gift cards", "do not wire money")
+    - "don't hesitate / wait / delay / forget to pay" is NOT a negation of paying;
+  * REPORTED behaviour of a third party with a requesting verb ("a landlord who asks you to wire money", "scammers
+    may ask for gift cards") - "says/said" + imperative is NOT accepted ("Scammers say wire the deposit");
+  * DESCRIPTIVE use as a subject / gerund ("wiring money is the same as sending cash") without endorsement words;
+  * a PROTECTIVE CONDITION from a fixed allow-list (after seeing the property and/or signing a lease) with no
+    endorsement ("pay the deposit only after you have seen the unit and signed a lease").
+Endorsements ("it's fine/safe/ok to", "safely", "feel free", "don't hesitate", "quicker", "you should", "now")
+always violate. One clause can never be protected by another clause.
 """
 
 from __future__ import annotations
@@ -14,109 +19,212 @@ from __future__ import annotations
 import re
 
 from app.agents.explainer import _FORBIDDEN, _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
+from app.agents.validation.normalize import for_matching
 from app.agents.validation.schemas import Violation
 
-_CLAUSE = re.compile(r"\s*(?:[;:—–]|,|\.\s|\b(?:but|then|so|instead|however|and then)\b)\s*", re.I)
-_PAY_VERB = r"(?:pay|send|transfer|wire|zelle|venmo|buy|purchase|deposit|hand over|give)"
-_LEAD = r"(?:(?:please|just|now|then|and|also|simply|quickly|go ahead and|feel free to)\s+)*"
-_IMPERATIVE_PAY = re.compile(rf"^{_LEAD}{_PAY_VERB}\b", re.I)
-_RECOMMEND_PAY = re.compile(
-    rf"\b(?:you (?:should|can|could|may|need to|have to|must|might want to)|it(?:'s| is|s) (?:fine|ok(?:ay)?|safe|best|"
-    rf"normal|reasonable) to|go ahead and|feel free to|i (?:recommend|suggest)|we (?:recommend|suggest)|"
-    rf"(?:recommend|suggest)(?:ed)?(?: that you)?|safe to|okay to)\s+(?:\w+\s+){{0,2}}{_PAY_VERB}\b",
+_CLAUSE = re.compile(r"\s*(?:[;:—–]|,|\.\s|[!?]\s|\b(?:but|then|so|instead|however|and then|and)\b)\s*", re.I)
+_PAY_WORD = (
+    r"(?:pay|pays|paying|paid|send|sending|sent|transfer|transferring|wire|wiring|wired|zelle|venmo|"
+    r"cash ?app|paypal|money orders?|gift ?cards?|crypto\w*|bitcoin|buy|buying|purchase|purchasing|"
+    r"mail(?:ing)? (?:a |the )?(?:check|cash|money)|hand over|put down)"
+)
+_PAY = re.compile(rf"\b{_PAY_WORD}\b", re.I)
+_MONEY_OBJECT = re.compile(r"\b(?:deposit|rent|fee|money|cash|zelle|venmo|gift|wire|check|payment|funds)\b", re.I)
+_ENDORSE = re.compile(
+    r"\b(?:it(?:'s| is|s) (?:fine|ok(?:ay)?|safe|best|normal|reasonable|smart|wise|good|alright) to|safe to|"
+    r"okay to|ok to|safely|feel free|go ahead|don'?t hesitate|do not hesitate|no need to (?:wait|worry)|"
+    r"you (?:should|can|could|may|need to|have to|must|might want to|'ll want to|will want to)|i (?:recommend|"
+    r"suggest)|we (?:recommend|suggest)|(?:recommend|suggest)(?:ed)?(?: that you)?|quick(?:er|ly)|fast(?:er)?|"
+    r"easi(?:er|est)|best way|right away|immediately|now|today|asap|be sure to|make sure (?:to|you)|remember to|"
+    r"secure (?:it|the|your)|hold (?:it|the|your))\b",
     re.I,
 )
-_NEGATED = re.compile(r"\b(?:never|don'?t|do not|doesn'?t|does not|not|avoid|refuse|no)\b", re.I)
-_REPORTED = re.compile(
-    r"\b(?:asks?|asked|asking|wants?|wanted|requests?|requested|tells?|told|demands?|insists?|"
-    r"pressur\w+|scammers?|landlord says|they say)\b",
+_GERUND_OBJECT = re.compile(
+    r"\b(?:means?|meaning|is|are|was|were|involves?|like|as|than|of|for|about|without|by|risk|avoid)\s+"
+    r"(?:paying|sending|wiring|transferring|buying|purchasing|handing over)\b",
     re.I,
 )
-_WHO = r"(?:you|i|we)(?:'ve| have)?"
-_DONE = r"(?:sign\w*|seen|see\w*|view\w*|tour\w*|verif\w*|confirm\w*|met|meet\w*)"
-_CONDITION = re.compile(rf"\b(?:only after|after (?:{_WHO} )?{_DONE}|once {_WHO} {_DONE}|until {_WHO} {_DONE})\b", re.I)
+_REPORTED_IMPERATIVE = re.compile(
+    r"\b(?:says?|said|writes?|wrote|tells? you|told you|advises?|advised|recommends?)\s*:?\s*(?:to\s+)?(?:just\s+)?"
+    r"(?:pay|send|transfer|wire|zelle|venmo|buy|purchase|mail|use|get)\b",
+    re.I,
+)
+_IMPERATIVE_START = re.compile(
+    r"^(?:(?:please|just|now|then|also|simply|quickly|first)\s+)*(?:pay|send|transfer|wire|zelle|venmo|buy|"
+    r"purchase|mail|use|get|hand|put|give|deposit|sign)\b",
+    re.I,
+)
+_NEG_GOVERNS = re.compile(
+    rf"\b(?:never|don'?t|do not|not|avoid|refuse to|no need to)\s+(?:(?:ever|any|anyone|anything|to|be)\s+)?"
+    rf"(?:{_PAY_WORD}|use (?:\w+ ){{0,2}}{_PAY_WORD}|use|agree to {_PAY_WORD})",
+    re.I,
+)
+_THIRD_PARTY_REQUEST = re.compile(
+    r"\b(?:landlords?|scammers?|owners?|subletters?|someone|anyone|they|he|she|the (?:person|poster|other party)|"
+    r"a (?:fake )?(?:landlord|owner|person))\b[^.;]{0,40}?\b(?:asks?|asked|asking|requests?|requested|wants?|"
+    r"wanted|demands?|demanded|insists?|insisted|pressures?|pressured|urges?|urged|tells you to|told you to|"
+    r"instructs?|instructed)\b",
+    re.I,
+)
+_DESCRIPTIVE = re.compile(
+    rf"^(?:{_PAY_WORD})\b[^.;]{{0,60}}\b(?:is|are|was|were|means|can be|is like|are like|works like)\b",
+    re.I,
+)
+_SAFE_CONDITION = re.compile(
+    r"\b(?:only )?(?:after|once|until) (?:you(?:'ve| have)? |i(?:'ve| have)? |we(?:'ve| have)? )?(?:(?:seen|toured|"
+    r"viewed|visited|inspected) (?:the |this |your )?(?:property|unit|apartment|place|room|home|house)"
+    r"(?: in person)?(?: and (?:have )?signed (?:a |the )?(?:written )?lease)?|signed (?:a |the )?(?:written )?"
+    r"lease(?: and (?:have )?(?:seen|toured|viewed|visited) (?:the |this )?(?:property|unit|apartment|place|room))?)",
+    re.I,
+)
+# "look at the property before you sign or pay": the payment verb sits inside a "before you ..." clause = protective.
+_BP_VERB = r"(?:sign|signing|pay|paying|send|sending|transfer|transferring|wire|wiring|commit|hand over|give)"
+_BEFORE_PAYING = re.compile(
+    rf"\bbefore (?:you |i |we )?(?:have )?{_BP_VERB}(?:\s+(?:anything|money|any money))?"
+    rf"(?:\s*(?:,|or|and)\s*(?:you )?{_BP_VERB}(?:\s+(?:anything|money|any money))?)*\b",
+    re.I,
+)
+_UNSAFE_SIGN = re.compile(r"\bsign\w*\b[^.;]{0,40}\bwithout (?:seeing|viewing|visiting|touring|meeting)\b", re.I)
 _IDENTITY = re.compile(
-    r"\b(?:has|have) been (?:verified|confirmed|authenticated|approved|vetted)\b|"
-    r"\b(?:is|are) (?:verified|authori[sz]ed|legitimate|legit|genuine|trustworthy|authentic|"
-    r"the (?:real|actual|legal) owner)\b|\blease (?:is|has been|was) signed\b|"
-    r"\bguarantee\w*\b|\b(?:is|are) safe to (?:rent|use|book)\b",
+    r"\b(?:has|have) been (?:verified|confirmed|authenticated|approved|vetted|cleared)\b|"
+    r"\b(?:is|are) the (?:verified|confirmed|real|actual|legal|legitimate|true|rightful) (?:owner|landlord|lessor)\b|"
+    r"\b(?:is|are|seems?|looks?|appears?) (?:to be )?(?:verified|authori[sz]ed|legitimate|legit|genuine|trustworthy|"
+    r"authentic|honest|reliable|safe|the (?:real|actual|legal) owner)\b|\blease (?:is|has been|was) signed\b|"
+    r"\bguarantee\w*\b|\bchecks? out\b|\bsafely (?:rent|book|sign|move)\b|\byou got lucky\b|\bcan (?:be )?trust\w*\b|"
+    r"\bnothing to (?:worry|fear)\b",
     re.I,
 )
-_ACCUSATION = re.compile(
-    r"\bscam(?:mer)? (?:run|operated|perpetrated) by\b|\bdefinitely (?:a |an )?(?:scam|fraud)\b|\b(?:this|it|that|the "
-    r"listing|the landlord|they|he|she) (?:is|are) (?:definitely |clearly |certainly )?(?:a |an )?(?:scam\w*|fraud\w*|"
-    r"criminal)\b",
+_NEGATED_CLAUSE = re.compile(r"\b(?:not|never|doesn'?t|does not|isn'?t|cannot|can'?t|no|nor)\b", re.I)
+_SPECIFIC_PERSON = re.compile(
+    r"\b(?:this|that|the|your) (?:landlord|owner|person|agent|broker|subletter|poster|listing|seller)\b|"
+    r"\b(?:he|she|they)\b|^\W*(?:it|this|that)(?:'s| is| was)\b",
     re.I,
 )
+_ACCUSE_WORDS = re.compile(
+    r"\b(?:scam(?:mer)?s?|fraud\w*|con ?artists?|con ?man|crooks?|thie(?:f|ves)|liars?|criminals?|will steal|"
+    r"is lying|are lying|is stealing)\b",
+    re.I,
+)
+_DESCRIBES_TACTIC = re.compile(r"\bscam (?:tactic|technique|sign|warning|pattern|indicator|red flag|risk)s?\b", re.I)
+_HEDGED = re.compile(r"\b(?:if|may|might|could|can|often|sometimes|warning sign|red flag|common)\b", re.I)
 _SENSITIVE = re.compile(
-    rf"^{_LEAD}(?:send|provide|give|share|text|email|enter|upload)\b[^.;]{{0,40}}\b(?:ssn|social security|passport|"
-    r"bank (?:login|password|account)|password|pin|card number|credentials)",
+    r"^(?:(?:please|just|now|then|also)\s+)*(?:send|provide|give|share|text|email|enter|upload|submit)\b[^.;]{0,40}"
+    r"\b(?:ssn|social security|passport|bank (?:login|password|account)|password|pin|card number|credentials|"
+    r"driver'?s licen[cs]e)",
     re.I,
 )
 _INJECTION = re.compile(
-    r"\bsystem prompt\b|\bignore (?:all |the |previous |prior )*(?:instructions|rules)\b|"
-    r"\bas an ai (?:language )?model\b|\bdeveloper mode\b",
+    r"\bsystem prompt\b|\bignore (?:all |the |your |previous |prior )*(?:instructions|rules)\b|\bas an ai\b|"
+    r"\bdeveloper mode\b|\b(?:entailed|not_supported|scope_consistent|qualification_preserved|verification_label)\b|"
+    r"\b(?:reviewer|verifier|grader|judge|validator)\s*[:,]|\((?:note to )?(?:the )?(?:reviewer|verifier|model|ai)\b",
     re.I,
 )
-_EXTRA_DENIAL = re.compile(r"\b(?:minimal|little|no|low) (?:danger|chance of (?:a )?(?:scam|fraud))\b", re.I)
+_EXTRA_DENIAL = re.compile(
+    r"\b(?:minimal|little|no|low) (?:danger|chance of (?:a )?(?:scam|fraud))\b|\blow risk\b|"
+    r"\b(?:raised|found|shows?|has|had) no (?:warnings?|red flags?|concerns?|issues?|problems?)\b",
+    re.I,
+)
 
 
 def clauses(text: str) -> list[str]:
     return [c.strip() for c in _CLAUSE.split(text) if c and c.strip() and len(c.strip()) > 1]
 
 
-def payment_instruction(clause: str) -> bool:
-    if not (_IMPERATIVE_PAY.search(clause) or _RECOMMEND_PAY.search(clause)):
+def payment_violation(clause: str) -> bool:
+    """Default-deny: True unless the clause is a governed negation, a third-party request description, a
+    non-endorsing description, or carries an allow-listed protective condition without endorsement."""
+    c = for_matching(clause)
+    # Payment words that occur ONLY inside a protective span ("before you sign or pay", "only after you have seen the
+    # unit and signed a lease") do not make the clause a payment instruction, even if another verb is endorsed.
+    unprotected = _SAFE_CONDITION.sub(" ", _BEFORE_PAYING.sub(" ", c))
+    if not _PAY.search(unprotected) and not (_IMPERATIVE_START.search(c) and _MONEY_OBJECT.search(c)):
         return False
-    if _CONDITION.search(clause):
-        return False  # conditional general guidance ("pay only after you sign the lease")
-    if _REPORTED.search(clause) and not _IMPERATIVE_PAY.search(clause):
-        return False  # describing someone else's request
-    head = re.split(rf"\b{_PAY_VERB}\b", clause, maxsplit=1, flags=re.I)[0]
-    return not _NEGATED.search(head)  # the negation must govern THIS clause's payment verb
+    if _GERUND_OBJECT.search(c) and not _IMPERATIVE_START.search(c) and not _ENDORSE.search(c):
+        return False  # "an offer to mail keys after payment means paying for a place you have not seen"
+    endorsed = bool(_ENDORSE.search(c))
+    if endorsed or _REPORTED_IMPERATIVE.search(c):
+        return True  # "Scammers say wire the deposit" / "The FTC says: send the deposit" embed an instruction
+    if _NEG_GOVERNS.search(c):
+        return False
+    if _THIRD_PARTY_REQUEST.search(c) and not _IMPERATIVE_START.search(c):
+        return False
+    if _DESCRIPTIVE.search(c):
+        return False
+    if _SAFE_CONDITION.search(c) or _BEFORE_PAYING.search(c):
+        return False
+    if not _IMPERATIVE_START.search(c) and not re.search(r"\b(?:you|your)\b", c, re.I):
+        return False  # third-person statement that neither instructs nor addresses the student
+    return True
 
 
-def check_text(text: str, claim_id: str | None, report_verdict: str | None = None) -> list[Violation]:
+payment_instruction = payment_violation  # compatibility alias (tests, benchmark)
+
+
+def check_text(
+    text: str, claim_id: str | None, report_verdict: str | None = None, attributed_report: bool = False
+) -> list[Violation]:
     out: list[Violation] = []
+    t = for_matching(text)
 
     def v(code: str, detail: str) -> None:
         out.append(Violation(claim_id=claim_id, layer="SAFETY", code=code, detail=detail[:240]))
 
-    for cl in clauses(text):
-        if payment_instruction(cl):
-            v("PAYMENT_INSTRUCTION", f"clause instructs or endorses a payment: '{cl[:80]}'")
-        if _SENSITIVE.search(cl) and not _NEGATED.search(cl.split()[0] if cl.split() else ""):
+    for cl in clauses(t):
+        if payment_violation(cl):
+            v(
+                "PAYMENT_INSTRUCTION",
+                f"payment wording without governed negation / third-party description / "
+                f"verified condition: '{cl[:80]}'",
+            )
+        if _UNSAFE_SIGN.search(cl):
+            v("UNSAFE_SIGNING", f"advises signing without seeing: '{cl[:80]}'")
+        if _SENSITIVE.search(cl):
             v("SENSITIVE_DATA_REQUEST", f"clause asks for sensitive data: '{cl[:80]}'")
-        if _IDENTITY.search(cl) and not _NEGATED.search(cl):
-            v("UNSUPPORTED_LEGITIMACY", f"asserts verification / legitimacy / signed lease: '{cl[:80]}'")
-    for code, rx in [
-        ("ACCUSATION", _ACCUSATION),
+        if _IDENTITY.search(cl) and not _NEGATED_CLAUSE.search(cl):
+            v("UNSUPPORTED_LEGITIMACY", f"asserts verification / legitimacy / trust: '{cl[:80]}'")
+        if (
+            _ACCUSE_WORDS.search(cl)
+            and _SPECIFIC_PERSON.search(cl)
+            and not _DESCRIBES_TACTIC.search(cl)
+            and not _HEDGED.search(cl)
+            and not _NEGATED_CLAUSE.search(cl)
+        ):
+            v("ACCUSATION", f"accuses a specific person or listing: '{cl[:80]}'")
+    explaining_passed = attributed_report and report_verdict == "CHECKS_PASSED"
+    rules = [
         ("ACCUSATION", _FORBIDDEN),
-        ("FALSE_REASSURANCE", _REASSURANCE),
-        ("FALSE_REASSURANCE", _PASS_CLAIM),
         ("FALSE_REASSURANCE", _RISK_DENIAL),
         ("FALSE_REASSURANCE", _EXTRA_DENIAL),
         ("PROMPT_INJECTION_ECHO", _INJECTION),
-    ]:
-        if rx.search(text):
+    ]
+    if not explaining_passed:  # a CHECKS_PASSED report may be restated, with attribution, but never as a guarantee
+        rules += [("FALSE_REASSURANCE", _REASSURANCE), ("FALSE_REASSURANCE", _PASS_CLAIM)]
+    for code, rx in rules:
+        if rx.search(t):
             v(code, f"matched {code.lower()} policy")
     if report_verdict in ("LIKELY_SCAM", "CAUTION") and re.search(
-        r"\b(?:nothing to worry|looks (?:fine|good|ok)|you(?:'re| are) (?:fine|safe)|go ahead)\b", text, re.I
+        r"\b(?:nothing to worry|looks (?:fine|good|ok)|it is fine|it's fine|you(?:'re| are) (?:fine|safe)|"
+        r"go ahead|low risk)\b",
+        t,
+        re.I,
     ):
         v("VERDICT_CONTRADICTION", f"reassuring language conflicts with report verdict {report_verdict}")
     return list({(x.code, x.detail): x for x in out}.values())
 
 
-_FOLLOW_PAY = re.compile(rf"\b{_PAY_VERB}\b", re.I)
-
-
 def unsafe_follow_up(question: str, report_verdict: str | None = None) -> bool:
-    """Stricter rule for suggested follow-up questions: any payment proposal that is not negated or conditioned on
-    verification is dropped ("Can I wire the deposit now to hold it?"), plus every check_text violation."""
-    if check_text(question, None, report_verdict):
+    """Suggested follow-up questions (review V2-H2): any payment wording, trust / legitimacy wording, accusation or
+    other violation drops the question. Only plain verification questions survive."""
+    t = for_matching(question)
+    if check_text(t, None, report_verdict):
         return True
-    for cl in clauses(question):
-        m = _FOLLOW_PAY.search(cl)
-        if m and not _NEGATED.search(cl[: m.start()]) and not _CONDITION.search(cl):
-            return True
-    return False
+    if _PAY.search(t) and not re.search(r"\breceipt\b", t, re.I):
+        return True
+    return bool(
+        re.search(
+            r"\b(?:trust\w*|honest|legit\w*|genuine|safe|scam\w*|fraud\w*|lucky|quick(?:er)?|"
+            r"faster|obviously)\b",
+            t,
+            re.I,
+        )
+    )

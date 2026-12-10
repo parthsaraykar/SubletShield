@@ -19,7 +19,7 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from pydantic import ValidationError
 
-from app.agents.validation.decision import final_text_gate, render, validate
+from app.agents.validation.decision import final_text_gate, normalize_answer, render, validate
 from app.agents.validation.schemas import Evidence, StructuredAnswer, ValidationResult
 from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
 
@@ -72,6 +72,7 @@ class GuidanceState(TypedDict, total=False):
     route: str
     report_facts: str
     report_verdict: str | None
+    report_checks: dict[str, str] | None
     evidence: dict[str, Evidence]
     answer: StructuredAnswer | None
     validation: ValidationResult | None
@@ -108,8 +109,8 @@ def build_graph(generator, verifier):
     async def call_model(prompt_path: Path, user: str, label: str, state: GuidanceState) -> dict:
         t0 = time.perf_counter()
         try:
-            gen = await generator.generate(prompt_path.read_text(), user, max_tokens=700, json_schema=ANSWER_SCHEMA)
-            answer = _parse(gen.text)
+            gen = await generator.generate(prompt_path.read_text(), user, max_tokens=1100, json_schema=ANSWER_SCHEMA)
+            answer, _ = normalize_answer(_parse(gen.text))  # what is checked is exactly what is rendered
             return {
                 "answer": answer,
                 "steps": [
@@ -172,6 +173,7 @@ def build_graph(generator, verifier):
             verifier=verifier,
             mode="H",
             cache=verdict_cache,
+            report_checks=state.get("report_checks"),
         )
         codes = sorted({v.code for v in res.violations})
         return {
@@ -302,7 +304,7 @@ def build_evidence(passages, report_context) -> dict[str, Evidence]:
             rows.append("Your report lists these fired rules: " + ", ".join(report_context.fired_rules) + ".")
         rows += [
             f"Your report shows the {c.check} check as {c.status.value.replace('_', ' ').lower()}"
-            f" ({c.status.value}). {c.summary}"
+            f" ({c.status.value})."  # client free-text summaries are NOT evidence (review V2-H3)
             for c in report_context.checks
         ]
         for k, row in enumerate(rows, start=1):

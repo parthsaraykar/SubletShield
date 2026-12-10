@@ -37,10 +37,10 @@ class Evidence(_M):
 
 class Segment(_M):
     id: str = Field(pattern=r"^s\d{1,2}$")
-    text: str = Field(min_length=1, max_length=400)
+    text: str = Field(min_length=1, max_length=600)
     claim_type: ClaimType
     scope: Scope
-    evidence_ids: list[str] = Field(default_factory=list, max_length=4)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=6)
 
 
 class StructuredAnswer(_M):

@@ -31,6 +31,12 @@ const AGENT_LABEL: Record<string, string> = {
   supervisor: "Supervisor agent",
   retriever: "Guidance retrieval",
   rental_guidance: "Rental guidance agent",
+  claim_extraction: "Claim extraction",
+  fact_check: "Fact check (rules)",
+  safety_check: "Safety check (rules)",
+  verification: "Verification agent",
+  decision: "Validation decision",
+  revision: "Revision agent",
 };
 
 export function AssistantPanel({ report }: { report?: AnalysisReport }) {
@@ -128,7 +134,7 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
           {humanOn && <div ref={humanAttach} data-testid="human-check-assistant" />}
           {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI consent or try again later.</p>}
           <Button type="submit" disabled={busy || question.trim().length < 3} data-testid="assistant-ask">
-            {busy ? "Thinking…" : "Ask"}
+            {busy ? "Checking every statement against the sources…" : "Ask"}
           </Button>
         </form>
 
@@ -145,6 +151,11 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
               <Badge variant="outline" data-testid="assistant-mode">
                 {MODE_LABEL[answer.answer_mode]}
               </Badge>
+              {answer.validation.status === "VERIFIED" && (
+                <Badge variant="outline" data-testid="assistant-verified">
+                  Checked: {answer.validation.claims_verified}/{answer.validation.claims_material} statements supported
+                </Badge>
+              )}
               {answer.scope !== "NONE" && (
                 <Badge variant="secondary">
                   {answer.scope === "ABOUT_YOUR_REPORT" ? "About your report" : "General guidance"}

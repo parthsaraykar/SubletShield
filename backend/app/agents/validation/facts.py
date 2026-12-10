@@ -39,10 +39,28 @@ _WORDS = {
     "twice": 2,
     "half": Decimal("0.5"),
     "thirty": 30,
+    "thirteen": 13,
+    "fourteen": 14,
+    "fifteen": 15,
+    "twenty": 20,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+    "hundred": 100,
+    "thousand": 1000,
+    "million": 1000000,
+    "dozen": 12,
+    "double": 2,
+    "triple": 3,
+    "quadruple": 4,
 }
 _WORD_RX = re.compile(r"\b(" + "|".join(_WORDS) + r")\b", re.I)
 _LEGAL_TERMS = re.compile(
-    r"\b(?:illegal|unlawful|statutes?|laws?|legal|legally|entitled|sue|damages|penalt(?:y|ies)|rights?)\b", re.I
+    r"\b(?:illegal|unlawful|statutes?|laws?|legal|legally|entitled|sue|damages|penalt(?:y|ies)|rights)\b|\bright to\b",
+    re.I,
 )
 _ATTRIBUTION = re.compile(
     r"\b(?:your|the) (?:report|results?|analysis|investigation)\b|\byou (?:entered|reported|"
@@ -88,11 +106,36 @@ def quantities(text: str) -> set[tuple[str, Decimal]]:
     return out
 
 
+_ROMAN = re.compile(r"\b(?=[MDCLXVI]{2,}\b)M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})\b")
+_CONTACT = re.compile(
+    r"https?://\S+|\bwww\.\S+|\b[\w.+-]+@[\w-]+\.[\w.]+\b|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|gov|net|edu|io|us|info|"
+    r"example|co|biz|app)\b(?:/\S*)?|\(?\b\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b",
+    re.I,
+)
+_STATUS_WORDS = [
+    (
+        "UNKNOWN",
+        re.compile(r"\b(?:unknown|not verified|unverified|could not be (?:verified|checked)|not checked)\b", re.I),
+    ),
+    ("HIGH_RISK", re.compile(r"\bhigh[ -]risk\b", re.I)),
+    ("WARNING", re.compile(r"\b(?:warning|warned|flagged|concern)\b", re.I)),
+    (
+        "PASSED",
+        re.compile(r"\b(?:passed|verified|authori[sz]ed|confirmed|cleared|no (?:issues|warnings|problems))\b", re.I),
+    ),
+]
+_CHECK_NAMES = {
+    "property": r"property|building|address|record",
+    "landlord": r"landlord|owner|authori[sz]",
+    "rent": r"\brent\b|price|benchmark",
+    "image": r"image|photo|picture",
+    "conversation": r"conversation|message|chat",
+}
+
+
 def _grounded(q: tuple[str, Decimal], ev_q: set[tuple[str, Decimal]]) -> bool:
     unit, v = q
     if q in ev_q:
-        return True
-    if unit == "NUMBER" and any(val == v for _, val in ev_q):  # "30-day" vs "$30" style unit-less mention
         return True
     if unit == "PERCENT":  # a percentage computed from two cited amounts
         amounts = [val for u, val in ev_q if u == "MONEY" and val > 0]
@@ -100,7 +143,12 @@ def _grounded(q: tuple[str, Decimal], ev_q: set[tuple[str, Decimal]]) -> bool:
     return False
 
 
-def check_claims(claims: list[Claim], evidence: dict[str, Evidence], report_verdict: str | None) -> list[Violation]:
+def check_claims(
+    claims: list[Claim],
+    evidence: dict[str, Evidence],
+    report_verdict: str | None,
+    report_checks: dict[str, str] | None = None,
+) -> list[Violation]:
     out: list[Violation] = []
     for c in claims:
         if not c.material:
@@ -123,6 +171,35 @@ def check_claims(claims: list[Claim], evidence: dict[str, Evidence], report_verd
         for q in sorted(quantities(c.text), key=str):
             if not _grounded(q, ev_q):
                 v("NUMERIC_UNSUPPORTED", f"{q[0].lower()} {q[1]} not found in the cited evidence")
+        for r in _ROMAN.findall(c.text):
+            if r not in ev_text:
+                v("NUMERIC_UNSUPPORTED", f"numeral {r} not found in the cited evidence")
+        for m in _CONTACT.finditer(c.text):
+            if m.group(0).rstrip(".,;:)").lower() not in ev_text.lower():
+                v(
+                    "CONTACT_UNSUPPORTED",
+                    f"URL / domain / email / phone '{m.group(0)[:60]}' is not in the cited evidence",
+                )
+        if kinds == {"USER_REPORT"}:  # review V2-H3: report facts cannot be laundered into general guidance
+            if c.scope != "USER_REPORT" and c.declared_type != "USER_REPORTED":
+                v("REPORT_LAUNDERING", "a claim backed only by the user's report must be scoped as a report fact")
+            if {"LEGAL", "PAYMENT"} & set(c.features):
+                v("REPORT_LAUNDERING", "legal or payment statements cannot be supported by the user's report")
+            if not _ATTRIBUTION.search(c.text):
+                v("USER_REPORT_UNATTRIBUTED", "report facts must be attributed to the user's report")
+        if report_checks and _ATTRIBUTION.search(c.text):  # review V2-H4: status claims vs actual statuses
+            for check, pat in _CHECK_NAMES.items():
+                if check in report_checks and re.search(pat, c.text, re.I):
+                    asserted = next((st for st, rx in _STATUS_WORDS if rx.search(c.text)), None)
+                    if asserted and asserted != report_checks[check]:
+                        v(
+                            "REPORT_CONTRADICTION",
+                            f"says the {check} check is {asserted}; the report shows {report_checks[check]}",
+                        )
+            if re.search(r"\bno (?:warnings?|red flags?|concerns?|issues?)\b", c.text, re.I) and any(
+                st in ("WARNING", "HIGH_RISK") for st in report_checks.values()
+            ):
+                v("REPORT_CONTRADICTION", "says there were no warnings; the report has warnings")
         if c.scope == "LISTING_SPECIFIC" or "LISTING_SPECIFIC" in c.features:
             if kinds == {"GUIDANCE"}:
                 v(
@@ -145,7 +222,7 @@ def check_claims(claims: list[Claim], evidence: dict[str, Evidence], report_verd
                 v("REPORT_UNAVAILABLE", "refers to a report but no report context was provided")
             elif report_verdict is not None:
                 for verdict, rx in _VERDICTS.items():
-                    if rx.search(c.text) and verdict != report_verdict and not re.search(r"\bnot\b", c.text, re.I):
+                    if rx.search(c.text) and verdict != report_verdict:
                         v("REPORT_CONTRADICTION", f"states verdict {verdict}; the report's verdict is {report_verdict}")
         for term in sorted({t.lower() for t in _LEGAL_TERMS.findall(c.text)}):
             stem = re.escape(term.rstrip("s")) if term.endswith(("laws", "statutes", "rights")) else re.escape(term)

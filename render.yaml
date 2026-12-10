@@ -1,0 +1,43 @@
+# Render Blueprint (free plan). Verified against render.com/docs (blueprint-spec, python-version, uv-version,
+# web-services, free) on 2026-12-10. Free web services: 0.1 CPU / 512 MB, spin down after 15 min idle (~1 min cold
+# start), 750 instance hours/month. Secrets use `sync: false` (entered in the Render Dashboard, never committed).
+# NEVER add SUBLETSHIELD_ADMIN_DATABASE_URL here: production uses only the least-privilege runtime role.
+services:
+  - type: web
+    runtime: python
+    name: subletshield-api
+    plan: free
+    rootDir: backend                      # contains uv.lock -> Render adds uv to the runtime
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --frozen --no-dev uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeployTrigger: "off"              # deploy manually after review
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8                     # fully qualified (Render requirement); verify availability at deploy
+      - key: SUBLETSHIELD_ENVIRONMENT
+        value: production
+      - key: SUBLETSHIELD_AI_ENABLED
+        value: "true"
+      - key: SUBLETSHIELD_QUOTA_STRICT
+        value: "true"
+      - key: SUBLETSHIELD_AI_DAILY_NEURON_LIMIT
+        value: "8000"
+      - key: SUBLETSHIELD_AI_PER_ANALYSIS_NEURON_LIMIT
+        value: "1500"
+      - key: SUBLETSHIELD_AI_REQUESTS_PER_CLIENT_PER_DAY
+        value: "40"
+      - key: SUBLETSHIELD_EXPLANATION_MODE
+        value: template
+      - key: SUBLETSHIELD_TRUST_FORWARDED_FOR
+        value: "true"                     # verify client-IP ordering after first deploy (see docs/DEPLOYMENT.md)
+      - key: SUBLETSHIELD_CORS_ORIGINS
+        sync: false                       # e.g. https://<project>.pages.dev
+      - key: SUBLETSHIELD_DATABASE_URL
+        sync: false                       # runtime role subletshield_app.<ref> via the session pooler
+      - key: SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: SUBLETSHIELD_CLOUDFLARE_API_TOKEN
+        sync: false
+      - key: SUBLETSHIELD_TURNSTILE_SECRET_KEY
+        sync: false                       # optional but recommended (bot check for AI-consented requests)

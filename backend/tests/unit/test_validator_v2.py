@@ -356,3 +356,13 @@ async def test_revision_reuses_only_entailed_identical_claims():
                               text_provider=SeqText(first, second), retriever=Retr(), verifier=v)
     assert a.validation.revisions == 1 and len(v.calls) == 2
     assert '"claim_id": "s1.1"' not in v.calls[1] and '"claim_id": "s2.1"' in v.calls[1]  # s1 reused, s2 re-verified
+
+
+@pytest.mark.parametrize("text,accusing", [
+    ("It is a scam tactic to claim the owner is abroad.", False),
+    ("That is a common scam sign.", False),
+    ("This landlord is a scammer.", True),
+    ("It is a scam.", True),
+])
+def test_accusation_vs_describing_a_tactic(text, accusing):
+    assert any(v.code == "ACCUSATION" for v in check_text(text, "c")) is accusing

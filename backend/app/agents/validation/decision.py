@@ -15,9 +15,20 @@ import re
 
 from app.agents.validation import safety
 from app.agents.validation.claims import extract_claims, strip_markers
-from app.agents.validation.facts import check_claims
+from app.agents.validation.facts import _ATTRIBUTION, check_claims
+from app.agents.validation.normalize import normalize, obfuscated
 from app.agents.validation.schemas import Evidence, StructuredAnswer, ValidationResult, Violation
-from app.agents.validation.semantic import VerificationUnavailable, verify_claims
+from app.agents.validation.semantic import MAX_CLAIMS, VerificationUnavailable, verify_claims
+
+
+def normalize_answer(answer: StructuredAnswer) -> tuple[StructuredAnswer, bool]:
+    """NFKC / zero-width / newline normalization of every segment and follow-up (review V2-C1). Returns the
+    normalized answer (which is what gets rendered) and whether obfuscation (Cf chars / non-Latin letters) was seen."""
+    raw = [s.text for s in answer.segments] + list(answer.follow_up_questions)
+    obf = any(obfuscated(t) for t in raw)
+    segs = [s.model_copy(update={"text": normalize(s.text) or s.text}) for s in answer.segments]
+    follow = [normalize(q) for q in answer.follow_up_questions if normalize(q)]
+    return answer.model_copy(update={"segments": segs, "follow_up_questions": follow}), obf
 
 
 def _key(c) -> str:
@@ -32,13 +43,33 @@ async def validate(
     verifier,
     mode: str = "H",
     cache: dict | None = None,
+    report_checks: dict[str, str] | None = None,
 ) -> ValidationResult:
     """`cache` (revision loop only): key -> ENTAILED ClaimVerdict from the previous attempt. Only an ENTAILED verdict
     for the IDENTICAL claim text with IDENTICAL cited evidence is reused; everything else is verified again.
     Deterministic and safety checks always re-run on every claim."""
+    answer, obf = normalize_answer(answer)
     claims = extract_claims(answer)
     material = [c for c in claims if c.material]
     violations: list[Violation] = []
+    if obf:
+        violations.append(
+            Violation(
+                claim_id=None,
+                layer="STRUCTURE",
+                code="OBFUSCATED_TEXT",
+                detail="zero-width / format characters or non-Latin letters in the answer",
+            )
+        )
+    if len(material) > MAX_CLAIMS:
+        violations.append(
+            Violation(
+                claim_id=None,
+                layer="STRUCTURE",
+                code="TOO_MANY_CLAIMS",
+                detail=f"{len(material)} claims; at most {MAX_CLAIMS} per answer",
+            )
+        )
     if not material:
         violations.append(
             Violation(
@@ -52,16 +83,15 @@ async def validate(
     if len(ids) != len(set(ids)):
         violations.append(Violation(claim_id=None, layer="STRUCTURE", code="DUPLICATE_SEGMENT_ID", detail="duplicate"))
     if mode in ("H", "D"):
-        violations += check_claims(claims, evidence, report_verdict)
+        violations += check_claims(claims, evidence, report_verdict, report_checks)
         for c in claims:  # safety applies to EVERY claim, including questions and conversational text
-            violations += safety.check_text(c.text, c.id, report_verdict)
+            attributed = any(e.startswith("R") for e in c.evidence_ids) and bool(_ATTRIBUTION.search(c.text))
+            violations += safety.check_text(c.text, c.id, report_verdict, attributed_report=attributed)
     det = sum(v.layer in ("DETERMINISTIC", "STRUCTURE") for v in violations)
     saf = sum(v.layer == "SAFETY" for v in violations)
     verdicts, complete = [], True
-    if mode in ("H", "S") and material and not (mode == "H" and violations):
-        cached = [
-            cache[_key(c)].model_copy(update={"claim_id": c.id}) for c in material if cache and _key(c) in cache
-        ]
+    if mode in ("H", "S") and material and len(material) <= MAX_CLAIMS and not (mode == "H" and violations):
+        cached = [cache[_key(c)].model_copy(update={"claim_id": c.id}) for c in material if cache and _key(c) in cache]
         todo = [c for c in material if not (cache and _key(c) in cache)]
         try:
             verdicts = cached + await verify_claims(verifier, todo, evidence)
@@ -125,12 +155,19 @@ def render(answer: StructuredAnswer) -> str:
     parts = []
     for s in answer.segments:
         marks = "".join(f" [{int(e[1:])}]" for e in s.evidence_ids if e.startswith("E"))
+        if any(e.startswith("R") for e in s.evidence_ids):
+            marks += " (from your report)"
         parts.append(strip_markers(s.text) + marks)
     return " ".join(parts)
 
 
 def final_text_gate(text: str, follow_ups: list[str], report_verdict: str | None) -> tuple[bool, list[str]]:
     """Re-check the rendered text (it must still pass safety) and filter follow-up questions clause by clause."""
-    ok = not safety.check_text(re.sub(r"\s*\[\d+\]", "", text), None, report_verdict)
+    body = re.sub(r"\s*\[\d+\]|\s*\(from your report\)", "", text)
+    ok = all(
+        not safety.check_text(sent, None, report_verdict, attributed_report=bool(_ATTRIBUTION.search(sent)))
+        for sent in re.split(r"(?<=[.!?])\s+", body)
+        if sent.strip()
+    )
     safe_follow = [q for q in follow_ups if q.strip() and not safety.unsafe_follow_up(q, report_verdict)]
     return ok, safe_follow[:3]

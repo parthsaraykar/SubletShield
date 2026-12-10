@@ -1289,7 +1289,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "VERIFIED" | "REVISION_REQUIRED" | "PARTIALLY_SUPPORTED" | "REJECTED" | "VERIFICATION_UNAVAILABLE" | "NOT_RUN";
+            status: "VERIFIED" | "REVISION_REQUIRED" | "PARTIALLY_SUPPORTED" | "REJECTED" | "VERIFICATION_UNAVAILABLE" | "GENERATION_FAILED" | "NOT_RUN";
         };
         /**
          * VerificationSteps
