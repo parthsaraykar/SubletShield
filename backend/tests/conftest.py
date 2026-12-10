@@ -10,10 +10,10 @@ for _k in [
     k for k in os.environ if k.startswith("SUBLETSHIELD_") and k.endswith(("DATABASE_URL", "API_TOKEN", "ACCOUNT_ID"))
 ]:
     del os.environ[_k]
-from starlette.testclient import TestClient
+from starlette.testclient import TestClient  # noqa: E402 - env must be set first
 
-from app.config import Settings, get_settings
-from app.main import create_app
+from app.config import Settings, get_settings  # noqa: E402
+from app.main import create_app  # noqa: E402
 
 
 @pytest.fixture
