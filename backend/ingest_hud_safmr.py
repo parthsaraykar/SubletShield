@@ -37,7 +37,7 @@ class LayoutError(ValueError):
     pass
 
 
-def find_columns(header: list) -> tuple[int, dict[int, int], int | None]:
+def find_columns(header: list) -> tuple[int, dict[int, int], int | None, int | None]:
     cells = [str(h or "").replace("\n", " ").strip() for h in header]
     zip_cols = [i for i, c in enumerate(cells) if re.search(r"\bzip\b", c, re.IGNORECASE)]
     if len(zip_cols) != 1:
@@ -50,7 +50,8 @@ def find_columns(header: list) -> tuple[int, dict[int, int], int | None]:
     if sorted(br) != [0, 1, 2, 3, 4] or any(len(v) != 1 for v in br.values()):
         raise LayoutError(f"could not identify exactly one base SAFMR column per bedroom count 0-4: {cells}")
     area = next((i for i, c in enumerate(cells) if re.search(r"area name|metro.*name", c, re.IGNORECASE)), None)
-    return zip_cols[0], {k: v[0] for k, v in br.items()}, area
+    code = next((i for i, c in enumerate(cells) if re.search(r"area code", c, re.IGNORECASE)), None)
+    return zip_cols[0], {k: v[0] for k, v in br.items()}, area, code
 
 
 def parse_rows(rows: list[list]) -> tuple[list[dict], dict]:
@@ -58,7 +59,8 @@ def parse_rows(rows: list[list]) -> tuple[list[dict], dict]:
                        if any(re.search(r"\bzip\b", str(c or ""), re.IGNORECASE) for c in r)), None)
     if header_idx is None:
         raise LayoutError("no header row with a ZIP column in the first 30 rows")
-    zc, brc, ac = find_columns(rows[header_idx])
+    zc, brc, ac, cc = find_columns(rows[header_idx])
+    header = [str(h or "").replace("\n", " ").strip() for h in rows[header_idx]]
     out: dict[str, list[dict]] = {}
     stats = {"rows_read": 0, "rows_kept": 0, "invalid": 0}
     for r in rows[header_idx + 1:]:
@@ -79,6 +81,7 @@ def parse_rows(rows: list[list]) -> tuple[list[dict], dict]:
                 v = None
             vals[b] = v if v and v > 0 else None
         out.setdefault(z, []).append({"area": str(r[ac]).strip() if ac is not None and r[ac] else None,
+                                      "area_code": str(r[cc]).strip() if cc is not None and r[cc] else None,
                                       "rent_by_bedrooms": vals})
         stats["rows_kept"] += 1
     records = []
@@ -87,6 +90,11 @@ def parse_rows(rows: list[list]) -> tuple[list[dict], dict]:
         records.append({"zip": z, "entries": entries, "conflicting": len(distinct) > 1})
     stats["zips"] = len(records)
     stats["conflicting_zips"] = sum(r["conflicting"] for r in records)
+    stats["header_row"] = header_idx
+    stats["columns_used"] = {"zip": header[zc], **{f"{b}br": header[c] for b, c in sorted(brc.items())},
+                             "area": header[ac] if ac is not None else None,
+                             "area_code": header[cc] if cc is not None else None}
+    stats["configured_zips_not_in_source"] = sorted((BOSTON_ZIPS | SHARED_ZIPS) - set(out))
     return records, stats
 
 
@@ -98,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source-url", required=True)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--database-url", default=None)
+    ap.add_argument("--load-db", action="store_true", help="load into SUBLETSHIELD_ADMIN_DATABASE_URL (never printed)")
     a = ap.parse_args(argv)
     from openpyxl import load_workbook  # dev-only dependency
 
@@ -128,8 +137,17 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(snapshot, indent=1) + "\n")
     print(f"wrote {out}: {stats}")
-    if a.database_url:
-        load_database(snapshot, a.database_url)
+    url = a.database_url
+    if a.load_db and not url:
+        from app.config import get_settings
+
+        secret = get_settings().admin_database_url
+        if secret is None:
+            print("--load-db needs SUBLETSHIELD_ADMIN_DATABASE_URL", file=sys.stderr)
+            return 3
+        url = secret.get_secret_value()
+    if url:
+        load_database(snapshot, url)
     return 0
 
 
@@ -148,7 +166,8 @@ def load_database(snapshot: dict, database_url: str) -> None:
                     "insert into public.rent_benchmarks (source, geography_type, geography, rental_type, bedrooms, "
                     "statistic, monthly_rent_usd, period, relevance, source_url, retrieved_at) values "
                     "(%s,'ZIP',%s,'ENTIRE_UNIT',%s,%s,%s,%s,'DIRECT',%s,%s) on conflict on constraint "
-                    "rent_benchmarks_unique do update set monthly_rent_usd = excluded.monthly_rent_usd",
+                    "rent_benchmarks_unique do update set monthly_rent_usd = excluded.monthly_rent_usd, "
+                    "source_url = excluded.source_url, retrieved_at = excluded.retrieved_at",
                     (f"HUD SAFMR FY{snapshot['fiscal_year']}", rec["zip"], int(b), "Small Area FMR (gross rent)",
                      v, f"FY{snapshot['fiscal_year']}", snapshot["source_url"], snapshot["ingested_at"]))
                 n += 1

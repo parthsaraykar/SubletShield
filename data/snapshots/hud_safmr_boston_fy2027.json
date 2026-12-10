@@ -1,0 +1,648 @@
+{
+ "source": "HUD Small Area Fair Market Rents",
+ "fiscal_year": 2027,
+ "effective_date": "2026-10-01",
+ "source_url": "https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx",
+ "file_name": "FY27_safmrs.xlsx",
+ "sha256": "532d862a0a95ebb6ef7ff35a9a12924d2451a5fc985ca57a83fc334f229f0a8a",
+ "bytes": 4388722,
+ "ingested_at": "2026-12-10T19:03:18+00:00",
+ "semantics": "SAFMRs are HUD program rent standards for gross rent (rent + utilities) by ZIP and bedroom count; not current asking rents.",
+ "stats": {
+  "rows_read": 51871,
+  "rows_kept": 36,
+  "invalid": 0,
+  "zips": 36,
+  "conflicting_zips": 0,
+  "header_row": 0,
+  "columns_used": {
+   "zip": "ZIP Code",
+   "0br": "SAFMR 0BR",
+   "1br": "SAFMR 1BR",
+   "2br": "SAFMR 2BR",
+   "3br": "SAFMR 3BR",
+   "4br": "SAFMR 4BR",
+   "area": "HUD Fair Market Rent Area Name",
+   "area_code": "HUD Area Code"
+  },
+  "configured_zips_not_in_source": [
+   "02146",
+   "02219"
+  ],
+  "sheet": "SAFMRs"
+ },
+ "records": [
+  {
+   "zip": "02026",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2350.0,
+      "1": 2430.0,
+      "2": 2900.0,
+      "3": 3460.0,
+      "4": 3810.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02108",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2980.0,
+      "1": 3070.0,
+      "2": 3670.0,
+      "3": 4370.0,
+      "4": 4820.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02109",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3270.0,
+      "1": 3370.0,
+      "2": 4030.0,
+      "3": 4800.0,
+      "4": 5290.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02110",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3660.0,
+      "1": 3770.0,
+      "2": 4510.0,
+      "3": 5370.0,
+      "4": 5930.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02111",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2940.0,
+      "1": 3030.0,
+      "2": 3620.0,
+      "3": 4310.0,
+      "4": 4760.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02113",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3100.0,
+      "1": 3200.0,
+      "2": 3820.0,
+      "3": 4550.0,
+      "4": 5020.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02114",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3550.0,
+      "1": 3670.0,
+      "2": 4380.0,
+      "3": 5220.0,
+      "4": 5760.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02115",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2920.0,
+      "1": 3010.0,
+      "2": 3600.0,
+      "3": 4290.0,
+      "4": 4730.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02116",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3350.0,
+      "1": 3460.0,
+      "2": 4130.0,
+      "3": 4920.0,
+      "4": 5430.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02118",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2470.0,
+      "1": 2540.0,
+      "2": 3040.0,
+      "3": 3620.0,
+      "4": 4000.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02119",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2130.0,
+      "1": 2230.0,
+      "2": 2650.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02120",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2330.0,
+      "1": 2400.0,
+      "2": 2870.0,
+      "3": 3420.0,
+      "4": 3770.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02121",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2130.0,
+      "1": 2230.0,
+      "2": 2650.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02122",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2380.0,
+      "1": 2460.0,
+      "2": 2940.0,
+      "3": 3500.0,
+      "4": 3860.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02124",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2130.0,
+      "1": 2230.0,
+      "2": 2650.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02125",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2130.0,
+      "1": 2230.0,
+      "2": 2650.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02126",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2130.0,
+      "1": 2230.0,
+      "2": 2650.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02127",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3370.0,
+      "1": 3480.0,
+      "2": 4160.0,
+      "3": 4960.0,
+      "4": 5470.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02128",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2350.0,
+      "1": 2430.0,
+      "2": 2900.0,
+      "3": 3460.0,
+      "4": 3810.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02129",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2900.0,
+      "1": 3050.0,
+      "2": 3620.0,
+      "3": 4340.0,
+      "4": 4790.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02130",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2900.0,
+      "1": 2990.0,
+      "2": 3570.0,
+      "3": 4250.0,
+      "4": 4690.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02131",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2400.0,
+      "1": 2480.0,
+      "2": 2960.0,
+      "3": 3530.0,
+      "4": 3890.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02132",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2380.0,
+      "1": 2460.0,
+      "2": 2940.0,
+      "3": 3500.0,
+      "4": 3860.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02133",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3150.0,
+      "1": 3240.0,
+      "2": 3880.0,
+      "3": 4620.0,
+      "4": 5090.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02134",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2760.0,
+      "1": 2850.0,
+      "2": 3400.0,
+      "3": 4050.0,
+      "4": 4470.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02135",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2680.0,
+      "1": 2770.0,
+      "2": 3310.0,
+      "3": 3940.0,
+      "4": 4350.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02136",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2160.0,
+      "1": 2230.0,
+      "2": 2660.0,
+      "3": 3180.0,
+      "4": 3510.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02137",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2520.0,
+      "1": 2600.0,
+      "2": 3110.0,
+      "3": 3710.0,
+      "4": 4090.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02199",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3660.0,
+      "1": 3770.0,
+      "2": 4510.0,
+      "3": 5370.0,
+      "4": 5930.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02201",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2520.0,
+      "1": 2600.0,
+      "2": 3110.0,
+      "3": 3710.0,
+      "4": 4090.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02210",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3420.0,
+      "1": 3530.0,
+      "2": 4220.0,
+      "3": 5030.0,
+      "4": 5550.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02215",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3280.0,
+      "1": 3390.0,
+      "2": 4050.0,
+      "3": 4830.0,
+      "4": 5320.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02445",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3130.0,
+      "1": 3230.0,
+      "2": 3860.0,
+      "3": 4600.0,
+      "4": 5070.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02446",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3580.0,
+      "1": 3700.0,
+      "2": 4420.0,
+      "3": 5270.0,
+      "4": 5810.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02458",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 2550.0,
+      "1": 2640.0,
+      "2": 3150.0,
+      "3": 3750.0,
+      "4": 4140.0
+     }
+    }
+   ],
+   "conflicting": false
+  },
+  {
+   "zip": "02467",
+   "entries": [
+    {
+     "area": "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area",
+     "area_code": "METRO14460MM1120",
+     "rent_by_bedrooms": {
+      "0": 3400.0,
+      "1": 3510.0,
+      "2": 4190.0,
+      "3": 4990.0,
+      "4": 5510.0
+     }
+    }
+   ],
+   "conflicting": false
+  }
+ ]
+}

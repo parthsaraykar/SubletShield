@@ -69,3 +69,31 @@ def test_cli_writes_snapshot_with_checksum(tmp_path):
                  "--source-url", "https://www.huduser.gov/x.xlsx", "--out", str(out)]) == 0
     d = json.loads(out.read_text())
     assert len(d["sha256"]) == 64 and d["stats"]["zips"] == 3 and d["effective_date"] == "2026-10-01"
+
+
+# Exact header of the real FY27_safmrs.xlsx (sheet "SAFMRs", row 1; inspected 2026-12-10, sha256 532d862a…0a8a).
+REAL_FY27_HEADER = (
+    "ZIP\nCode", "HUD Area Code", "HUD Fair Market Rent Area Name",
+    "SAFMR\n0BR", "SAFMR\n0BR - 90%\nPayment\nStandard", "SAFMR\n0BR - 110%\nPayment\nStandard",
+    "SAFMR\n1BR", "SAFMR\n1BR - 90%\nPayment\nStandard", "SAFMR\n1BR - 110%\nPayment\nStandard",
+    "SAFMR\n2BR", "SAFMR\n2BR - 90%\nPayment\nStandard", "SAFMR\n2BR - 110%\nPayment\nStandard",
+    "SAFMR\n3BR", "SAFMR\n3BR - 90%\nPayment\nStandard", "SAFMR\n3BR - 110%\nPayment\nStandard",
+    "SAFMR\n4BR", "SAFMR\n4BR - 90%\nPayment\nStandard", "SAFMR\n4BR - 110%\nPayment\nStandard",
+)
+
+
+def test_real_fy27_layout_picks_base_columns_not_payment_standards():
+    boston = "Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area"
+    rows = [list(REAL_FY27_HEADER),
+            # values copied from the real workbook for 02115 (public HUD data); ZIPs are strings in the real file
+            ["02115", "METRO14460MM1120", boston, 2920, 2628, 3212, 3010, 2709, 3311, 3600, 3240, 3960,
+             4290, 3861, 4719, 4730, 4257, 5203],
+            ["76437", "METRO10180M10180", "Abilene, TX MSA", 910, 819, 1001, 920, 828, 1012, 1150, 1035, 1265,
+             1490, 1341, 1639, 1790, 1611, 1969]]
+    recs, stats = parse_rows(rows)
+    assert [r["zip"] for r in recs] == ["02115"]  # non-Boston row dropped
+    e = recs[0]["entries"][0]
+    assert e["rent_by_bedrooms"] == {0: 2920.0, 1: 3010.0, 2: 3600.0, 3: 4290.0, 4: 4730.0}
+    assert e["area"] == boston and e["area_code"] == "METRO14460MM1120"
+    assert stats["header_row"] == 0 and stats["columns_used"]["2br"] == "SAFMR 2BR"
+    assert "02115" not in stats["configured_zips_not_in_source"]
