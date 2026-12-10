@@ -62,3 +62,13 @@ Users' pasted conversations and listing details (may contain PII); saved reports
 | T-PII-OUT | Identifiers in nested/unanticipated payload fields | recursive sanitiser at the single outbound choke point | P (pattern-based) | outbound privacy tests |
 | T-QUOTA2 | Concurrency/cancellation quota leaks | atomic per-analysis reservation, shielded settlement, no retries | M | quota tests |
 | T-RLS-ATTR | Server correctness depending on BYPASSRLS | explicit service_role policies | M (local) | verifier dry run |
+
+## Real infrastructure activation additions (2026-12-10)
+| ID | Threat | Mitigation | Status | Evidence |
+|---|---|---|---|---|
+| T-DBPRIV | API compromise exposes the whole database | API connects as `subletshield_app` (no BYPASSRLS, no user-data tables, cannot delete reservations or write knowledge); the admin URL is used only by operator scripts | M (hosted verified) | HOSTED_DATABASE_VERIFICATION.md |
+| T-LOG-PII | User addresses or provider identifiers in server logs | httpx/httpcore loggers at WARNING; access log has method, path, status and request id only | M | `test_outbound_request_urls_are_not_logged` |
+| T-TEST-CREDS | Tests acting on real hosted infrastructure | `SUBLETSHIELD_IGNORE_DOTENV=1` and credential variables stripped in the test suite and the deterministic Playwright config | M | `test_tests_never_read_real_dotenv` |
+| T-DATAURI | Unredacted text smuggled via the image exemption | Exemption only under key `url` and only for a full match of `data:image/(png\|jpeg\|webp);base64,[A-Za-z0-9+/]+={0,2}` | M | `test_sanitizer_data_uri_exemption_is_strict` |
+| T-ASSIST | Assistant gives unsafe, ungrounded or manipulated answers | Consent gate; abuse pre-filter; supervisor routing; answers only from retrieved passages; validator (citations, legal wording, reassurance, risk denial, accusation, payment instruction); one retry; excerpt fallback; never changes the verdict | M (heuristic validator) | `test_assistant.py`; real runs |
+| T-REASON | Model reasoning trace leaking as the answer | Null content with `finish_reason=length` is treated as a failure, never as the reasoning text | M | `test_real_gpt_oss_shape_null_content_truncated_is_failure_not_reasoning` |

@@ -126,3 +126,44 @@ limitations; queries are fixed signal-derived strings, so embedding them sends n
 **D-39 · Explicit service_role policies** so server operation does not depend on BYPASSRLS (found by verifier dry run).
 
 **D-40 · psycopg is a runtime dependency**; production-only environment verified (65 MB env, ~105 MB RSS).
+
+## Real infrastructure activation + startup-first sprint (2026-12-10)
+
+**D-41 · Vision LLM = `@cf/google/gemma-4-26b-a4b-it` instead of `llama-3.2-11b-vision-instruct`.** Llama 3.2 Vision
+needs the account owner to accept the Meta licence by click-through, and the owner had not given that approval. Gemma 4 is labelled Apache-2.0 on
+Google's licence link (which redirects to gemma.ai/resources/apache-2) and on Hugging Face, with no acceptance step on Cloudflare.
+Its account schema (`/ai/models/schema`) shows `image_url` parts, `tools`, `json_schema` and `chat_template_kwargs`. It was
+the cheapest vision option listed (9,091 / 27,273 neurons per M input/output tokens). Alternatives considered: Llama 3.2 Vision (needs licence acceptance),
+Llama 4 Scout (Llama 4 licence; costlier), Mistral Small 3.1 (no `json_schema` in its schema; costlier). The
+Llama licence acceptance path remains in `probe_cloudflare.py` behind a typed owner confirmation, but is unused.
+
+**D-42 · Model routing: contextual conversation analysis → Gemma 4 (thinking off); supervisor routing and grounded
+answers → gpt-oss-20b.** On 4 dev chats, gpt-oss-20b spent its budget on (non-disableable) reasoning and truncated
+on 2/4 even with 2,500 extra tokens, while Gemma was 2–5× faster and 4–8× cheaper. The held-out comparison confirmed it:
+Gemma 12/12 completed and 4/4 scam chats with findings for 109 neurons, against gpt-oss 9/12, 1/4 and 604 neurons. gpt-oss-20b
+produced reliable native tool calls and validated grounded answers, so it keeps those roles. The two LLMs come from different
+vendors and architectures (OpenAI MoE reasoning model; Google Gemma 4 MoE multimodal).
+
+**D-43 · Multi-agent design: 4 model-driven agents, plus deterministic workers that are not called agents.**
+- **The agents:** Supervisor (gpt-oss, native tool calling with a deterministic fallback router), Multimodal Extraction (Gemma
+vision), Scam Analysis (Gemma text), and Rental Guidance (gpt-oss + hosted RAG + validator, with one corrective retry).
+- **Property investigation stays a deterministic tool worker.** Every record lookup is mandatory and cheap. Letting an LLM decide whether to run them would only add a way to skip
+safety checks (this supersedes the scope of D-36: tool calling is used for request routing, not for verification).
+- **Agents communicate through typed Pydantic messages** (`GuidanceTask`, `ReportContext`, `AgentStep`; graph state `InvestigationState`), and every step is recorded in `agents_trace` / `execution_trace`.
+
+**D-44 · Open-ended assistant answers only from retrieved passages; it never generates without citations.** Answers are validated: citations must
+be retrieved passages, inline markers must be cited, and there must be no certainty, accusation, reassurance, risk denial or payment instruction. Legal
+wording requires a cited passage that uses the same term. One corrective retry is allowed, re-validated by the same rules; then the answer
+falls back to cited excerpts. Without consent no model receives the question: deterministic routing and excerpts only.
+
+**D-45 · Least-privilege database runtime role** (`subletshield_app`, migration 0006) for the API. The admin URL is used only by
+operator scripts. See HOSTED_DATABASE_VERIFICATION.md.
+
+**D-46 · Settle quota on Workers AI's reported `usage.neurons`** (verified to equal the token-price formula). Settling on
+estimates is used only when usage is missing; unknown usage is never refunded.
+
+**D-47 · Ruleset 2026.12-p2.2:** a landlord request for online-banking credentials (`BANK_CREDENTIALS_REQUEST`) is a direct
+scam indicator, triggered by dev case d-s3. It is attribution- and negation-aware and tested. The held-out miss h-s3 was deliberately not fixed.
+
+**D-48 · Retrieval:** OR-semantics FTS (migration 0007), the BGE query instruction prefix (queries only), at most 2 chunks
+per source, and batched multi-query retrieval with one embedding call and one connection. Together these fixed a measured 10 s retrieval timeout.

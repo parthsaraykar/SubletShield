@@ -1,28 +1,41 @@
 # Inference Cost and Quota Analysis
 
-All numbers are **estimates** derived from published rates (pricing page, 2026-12-10); nothing below was measured.
+**Measured on 2026-12-10.** Workers AI reports `usage.neurons` for the LLMs, and those values match the published rates exactly. For bge-small,
+neurons are computed from the reported tokens. The free allocation is 10,000 neurons per day, reset at 00:00 UTC. On the Free plan,
+calls beyond it fail rather than incur a charge. **SubletShield cap:** 8,000 per day (hosted Postgres counter) and 1,500 per analysis.
 
-Rates (neurons per million tokens): gpt-oss-20b 18,182 in / 27,273 out; llama-3.2-11b-vision 4,410 in / 61,493 out;
-bge-small 1,841 in. Free allocation: 10,000 neurons/day; "All limits reset daily at 00:00 UTC"; on the free plan
-operations beyond the limit fail (no charge).
+Rates (neurons per million tokens, from the pricing page, dateModified 2026-12-09):
 
-## Per-analysis reservations used by the code (`app/quota.py`, `app/providers/cloudflare.py`)
-| Call | Reservation formula | Example |
+| Model | Input | Output |
 |---|---|---|
-| Contextual analysis | ceil(chars/4) in + max_tokens(700) out | 3,000-char prompt → 750 in, 700 out → 13.6 + 19.1 ≈ **32.7 neurons** |
-| Repair attempt (if needed) | same again | +≈ 33 |
-| Explanation | prompt tokens + 500 out | ~2,000 in → 36.4 + 13.6 ≈ **50 neurons** |
-| Screenshot read (per image) | (prompt + 1,600 assumed image tokens) in + 700 out | ≈ 2,100 in → 9.3 + 43.0 ≈ **52 neurons/image** |
-| Query embedding | tokens × 1,841/1e6 | negligible (< 0.1) |
-Typical text-only analysis ≈ 83 neurons (≈ 115 with a repair); with 2 screenshots ≈ 190 neurons.
-Configured caps: daily 8,000 neurons (20% margin below the free tier), per analysis 1,500, concurrency 2, images 4.
-At ≈ 100–190 neurons, the daily cap supports roughly **40–95 AI-assisted analyses/day** (estimate). Deterministic
-checks continue without limit when AI quota is exhausted.
+| gpt-oss-20b | 18,182 | 27,273 |
+| gemma-4-26b-a4b-it | 9,091 | 27,273 |
+| bge-small | 1,841 | — |
 
-## Accounting caveats
-* The image token cost of llama-3.2-11b-vision is undocumented; the 1,600-token reservation is an assumption, and
-  vision calls settle at the full reservation unless usage is reported.
-* `usage` fields are undocumented; when absent, tokens are estimated as chars/4 and labelled `estimated_chars_div_4`.
-* After a failed request with unknown usage, the full reservation is kept (no refund) to avoid under-counting.
-* The quota store's day boundary is UTC (migration 0002), matching Cloudflare's documented reset.
-* Strict mode (default) refuses model calls if the quota database is unavailable.
+## Measured per-operation cost
+| Operation | Measured neurons | Source |
+|---|---|---|
+| Investigation with consent (Gemma contextual analysis + query embeddings) | **≈ 8 per case** (96–100 for 12 cases; scam chats 10–15) | product_eval_v1 B |
+| Same task with a standalone gpt-oss-20b assessment | ≈ 28 per case (323–339 for 12) | product_eval_v1 A |
+| Contextual analysis with gpt-oss-20b instead of Gemma | ≈ 50 per chat (604 for 12, with truncations) | routing comparison |
+| Screenshot read (Gemma 4, 640×360) | ≈ 13.6 (725 prompt tokens incl. the image) | probe |
+| Assistant question, consented (supervisor + embedding + answer) | **35–70** (median ≈ 44) | product_eval_v1 B |
+| Out-of-scope question (supervisor only) | ≈ 8 | product_eval_v1 B |
+
+## Capacity (calculated from the measured costs, not load-tested)
+With the 8,000-neuron daily cap, the budget supports one of the following per day (they share the same budget):
+- **About 1,000 AI-assisted investigations** (≈ 8 neurons each);
+- **About 180 assistant questions** (≈ 44 each);
+- **About 95 full sessions** (2 screenshots, 1 investigation, 2 questions ≈ 84 neurons each).
+
+When the cap is reached, AI steps return UNKNOWN or excerpts, and the deterministic checks continue.
+
+## Consumption on activation day (hosted counter)
+Probes ran on an in-memory cap of about 100 neurons. The hosted counter recorded 4,334 neurons after the dev and held-out evaluation, the
+E2E scenarios, and the debugging, plus about 150 for the real UI run. The free tier was never exhausted.
+
+## Accounting rules (unchanged)
+- **Reservations and settlement:** quota is reserved before each call using a pessimistic estimate and settled on the reported neurons. Unknown usage after a failure keeps
+  the full reservation (no refund). Calls that never started are charged 0.
+- **Concurrency:** verified on hosted Postgres with 8 racers and a 10-unit limit; exactly 3 of the 3-unit reservations succeeded.
+- **Fail closed:** strict mode refuses model calls if the quota database is unreachable (verified).

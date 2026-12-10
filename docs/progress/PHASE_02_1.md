@@ -81,3 +81,7 @@ Secrets go only in `backend/.env` (git-ignored) or environment variables. I will
 ## 6. Recommendation
 Provide items 1–4. A short Phase 2.1b will then finish the real activation, with measured latency, tokens and
 neurons, and the full end-to-end demonstration. Phase 3 (held-out evaluation) should start only after that.
+
+## Addendum: real infrastructure activation (2026-12-10)
+Phase 2.1 was completed on real infrastructure. See `docs/progress/PHASE_02_1_ACTIVATION.md` (completion report) and
+MASTER_PROGRESS_REPORT M29–M37.

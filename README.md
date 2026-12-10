@@ -74,6 +74,22 @@ AI is off unless `SUBLETSHIELD_AI_ENABLED=true` with `SUBLETSHIELD_CLOUDFLARE_AC
 requests where the user ticks the AI consent box (`consent_external_ai`). Activation steps:
 `docs/REAL_MODEL_ACTIVATION.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`.
 
+### Hosted activation (operator only; values in `backend/.env` are never printed)
+```bash
+cd backend
+uv run python verify_hosted_db.py --apply-migrations     # admin URL; migrations + 32 role/RLS/quota checks
+uv run python setup_runtime_role.py                      # login for least-privilege role subletshield_app; rewrites .env
+uv run python ingest_hud_safmr.py --xlsx ../data/raw/hud/FY27_safmrs.xlsx --fiscal-year 2027 \
+    --effective-date 2026-10-01 --source-url https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx --load-db
+SUBLETSHIELD_AI_ENABLED=true uv run python ingest_knowledge.py --load-db --embed
+SUBLETSHIELD_AI_ENABLED=true uv run python probe_cloudflare.py --vision          # ~60 neurons
+SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/e2e_real/run_real_e2e.py
+SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/product_eval_v1/run_eval.py --split dev
+cd ../frontend && npx playwright test -c playwright.real.config.ts   # real-infra UI run + screenshots (~150 neurons)
+```
+`SUBLETSHIELD_DATABASE_URL` is the runtime role and `SUBLETSHIELD_ADMIN_DATABASE_URL` is the admin connection (operator scripts only).
+The test suites set `SUBLETSHIELD_IGNORE_DOTENV=1` and never use these credentials.
+
 ## Try it
 1. Start the backend and the frontend (above).
 2. Open http://localhost:3000/analyze/ → "Try a demo scenario" → pick one → "Run demo analysis".

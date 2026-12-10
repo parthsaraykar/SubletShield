@@ -1,0 +1,23 @@
+# Rubric → evidence map (final academic submission, due 2026-12-12 23:59 ET)
+
+Every claim below points to an artifact in the repository. Status: ✅ done and verified · 🟡 partial · ⏳ not yet produced.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Functional multi-agent system | ✅ | `docs/AGENT_WORKFLOW.md` (roles, diagrams, real traces); `backend/app/agents/assistant.py` (Supervisor + Rental Guidance); `backend/app/extraction.py` (Multimodal Extraction); `backend/app/providers/contextual.py` (Scam Analysis); `backend/app/agents/graph.py` (LangGraph orchestration); traces in `docs/review/phase_02_1_logs/real_e2e_scenarios.json`, `docs/screenshots/real/05-ask-*.png` |
+| ≥ 2 genuinely integrated LLMs (embedding excluded) | ✅ | `@cf/openai/gpt-oss-20b` + `@cf/google/gemma-4-26b-a4b-it`, real calls: `docs/review/phase_02_1_logs/cloudflare_probes.json`, `docs/REAL_MODEL_ACTIVATION.md`; both are used in the product path (server log in the real Playwright run) |
+| Explicit model routing / selection rationale | ✅ | DECISION_LOG D-41, D-42; routing comparison (dev + held-out) in `evaluation/product_eval_v1/RESULTS.md`; `docs/MODEL_SELECTION_REPORT.md` |
+| Interactive UI | ✅ | Next.js static app: `/`, `/analyze`, `/ask`; screenshots in `docs/screenshots/real/` (desktop + mobile); Playwright 14/14 deterministic + 5/5 real |
+| Agent role descriptions + architecture diagrams | ✅ | `docs/AGENT_WORKFLOW.md`, `docs/ARCHITECTURE.md` (Mermaid) |
+| Tool / function calling | ✅ | Native tool calling in the Supervisor (`ROUTE_TOOLS`); probe in `cloudflare_probes.json`; deterministic tool workers (Boston records, HUD) |
+| RAG | ✅ | `docs/RAG_DESIGN.md` §Hosted activation; hosted pgvector with 31 chunks; grounded answers with validated citations |
+| Model comparison | ✅ | A (standalone gpt-oss) vs B (system); gpt-oss vs Gemma routing: `evaluation/product_eval_v1/RESULTS.md` |
+| Evaluation with real sample sizes and limitations | ✅ | `evaluation/product_eval_v1/` (frozen dataset, results, limitations); `docs/REAL_INFERENCE_BENCHMARKS.md` |
+| Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M36), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
+| Security and privacy | ✅ | `docs/THREAT_MODEL.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`, review in `docs/review/` |
+| Executable Colab notebook | ⏳ | To be produced from the real components: fixture cells run without credentials; real cells read Colab Secrets |
+| 3–5 page PDF report | ⏳ | To be written from the documents above |
+| 8–12 slides + contributions slide | ⏳ | Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
+| Recorded presentation (≤ 10 min) | ⏳ | Owner records it |
+| Public demo URL | ⏳ | Deployment is blocked until the owner authorizes it after the independent review gate; a working local demo exists |
+| Shared Colab link, single submission ZIP | ⏳ | `submission/` directory, kept separate from the engineering repository |

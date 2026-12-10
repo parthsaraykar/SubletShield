@@ -115,3 +115,27 @@ lookup returned rows via the API without a bulk download.
 - HUD token (optional — files suffice). Google billing (owner decision). Zillow terms review. mass.gov automated
   access (blocked). Address matching accuracy must be measured on a labelled sample before relying on NOT_FOUND
   warnings.
+
+## HUD SAFMR FY2027: real import (2026-12-10)
+- **File:** `data/raw/hud/FY27_safmrs.xlsx`, provided by the owner and downloaded in a browser, because huduser.gov serves an AWS WAF
+  challenge to scripts. It is git-ignored: 4,388,722 bytes, SHA-256 `532d862a0a95ebb6ef7ff35a9a12924d2451a5fc985ca57a83fc334f229f0a8a`.
+- **Real structure:**
+  - one sheet, `SAFMRs`, of 51,872 rows × 18 columns, with the header on row 1;
+  - columns `ZIP\nCode`, `HUD Area Code`, `HUD Fair Market Rent Area Name`, then for each of 0–4BR the base `SAFMR\nnBR` plus `90%` and
+    `110%` payment-standard columns;
+  - ZIPs are strings; 38,601 distinct ZIPs nationally, 10,093 of them appearing in more than one HUD area.
+- **Boston ZIPs:**
+  - 36 configured ZIPs were found, all in area `METRO14460MM1120` (Boston-Cambridge-Quincy, MA-NH HUD Metro FMR Area), with no duplicate or conflicting rows.
+  - Two configured ZIPs, **02146 and 02219, are absent** from HUD's list. Rent checks there correctly return UNKNOWN.
+- **Loader:**
+  - **Checks:** `ingest_hud_safmr.py` was verified on the real layout and selects base columns only, never the payment standards. It records the area code, the header and the columns used, and the configured ZIPs missing from the source.
+  - **Regression test:** uses the exact real header and the real 02115 row (`2920/3010/3600/4290/4730`).
+- **Effective date:** **2026-10-01**, verified from the primary Federal Register notice, Docket FR-6553-N-03:
+  "Effective Date of FY 2027 FMRs: October 1, 2026, unless HUD receives a valid request for reevaluation". The notice
+  also states HUD used 2024 local survey data for Boston-Cambridge-Quincy. Whether a reevaluation changed Boston's
+  figures **could not be verified**, because huduser.gov blocks automated access.
+- **Loaded:**
+  - `data/snapshots/hud_safmr_boston_fy2027.json` (committed; public-domain HUD data).
+  - Hosted `rent_benchmarks`: 180 rows, 0 mismatches against the workbook when read back as the runtime role, and idempotent on re-import.
+- **Semantics (unchanged):** HUD program gross-rent standards by ZIP and bedroom count; not asking rents. They are used only for
+  entire units. Private rooms and shared rooms return UNKNOWN (no compatible benchmark).

@@ -47,3 +47,12 @@ numbers) before external inference.
 - Text: gpt-oss-20b (function calling) vs qwen3-30b-a3b-fp8.
 - Embeddings: bge-small-en-v1.5 (384-d) — small corpus, exact search.
 Selection criteria and metrics: `docs/EVALUATION_PLAN.md` §5.
+
+## Final selection after real activation (2026-12-10)
+| Role | Model | Evidence |
+|---|---|---|
+| Text reasoning, native tool calling, grounded answers | `@cf/openai/gpt-oss-20b` | probes 6/6; supervisor made a tool call in 16 of 17 real requests; 8/8 validated grounded answers (eval) |
+| Vision extraction + contextual conversation analysis | `@cf/google/gemma-4-26b-a4b-it` (Apache-2.0) | extraction 12/12 dev fields; held-out contextual analysis 12/12 completed and 4/4 scam chats with findings for 109 neurons, against gpt-oss 9/12, 1/4 and 604 neurons |
+| Embeddings | `@cf/baai/bge-small-en-v1.5` | 384-d mean pooling; with the BGE query prefix |
+Llama 3.2 11B Vision (the earlier choice) was dropped: its Meta licence needs an owner click-through, and Gemma 4 met the need
+without it (D-41). Rates and capacity: INFERENCE_COST_ANALYSIS.md.

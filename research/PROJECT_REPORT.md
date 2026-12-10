@@ -46,11 +46,11 @@ Central design choices:
 Address normalisation into the assessment dataset's format (`backend/app/tools/address.py`). Text normalisation
 for conversation analysis: NFKC, homoglyph folding and hyphen/whitespace collapsing. HUD snapshot loading is PENDING.
 
-## 8. Model selection [PENDING measurements]
+## 8. Model selection [MEASURED 2026-12-10 — see docs/REAL_MODEL_ACTIVATION.md, DECISION_LOG D-41/D-42]
 Desk research: `docs/MODEL_SELECTION_REPORT.md`. Qwen2.5-VL is not available on Workers AI. Neither primary
 candidate is on the JSON-mode list, so every model output will be validated against a schema.
 
-## 9. Multimodal extraction, prompt engineering [IMPLEMENTED — model outputs MOCKED]
+## 9. Multimodal extraction, prompt engineering [IMPLEMENTED — real Gemma 4 vision; dev 12/12 fields, 8/8 injection]
 Screenshots are sanitized and need explicit consent before they are sent to a vision model. The documented
 `prompt` + `image` input is used. Versioned prompts live in `prompts/`. Every extracted field must cite the visible
 source text, and unsupported values are discarded. Chat speakers read from screenshots stay low-confidence until
@@ -67,7 +67,7 @@ A fixed LangGraph workflow (`docs/AGENT_WORKFLOW.md`) runs the checks:
 - **Function calling:** native tool calling (gpt-oss-20b) is implemented with allow-listed tools and no execution.
   It is intentionally not used for routing, because no deficiency of deterministic planning was demonstrated.
 
-## 11. RAG [IMPLEMENTED and wired into the graph — keyword verified (local + Postgres); vector path pending embeddings]
+## 11. RAG [IMPLEMENTED — hosted FTS + pgvector hybrid with real embeddings; see docs/RAG_DESIGN.md §Hosted activation]
 See `docs/RAG_DESIGN.md`. The kb-v1 corpus is an authored FTC note plus three City of Boston pages. Retrieval is BM25 now, and becomes Postgres hybrid (full-text search plus pgvector, fused with Reciprocal Rank Fusion) once embeddings exist. Queries are built from signal codes only, never from user text, and retrieved passages are cited and validated.
 
 ## 12. Risk assessment [IMPLEMENTED]
@@ -88,7 +88,7 @@ See `docs/RAG_DESIGN.md`. The kb-v1 corpus is an authored FTC note plus three Ci
 ## 15. Experimental methodology and metrics
 `docs/EVALUATION_PLAN.md` (defined before any experiment). Primary safety metric: the false-reassurance rate.
 
-## 16. Results [PENDING]
+## 16. Results [DEVELOPMENT EVALUATION — evaluation/product_eval_v1/RESULTS.md; synthetic, small, not real-world accuracy]
 No experiments yet. Phase 1 engineering verification, which is **not** detection performance:
 - 2,190 backend tests (software correctness + synthetic fictional scenarios + 30 local DB tests)
 - 10 Playwright end-to-end tests
@@ -121,7 +121,7 @@ The design response treats deterministic explanations as authoritative. Model pa
 among pre-validated sentences. Free-form generation is kept only as an experimental condition, which makes the
 E3/E4 comparison of "LLM explanation quality" an explicit research question rather than a product dependency.
 
-## 18. Deployment [PENDING]
+## 18. Deployment [PENDING owner authorization after independent review; production RSS 93 MB measured]
 Proposed architecture and verified free-tier limits: `docs/ARCHITECTURE.md` §7 and `docs/FREE_TIER_FEASIBILITY.md`.
 
 ## 19. Cost analysis [PARTIAL]

@@ -491,3 +491,88 @@ tests reproducing the reviewer's executed cases. Defaults changed: `ai_stage_tim
 production) gating experimental explanations. **Process note:** an `&&` chain stopped on a lint failure and a later
 `;`-separated command ran with an unset variable, producing a bogus production-env log; detected by reading the output,
 re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quota OK).
+
+---
+
+# Real infrastructure activation + startup-first product sprint (2026-12-10)
+
+## M29 — Real infrastructure activation (phase summary, 26 fields)
+| # | Field | Record |
+|---|---|---|
+| 1 | Date / ID | 2026-12-10 · M29 (activation), detailed in M30–M37 |
+| 2 | Objective | Activate hosted Supabase, real HUD data, real Workers AI (≥2 LLMs), real RAG and a functional multi-agent assistant; verify on real infrastructure; evaluate A (standalone LLM) vs B (system) |
+| 3 | Starting state | Phase 2.1 code (commit `dbfc6c3`); every provider mocked; Supabase verified only on a local shim; HUD loader tested only on synthetic workbooks |
+| 4 | Problem | Mocked integrations prove nothing about real response shapes, hosted permissions, quota behaviour or retrieval quality |
+| 5 | Requirements | Free tier only; secrets never printed or committed; a least-privilege DB runtime role; consent before external AI; licence approval before any acceptance; no tuning on held-out data; deterministic verdict authority |
+| 6 | Alternatives | Vision: Llama 3.2 (licence click-through), Gemma 4, Llama 4 Scout, Mistral Small 3.1. Contextual model: gpt-oss vs Gemma. Agents: an LLM planner for verification tools vs deterministic tools. Retrieval: AND vs OR FTS, with or without the query prefix |
+| 7 | Decisions | D-41..D-48 (DECISION_LOG.md) |
+| 8 | Implementation | Migrations 0006 (runtime role) and 0007 (OR-FTS); `setup_runtime_role.py`; verifier platform allow-list, runtime-role checks and a real concurrency race; HUD loader hardening; real-shape parsers; Gemma vision via `image_url`; measured-neuron settlement; assistant (Supervisor + Guidance agents); batched retrieval; ruleset p2.2; frontend assistant |
+| 9 | Architecture | AGENT_WORKFLOW.md: 4 model-driven agents, deterministic workers, LangGraph orchestration |
+| 10 | Files | `backend/app/agents/assistant.py`, `prompts/rental_guidance_v1.md`, `backend/app/providers/cloudflare.py`, `backend/app/retrieval/knowledge.py`, `backend/app/quota.py`, migrations 0001/0006/0007, `backend/setup_runtime_role.py`, `backend/verify_hosted_db.py`, `backend/ingest_*.py`, `frontend/src/components/assistant/*`, `frontend/src/app/ask/*`, `evaluation/product_eval_v1/*`, `evaluation/e2e_real/*`, `frontend/e2e-real/*` |
+| 11 | Dependencies | No new runtime dependency. `pypdf` was used once via `uv run --with` in a scratch directory to read the Federal Register PDF (not added to the project) |
+| 12 | Data sources | Supabase Postgres 17.12 + pgvector 0.8.2; HUD FY27_safmrs.xlsx (SHA-256 `532d862a…0a8a`); City of Boston CKAN (live); knowledge base of 4 sources / 31 chunks; Federal Register FR-6553-N-03 |
+| 13 | Commands | `verify_hosted_db.py --apply-migrations`, `setup_runtime_role.py`, `ingest_hud_safmr.py --load-db`, `ingest_knowledge.py --load-db --embed`, `probe_cloudflare.py --vision`, `run_ai_activation_dev.py`, `run_real_e2e.py`, `run_eval.py --split dev / heldout --routing`, `playwright test [-c playwright.real.config.ts]` |
+| 14 | Errors | gpt-oss null content (reasoning used up the budget); hosted `reserve_quota` unresolvable for floats; unit tests reading the real `.env`; empty FTS on questions; 10 s retrieval timeout; contextual model truncation; dataset enum typo; httpx logging user addresses |
+| 15 | Root causes | See M30–M36: an undocumented output shape and reasoning-token consumption; psycopg float binding vs `numeric` signatures; the pydantic-settings dotenv default; `websearch_to_tsquery` AND semantics; sequential per-query connection + embedding; reasoning models on long structured prompts; human error; httpx INFO-level URL logging |
+| 16 | Corrections | Each fixed with a regression test (2,364 backend tests now pass), except the held-out miss h-s3, which was deliberately not fixed |
+| 17 | Tests run | Backend 2,364 passed / 3 skipped; DB 36; Playwright deterministic 14/14; real-infrastructure Playwright 5/5; hosted verifier 32/32 then 26/26 |
+| 18 | Actual results | See M30–M36 and `evaluation/product_eval_v1/RESULTS.md` |
+| 19 | Performance | Investigation 1.3–14.5 s; extraction ≈10 s; assistant 7–15 s; production RSS 52 MB idle, 93 MB after real requests |
+| 20 | Cost / quota | ≈4,500 neurons on the hosted counter for the day (cap 8,000; free tier 10,000); investigation ≈8 neurons, question ≈44 |
+| 21 | Security / privacy | Least-privilege runtime role; httpx URL logging silenced; strict data-URI exemption in the sanitizer; tests isolated from credentials; Workers AI account id kept out of all docs and logs |
+| 22 | Screenshots | `docs/screenshots/real/*` (real infrastructure, desktop and mobile) |
+| 23 | Significance | First real evidence: two LLMs integrated with measured routing; a multi-agent assistant grounded in hosted RAG; A vs B on a frozen held-out set |
+| 24 | Limitations | Tiny synthetic evaluation; one held-out scam miss; temperature-0 non-determinism; Data API status unverifiable by SQL; no load test; Supabase Auth flows not exercised |
+| 25 | Remaining work | Independent review; public deployment (needs owner authorization); academic deliverables |
+| 26 | Commits | `f5b9501`, `d2eca67`, `505ad55`, `670afc5`, `c5a5495`, `654abac`, `878ebc0`, `1285496`, `a8f1fdc`, `f7bceae`, `64e7f85` and this documentation commit |
+
+## M30 — Hosted Supabase with least privilege
+- **Inspected first (read-only):**
+  - PostgreSQL 17.12; pgvector available but not installed.
+  - `postgres` is not a superuser.
+  - Platform function `rls_auto_enable` present.
+- **0001 rescoped:** the blanket function revoke now covers only SubletShield's own functions.
+- **0006: runtime role `subletshield_app`.** The API now connects as `subletshield_app.<ref>` through the pooler; the admin URL is used only by operator scripts.
+- **Verifier:** 32/32 checks on hosted, including a real 8-connection quota race (3 of 8 granted, `used` = 9/10).
+- **Process miss:** a commit was made after a newline-separated lint failure (E402). It was fixed in `d2eca67`.
+- **Finding:** the repo-wide `ruff format --check` was never clean, and is not used as a gate.
+
+## M31 — Real HUD FY2027 import
+- **Structure:** the real layout was inspected (see DATA_SOURCE_FEASIBILITY.md).
+- **Loader output:** 36 Boston ZIPs and 180 rows. The rows were imported into hosted Postgres and validated with 0 mismatches.
+- **Effective date:** 2026-10-01, verified from the primary Federal Register text. The subagent's PDF fetch had failed; I extracted the text locally with pypdf.
+- **Missing ZIPs:** 02146 and 02219 are absent from the HUD data.
+
+## M32 — Real Workers AI activation
+- **Probes:** 6/6 real probes OK, 57 neurons.
+- **gpt-oss output shape:** recorded, with null content under a reasoning-only budget. Never substituting the reasoning trace is now a hard rule.
+- **Vision model:** Gemma 4 instead of Llama 3.2. No licence was accepted, and none was needed (D-41).
+- **Critical hosted bug:** `reserve_quota` could not be resolved for float arguments, so AI could never run in production. Fixed with casts and tested.
+- **Dev benchmark:** extraction 12/12, injection 8/8, signals 4/4.
+
+## M33 — Multi-agent assistant
+- **New endpoint:** `POST /api/v1/assistant`, rate-limited, consent-gated, deadline-bounded.
+- **Agents:** Supervisor (native tool calling) and Rental Guidance (RAG + validator + one retry).
+- **Validator effectiveness:** it caught real unsupported legal claims ("the law does not mandate…", citing passages without the law).
+- **Frontend:** assistant panel under each report (with report context) and on the `/ask` page; agent-attributed trace.
+- **Tests:** 17 assistant unit tests.
+
+## M34 — Model routing and retrieval fixes (from real E2E failures)
+- **Problems found:** contextual model FAILED (gpt-oss truncation); retrieval timeout; property NOT_FOUND because of a wrong test ZIP for City Hall (02114, not 02201). No code bug for the ZIP issue; the scenario was corrected.
+- **Routing:** contextual analysis moved to Gemma 4. On 4 dev chats it was 2–5× faster and 4–8× cheaper, with no truncations.
+- **Retrieval:** batched `search_many`; OR-FTS; query prefix; per-source cap.
+- **After the fixes:** all 9 investigation scenarios on real infrastructure behave as designed (REAL_INFERENCE_BENCHMARKS.md §4).
+
+## M35 — Product evaluation v1 (A vs B)
+- **Frozen dataset:** 24 scenarios and 12 questions, committed (`878ebc0`) before any run.
+- **Dev run:** found that bank-login requests were only MODERATE, leading to ruleset p2.2 (tested).
+- **Held-out:** run once; B missed h-s3, which was recorded and not fixed. The routing comparison on held-out confirmed D-42.
+- **Results:** `evaluation/product_eval_v1/RESULTS.md`.
+
+## M36 — Privacy logging fix, real UI evidence, production feasibility
+- **Logging leak:** httpx INFO logs printed outbound URLs, including user-entered addresses in Boston queries and the Workers AI account id.
+  These loggers are now WARNING-only, with a regression test. No committed doc or log contains the account id (checked by grep).
+- **Real Playwright run:** 5/5 flows on desktop and mobile; screenshots in `docs/screenshots/real/`.
+- **Deterministic suite:** 14/14, now isolated from `.env`.
+- **Production-only environment** (`uv run --no-dev`, real config): RSS 52 MB idle and 93 MB after real analyses, an assistant call and an extraction, about 18% of Render Free's 512 MB. There are 56 pinned runtime packages.
+- **Not deployed:** this awaits owner authorization after review.
