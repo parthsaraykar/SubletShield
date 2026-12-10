@@ -94,3 +94,13 @@ AI budget. When the budget runs out, the deterministic checks keep working.
 | Real post-fix inference smoke test | ⏳ after the 00:00 UTC quota reset: `SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/validator_v2/run_e2e.py --limit 3 --tag _release_smoke` (~400 neurons) |
 
 Until every ⏳ is closed, run as a **limited, access-controlled beta**: share the URL privately and keep Turnstile on.
+
+## Access status and owner steps (checked 2026-12-10)
+| Account | Status | Owner action |
+|---|---|---|
+| Render | API key in `.env.deploy` works (team owner, 0 services) | none yet |
+| GitHub | **Blocked:** no `gh` CLI, no git remote, no credentials on this machine | 1) Create an **empty private** repo (no README). 2) Provide push access: install `gh` and run `gh auth login`, or add the remote yourself and run `git push -u origin main`. Render deploys from that repo. |
+| Cloudflare Pages + Turnstile | **Blocked:** the existing token is Workers-AI-only (Pages/Turnstile return 403), which is correct least privilege | Create a **separate** API token with *Account → Cloudflare Pages: Edit* and *Account → Turnstile: Edit* (or do both steps in the dashboard). Do not widen the Workers AI token used by the backend. |
+| Supabase | Runtime role, RLS and TLS (`sslmode=require` enforced by the app) verified | Confirm the Data API is disabled |
+
+Order once access exists: push to GitHub, create the Render Blueprint (the env vars from `render.yaml`; runtime DB URL only), check `/health` and `/ready`, create the Pages project (`NEXT_PUBLIC_API_BASE_URL`), create the Turnstile widget (site key in Pages, secret in Render), set `SUBLETSHIELD_CORS_ORIGINS`, then verify the proxy, TLS and Turnstile. Run as a private beta until every gate is green.

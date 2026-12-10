@@ -635,3 +635,22 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Academic drafts:** produced in `submission/` (report, 10 slides, script, diagrams, evidence tables, notebook). The notebook's offline cells were executed; the real-inference cells have not run yet.
 - **Pending:** real smoke test after the quota reset; owner actions (backup deletion approval, Data API, Turnstile keys, TLS and proxy checks at deploy).
 - **Details:** `docs/progress/RELEASE_FIXES.md`.
+
+## M42 — Final release tasks and academic artifacts (2026-12-10)
+- **Credentials:** obsolete `.env.bak-*` backups deleted with owner authorization. The active `backend/.env` was kept; the runtime connection was re-verified as `subletshield_app` with no values printed.
+- **Database TLS:** client-side `ssl_in_use=True` by default. The Supabase pooler also accepted `sslmode=disable`, so the app now **appends `sslmode=require`** to any remote postgres URL without an explicit sslmode (tested). Note: `pg_stat_ssl` reports the internal pooler hop, not the client link.
+- **Production configuration:** `render.yaml` sets `SUBLETSHIELD_MAX_CONCURRENT_UPLOADS=1` (measured peak 233 MB).
+- **Trusted proxy:** an integrated test shows separate per-client limits behind a proxy and no bypass via forged leftmost `X-Forwarded-For`. Render's real header ordering still needs checking after the first deploy.
+- **Secrets:** only `.env.example` is tracked. `.env.deploy`, `backend/.env` and `frontend/.env.local` are ignored. No secrets in `submission/`, `render.yaml` or the frontend build.
+- **Deployment access found:**
+  - Render API key valid (team owner, 0 services).
+  - **GitHub:** no `gh` CLI, no remote, no credentials, so Render cannot deploy from a repository yet.
+  - **Cloudflare:** the existing token is Workers-AI-only (Pages and Turnstile APIs return 403). This is correct least privilege; a separate deploy token is needed.
+- **Notebook:**
+  - **Clean-environment run:** executed in a fresh Python 3.12 venv against a fresh clone, using its own install cell; **15/15 code cells, 0 errors** (real-inference cells take their skip path).
+  - **Bug found and fixed:** Jupyter forces coloured output, so `uv export` wrote ANSI codes into `req.txt`. The install cell now uses `--color never -o req.txt`.
+- **Report PDF:** 5 pages, Letter, with a rendered system diagram (`submission/SubletShield_Report.pdf`; built by `submission/tools/`).
+- **Slides:** a 10-slide deck from one spec in two backends, PPTX via pptxgenjs and PDF via Chromium.
+  - **Checks:** the skill validator PASSED, speaker notes are on every slide, alt text is set, and visual QA fixed 3 title and lead-in overlaps.
+- **Tests:** backend 2,541 passed / 3 skipped.
+- **Commits:** `4500382`, `0f41b00` (plus the notebook fix commit).

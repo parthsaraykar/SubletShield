@@ -16,9 +16,9 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 | Evaluation with real sample sizes and limitations | ✅ | `evaluation/product_eval_v1/` (frozen dataset, results, limitations); `docs/REAL_INFERENCE_BENCHMARKS.md` |
 | Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M36), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
 | Security and privacy | ✅ | `docs/THREAT_MODEL.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`, review in `docs/review/` |
-| Executable Colab notebook | 🟡 | `submission/notebook/SubletShield_Demo.ipynb` (offline cells executed locally; real-inference cells use Colab Secrets, not yet run; REPO_URL/Colab link TBD) |
-| 3–5 page PDF report | 🟡 | Draft `submission/report/SubletShield_Report.md` (needs PDF export + owner edit; post-fix smoke result TBD) |
-| 8–12 slides + contributions slide | 🟡 | Draft `submission/slides/SubletShield_Slides.md` (10 slides) + `presentation_script.md`; | Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
+| Executable Colab notebook | ✅ (offline) / ⏳ (real cells) | `submission/notebook/SubletShield_Demo.ipynb` (offline cells executed locally; real-inference cells use Colab Secrets, not yet run; REPO_URL/Colab link TBD) |
+| 3–5 page PDF report | ✅ | `submission/SubletShield_Report.pdf` (5 pages; source `submission/report/SubletShield_Report.md`; author name TBD by owner) |
+| 8–12 slides + contributions slide | ✅ | `submission/SubletShield_Presentation.pptx` + `.pdf` (10 slides, validated, speaker notes) · script `submission/slides/presentation_script.md`; Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
 | Recorded presentation (≤ 10 min) | ⏳ | Owner records it |
 | Public demo URL | ⏳ | Deployment prepared (`render.yaml`, Pages settings, `docs/DEPLOYMENT.md`); blocked until independent review of Validator V2 + owner authorization |
 | Shared Colab link, single submission ZIP | ⏳ | `submission/` directory, kept separate from the engineering repository |
