@@ -11,6 +11,7 @@ This is still a local approximation; hosted Supabase verification remains a depl
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import threading
@@ -79,7 +80,7 @@ def as_role(dbname: str, role: str, sub: str | None = None):
     """Connection as the non-superuser authenticator, switched to `role` with JWT claims (PostgREST-style)."""
     conn = psycopg.connect(host=HOST, port=PORT, dbname=dbname, user=AUTHENTICATOR, autocommit=True)
     conn.execute(f"set role {role}")
-    claims = '{"sub": "%s", "role": "%s"}' % (sub, role) if sub else '{"role": "%s"}' % role
+    claims = json.dumps({"sub": sub, "role": role} if sub else {"role": role})
     conn.execute("select set_config('request.jwt.claims', %s, false)", (claims,))
     return conn
 
