@@ -102,3 +102,27 @@ literals rejected: structured filters sufficed and remove the injection surface.
 **D-32 · Extraction drafts require user confirmation; consent before any external AI processing.**
 
 **D-33 · Dev adversarial set before prompt tuning; rule fixes on dev split only; results labelled diagnostic.**
+
+## Phase 2.1
+
+**D-34 · Per-request external-AI consent, default false, enforced in the provider registry.** Alternatives: frontend-only
+checkbox (rejected: bypassable); global server switch only (rejected: user did not agree per analysis).
+
+**D-35 · Deterministic explanations are authoritative.** Alternatives compared: (a) free text + validator (rejected for
+production — audit showed citation ids ≠ semantic support, lexical checks are only a safety net); (b) constrained
+selection of pre-validated deterministic sentences (kept as optional mode; cannot introduce claims); (c) template only
+(default). Experimental free text remains for research comparison behind `explanation_mode=experimental_freeform`.
+
+**D-36 · No model-selected tool calling in the production graph.** All verification tools are mandatory and cheap;
+the only optional work (extra guidance retrieval) is already driven by detected signals. A model planner would add
+cost, latency and a prompt-injection surface without a demonstrated benefit. Native function calling is probed for the
+research record (`probe_cloudflare.py`) and remains available for E4 ablations.
+
+**D-37 · Retrieval provider selection** (local BM25 → Postgres FTS → FTS+pgvector RRF) with fallbacks recorded as
+limitations; queries are fixed signal-derived strings, so embedding them sends no user content (no consent needed).
+
+**D-38 · Atomic per-analysis quota; inference HTTP retries disabled** so each billable attempt has its own reservation.
+
+**D-39 · Explicit service_role policies** so server operation does not depend on BYPASSRLS (found by verifier dry run).
+
+**D-40 · psycopg is a runtime dependency**; production-only environment verified (65 MB env, ~105 MB RSS).

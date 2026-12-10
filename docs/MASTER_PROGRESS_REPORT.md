@@ -444,3 +444,42 @@ Backend 2,304 passed / 3 skipped (live tests skipped by default); DB 34 passed; 
 passed against data.boston.gov; ruff clean; OpenAPI current; frontend typecheck/lint clean; static build OK, no
 secret strings; Playwright 13/13; 0 leftover test DBs/roles. Disk available 13 GiB (94%); backend .venv 123 MB
 (+31 MB in Phase 2: LangGraph, Pillow, httpx, python-multipart; dev: openpyxl); node_modules 637 MB.
+
+---
+
+# PHASE 2.1 — Audit corrections and real-AI readiness (2026-12-10)
+Start: `3567f62`. External audit: `docs/review/PHASE_02_EXTERNAL_CODE_REVIEW.md` (conditional approval).
+Credentials / Supabase project / HUD workbook: **not provided** during this phase (checked: no backend/.env, no
+relevant environment variables, no SAFMR file in ~/Downloads). Independent work completed; real activation pending.
+
+## M22 — Audit regressions first
+`tests/unit/test_phase21_audit_regressions.py`: consent with AI configured (mock transport), the three reviewer
+explanation strings, exact amounts, template default, quota race (2×60 under limit 100), cancellation accounting.
+All 8 failed on `3567f62` (log `phase_02_1_logs/audit_regressions_before.log`).
+
+## M23 — Corrections (commit `123b978`)
+Consent gate; deterministic explanations by default + constrained/experimental modes; Decimal amounts and lexical
+grounding; atomic AnalysisBudget (in_flight/reported/unknown) with shielded settlement; migration 0004 (overage on
+the reservation's UTC day); inference retries disabled; outbound sanitiser at the single client choke point; graph uses
+the configured retriever, trace records retriever/methods/chunks/latency; shared closeable clients + lifespan; AI stage
+and overall deadlines (504, no partial report); psycopg → runtime deps.
+**Error found during the work:** an earlier formatter run had rewritten `explain_node`, so my replacement silently did
+not apply and two tests showed `TEMPLATE` — caught by the tests, fixed by editing the formatted code.
+
+## M24 — Production-only environment (log `production_env_verification.log`)
+`uv sync --no-dev --frozen` into a clean environment: 65 MB, no pytest/hypothesis/ruff/openpyxl. Started uvicorn
+(4.66 s), /ready OK, live analysis via Postgres retriever (`methods=KEYWORD_FTS`, 243 ms), quota reserve + limit
+enforcement OK, **server RSS 105.2 MB** (Render Free: 512 MB). Throwaway DB dropped.
+
+## M25 — Activation tooling and a real finding
+`probe_cloudflare.py` (mock-tested), `verify_hosted_db.py` (dry run against a local DB 21/21). **Finding:** with a
+`service_role` lacking BYPASSRLS, `reserve_quota` failed (`new row violates row-level security policy for table
+"quota_counters"`). Root cause: server operation relied on Supabase's BYPASSRLS attribute. Fix: migration 0005 explicit
+service_role policies.
+
+## M26 — Dev benchmark for AI activation
+Synthetic screenshots + cases + runner; mock run validates scoring (first mock run lost ground-truth chat messages
+— generator fixed). No model measurements.
+
+## M27 — Frontend consent
+Opt-in AI consent with provider disclosure, separate from screenshot consent; Playwright 14/14.

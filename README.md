@@ -11,7 +11,7 @@ LangGraph workflow. Some capabilities need configuration and show as "Not verifi
 - **Rent benchmarks:** HUD SAFMR data needs a one-time manual download.
 - **Photo search:** needs a billing decision.
 
-See `docs/progress/PHASE_02.md`.
+See `docs/progress/PHASE_02.md` and `docs/progress/PHASE_02_1.md` (audit corrections, AI consent, real-activation tooling).
 
 ## Repository layout
 ```
@@ -70,7 +70,9 @@ SUBLETSHIELD_LIVE_TESTS=1 uv run pytest tests/integration -m live   # opt-in liv
 uv run python ../evaluation/run_conversation_dev.py  # dev-only rule diagnostics
 ```
 AI is off unless `SUBLETSHIELD_AI_ENABLED=true` with `SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID`,
-`SUBLETSHIELD_CLOUDFLARE_API_TOKEN` and (strict quota mode) `SUBLETSHIELD_DATABASE_URL`.
+`SUBLETSHIELD_CLOUDFLARE_API_TOKEN` and (strict quota mode) `SUBLETSHIELD_DATABASE_URL`, and even then only for
+requests where the user ticks the AI consent box (`consent_external_ai`). Activation steps:
+`docs/REAL_MODEL_ACTIVATION.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`.
 
 ## Try it
 1. Start the backend and the frontend (above).

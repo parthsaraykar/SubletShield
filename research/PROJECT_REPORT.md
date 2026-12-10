@@ -67,7 +67,7 @@ A fixed LangGraph workflow (`docs/AGENT_WORKFLOW.md`) runs the checks:
 - **Function calling:** native tool calling (gpt-oss-20b) is implemented with allow-listed tools and no execution.
   It is intentionally not used for routing, because no deficiency of deterministic planning was demonstrated.
 
-## 11. RAG [IMPLEMENTED — keyword; vector path pending embeddings]
+## 11. RAG [IMPLEMENTED and wired into the graph — keyword verified (local + Postgres); vector path pending embeddings]
 See `docs/RAG_DESIGN.md`. The kb-v1 corpus is an authored FTC note plus three City of Boston pages. Retrieval is BM25 now, and becomes Postgres hybrid (full-text search plus pgvector, fused with Reciprocal Rank Fusion) once embeddings exist. Queries are built from signal codes only, never from user text, and retrieved passages are cited and validated.
 
 ## 12. Risk assessment [IMPLEMENTED]
@@ -109,6 +109,17 @@ The Phase 1 adversarial review is a qualitative case study in the brittleness of
 - **Dev adversarial set:** on 35 synthetic cases written by the rule author (circular), the rules got 24/35 labels
   right before fixes and 29/35 after. Remaining misses include non-English text. This diagnoses failure modes; it
   is not an accuracy estimate.
+
+### 17.2 Phase 2.1 audit findings
+The external audit showed three things:
+- **Lexical explanation validation is not grounding.** A citation id can be valid while the sentence it supports is
+  unsupported ("The unit has a swimming pool").
+- **A string-normalisation bug changed numbers.** `rstrip("0")` made "$12" equal to "$1200".
+- **Consent was enforced inconsistently** across input channels.
+
+The design response treats deterministic explanations as authoritative. Model participation is limited to choosing
+among pre-validated sentences. Free-form generation is kept only as an experimental condition, which makes the
+E3/E4 comparison of "LLM explanation quality" an explicit research question rather than a product dependency.
 
 ## 18. Deployment [PENDING]
 Proposed architecture and verified free-tier limits: `docs/ARCHITECTURE.md` §7 and `docs/FREE_TIER_FEASIBILITY.md`.

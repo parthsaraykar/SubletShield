@@ -53,3 +53,12 @@ Users' pasted conversations and listing details (may contain PII); saved reports
 | T-EGRESS | SSRF via outbound HTTP | host allow-list (data.boston.gov, api.cloudflare.com, www.huduser.gov), HTTPS only, no redirects | M | `test_client_refuses_non_allowlisted_hosts` |
 | T-DOC | Doctoring saved reports | no client INSERT; no piecemeal evidence deletion | M (local) | DB tests |
 | T-SCRAPE | Violating site restrictions | robots.txt check; WAF/403 never bypassed | M | ingestion code + logs |
+
+## Phase 2.1 additions
+| ID | Threat | Mitigation | Status | Evidence |
+|---|---|---|---|---|
+| T-CONSENT | Private text sent to AI without user agreement | per-request consent (default false) enforced in registry; no provider objects without consent | M | audit regression + e2e |
+| T-EXPL | Model explanation misleads (contradiction, unsafe advice, invented facts) | deterministic default; constrained selection; dev-only freeform behind setting | M (default) / P (experimental) | explanation tests |
+| T-PII-OUT | Identifiers in nested/unanticipated payload fields | recursive sanitiser at the single outbound choke point | P (pattern-based) | outbound privacy tests |
+| T-QUOTA2 | Concurrency/cancellation quota leaks | atomic per-analysis reservation, shielded settlement, no retries | M | quota tests |
+| T-RLS-ATTR | Server correctness depending on BYPASSRLS | explicit service_role policies | M (local) | verifier dry run |
