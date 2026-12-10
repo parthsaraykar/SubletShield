@@ -18,7 +18,10 @@ type ErrorResponse = components["schemas"]["ErrorResponse"];
 
 /** Backend base URL, baked into the static build. Configure with NEXT_PUBLIC_API_BASE_URL. */
 export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-const TIMEOUT_MS = 90_000; // free-tier backends can take ~1 minute to wake from sleep
+// Render Free sleeps after 15 min idle and takes ~1 minute to wake; a verified assistant answer takes ~30-45 s and an
+// investigation with AI up to the 90 s server deadline. Deadlines therefore cover cold start + the slowest path.
+const TIMEOUT_MS = 90_000;
+const SLOW_TIMEOUT_MS = 170_000;
 
 export class ApiError extends Error {
   constructor(
@@ -32,9 +35,9 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit, humanToken?: string): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, humanToken?: string, timeoutMs = TIMEOUT_MS): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
@@ -80,12 +83,12 @@ async function request<T>(path: string, init?: RequestInit, humanToken?: string)
 export const api = {
   ready: () => request<ReadyResponse>("/ready"),
   extract: (form: FormData, humanToken?: string) =>
-    request<ExtractionDraft>("/api/v1/extractions", { method: "POST", body: form }, humanToken),
+    request<ExtractionDraft>("/api/v1/extractions", { method: "POST", body: form }, humanToken, SLOW_TIMEOUT_MS),
   demoScenarios: () => request<DemoScenarioInfo[]>("/api/v1/demo-scenarios"),
   analyze: (body: AnalysisRequest, humanToken?: string) =>
-    request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }, humanToken),
+    request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }, humanToken, SLOW_TIMEOUT_MS),
   ask: (body: AssistantRequest, humanToken?: string) =>
-    request<AssistantAnswer>("/api/v1/assistant", { method: "POST", body: JSON.stringify(body) }, humanToken),
+    request<AssistantAnswer>("/api/v1/assistant", { method: "POST", body: JSON.stringify(body) }, humanToken, SLOW_TIMEOUT_MS),
 };
 
 /** Compact, user-owned report context for the assistant (reports are not stored server-side). */

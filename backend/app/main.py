@@ -78,7 +78,11 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
                                  rate_limited_paths=("/api/v1/analyses", "/api/v1/extractions", "/api/v1/assistant"),
                                  trust_forwarded_for=settings.trust_forwarded_for,
                                  path_body_limits={"/api/v1/extractions":
-                                                   settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000})
+                                                   settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000},
+                                 path_slots={"/api/v1/extractions": settings.max_concurrent_uploads,
+                                             "/api/v1/analyses": settings.max_concurrent_ai_requests,
+                                             "/api/v1/assistant": settings.max_concurrent_ai_requests},
+                                 path_timeouts={"/api/v1/extractions": settings.upload_timeout_s})
     return CORSMiddleware(secured, allow_origins=settings.cors_origin_list(), allow_methods=["GET", "POST"],
                           allow_headers=["content-type", "x-turnstile-token"], expose_headers=["x-request-id"],
                           max_age=600)

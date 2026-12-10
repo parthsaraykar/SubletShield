@@ -83,7 +83,11 @@ def sanitize_image(data: bytes) -> SanitizedImage:
                     raise UploadRejected("Image dimensions are too large.")
                 probe.verify()
             with Image.open(io.BytesIO(data)) as img:
+                # Release review §7 (memory): JPEG decoders can decode directly at a reduced scale (DCT scaling);
+                # ask for >= the model size so quality is unchanged while a 12 MP photo needs ~1/4 of the memory.
+                img.draft("RGB", (MAX_SIDE_FOR_MODEL, MAX_SIDE_FOR_MODEL))
                 img.load()
+                img.thumbnail((MAX_SIDE_FOR_MODEL, MAX_SIDE_FOR_MODEL))  # shrink BEFORE the copies below
                 img = ImageOps.exif_transpose(img)  # apply orientation, then discard EXIF
                 img = img.convert("RGB")
     except UploadRejected:

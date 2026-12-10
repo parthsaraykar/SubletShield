@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     ai_requests_per_client_per_day: int = Field(default=40, ge=1, le=10_000)
     # Optional Cloudflare Turnstile secret: when set, AI-consented requests need a valid X-Turnstile-Token header.
     turnstile_secret_key: SecretStr | None = None
+    # Release review §7: concurrency slots acquired before request bodies are buffered (memory protection on 512 MB).
+    max_concurrent_uploads: int = Field(default=2, ge=1, le=8)
+    max_concurrent_ai_requests: int = Field(default=6, ge=1, le=32)
+    upload_timeout_s: float = Field(default=75.0, ge=5, le=300)
     # Report explanations. "template" (deterministic) is AUTHORITATIVE and the default. "constrained_selection" lets
     # the model only choose/order pre-validated deterministic sentences. "experimental_freeform" is development-only.
     explanation_mode: Literal["template", "constrained_selection", "experimental_freeform"] = "template"

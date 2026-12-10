@@ -3,6 +3,7 @@ privacy-preserving access logs (method, path, status, duration — never bodies 
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 import uuid
@@ -76,6 +77,8 @@ class SecurityMiddleware:
         rate_limited_paths: tuple[str, ...],
         trust_forwarded_for: bool,
         path_body_limits: dict[str, int] | None = None,
+        path_slots: dict[str, int] | None = None,
+        path_timeouts: dict[str, float] | None = None,
     ):
         self.app = app
         self.max_body = max_body_bytes
@@ -83,6 +86,10 @@ class SecurityMiddleware:
         self.limiter = limiter
         self.rate_paths = rate_limited_paths
         self.trust_xff = trust_forwarded_for
+        # Release review §7: bounded concurrency per heavy path, acquired BEFORE the body is buffered, so concurrent
+        # uploads cannot multiply memory. Non-blocking: when full, answer 503 + Retry-After instead of queueing.
+        self.slots = {path: asyncio.Semaphore(n) for path, n in (path_slots or {}).items()}
+        self.timeouts = dict(path_timeouts or {})
 
     def _client_key(self, scope: Scope) -> str:
         if self.trust_xff:
@@ -102,11 +109,12 @@ class SecurityMiddleware:
         scope.setdefault("state", {})["request_id"] = request_id
         scope["state"]["client_key"] = self._client_key(scope)  # for the per-client daily AI allowance
         started = time.perf_counter()
-        status_holder = {"status": 500}
+        status_holder: dict = {"status": 500, "started": False}
 
         async def send_wrapper(message: Message) -> None:
             if message["type"] == "http.response.start":
                 status_holder["status"] = message["status"]
+                status_holder["started"] = True
                 headers = list(message.get("headers", []))
                 headers += SECURITY_HEADERS + [(b"x-request-id", request_id.encode())]
                 message["headers"] = headers
@@ -118,7 +126,8 @@ class SecurityMiddleware:
                 {
                     "type": "http.response.start",
                     "status": status,
-                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+                    "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]
+                    + ([(b"retry-after", b"5")] if status == 503 else []),
                 }
             )
             await send({"type": "http.response.body", "body": body})
@@ -128,47 +137,67 @@ class SecurityMiddleware:
             if method == "POST" and path in self.rate_paths and not self.limiter.allow(self._client_key(scope)):
                 await reject(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
                 return
-            limit = self.path_limits.get(path, self.max_body)
-            declared = next((v for k, v in scope.get("headers", []) if k == b"content-length"), None)
-            if declared is not None:
-                try:
-                    too_big = int(declared) > limit
-                except ValueError:
-                    await reject(400, "bad_request", "Invalid Content-Length header.")
+            sem = self.slots.get(path) if method == "POST" else None
+            if sem is not None:
+                if sem.locked():
+                    await reject(
+                        503, "server_busy", "The server is busy with other requests. Please try again in a few seconds."
+                    )
                     return
-                if too_big:
-                    await reject(413, "payload_too_large", "Request body is too large.")
-                    return
-
-            if method in ("POST", "PUT", "PATCH"):
-                # Buffer the (small) body up to the limit so chunked bodies without Content-Length are
-                # bounded too, then replay it to the application.
-                chunks, size = [], 0
-                while True:
-                    message = await receive()
-                    if message["type"] == "http.disconnect":
+                await sem.acquire()
+            try:
+                limit = self.path_limits.get(path, self.max_body)
+                declared = next((v for k, v in scope.get("headers", []) if k == b"content-length"), None)
+                if declared is not None:
+                    try:
+                        too_big = int(declared) > limit
+                    except ValueError:
+                        await reject(400, "bad_request", "Invalid Content-Length header.")
                         return
-                    chunk = message.get("body", b"")
-                    size += len(chunk)
-                    if size > limit:
+                    if too_big:
                         await reject(413, "payload_too_large", "Request body is too large.")
                         return
-                    chunks.append(chunk)
-                    if not message.get("more_body", False):
-                        break
-                body = b"".join(chunks)
-                replayed = False
 
-                async def replay_receive() -> Message:
-                    nonlocal replayed
-                    if not replayed:
-                        replayed = True
-                        return {"type": "http.request", "body": body, "more_body": False}
-                    return await receive()
+                if method in ("POST", "PUT", "PATCH"):
+                    # Buffer the (small) body up to the limit so chunked bodies without Content-Length are
+                    # bounded too, then replay it to the application.
+                    chunks, size = [], 0
+                    while True:
+                        message = await receive()
+                        if message["type"] == "http.disconnect":
+                            return
+                        chunk = message.get("body", b"")
+                        size += len(chunk)
+                        if size > limit:
+                            await reject(413, "payload_too_large", "Request body is too large.")
+                            return
+                        chunks.append(chunk)
+                        if not message.get("more_body", False):
+                            break
+                    body = b"".join(chunks)
+                    replayed = False
 
-                await self.app(scope, replay_receive, send_wrapper)
-            else:
-                await self.app(scope, receive, send_wrapper)
+                    async def replay_receive() -> Message:
+                        nonlocal replayed
+                        if not replayed:
+                            replayed = True
+                            return {"type": "http.request", "body": body, "more_body": False}
+                        return await receive()
+
+                    timeout = self.timeouts.get(path)
+                    if timeout is None:
+                        await self.app(scope, replay_receive, send_wrapper)
+                    else:
+                        try:
+                            await asyncio.wait_for(self.app(scope, replay_receive, send_wrapper), timeout)
+                        except TimeoutError:
+                            if not status_holder["started"]:
+                                await reject(504, "request_timeout", "The request took too long. Please try again.")
+                else:
+                    await self.app(scope, receive, send_wrapper)
+            finally:
+                if sem is not None:
+                    sem.release()  # always released: success, error, client disconnect or cancellation
         finally:
             log.info(
                 "%s %s %s %.0fms rid=%s",
