@@ -41,3 +41,5 @@ docs/review/*.zip
 
 # Fetched third-party page text (reuse terms not reviewed) — never committed
 data/knowledge/cache/
+
+/.env.deploy

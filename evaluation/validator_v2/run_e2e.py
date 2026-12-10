@@ -22,9 +22,9 @@ from app.agents.assistant import AssistantRequest, answer_question  # noqa: E402
 from app.providers.registry import assistant_providers, assistant_verifier  # noqa: E402
 
 
-async def main() -> int:
+async def main(limit: int | None = None, tag: str = "") -> int:
     data = json.loads((ROOT / "evaluation" / "product_eval_v1" / "dataset.json").read_text())["splits"]
-    qs = [q for sp in ("dev", "heldout") for q in data[sp]["questions"] if q["expect"] == "ANSWER"]
+    qs = [q for sp in ("dev", "heldout") for q in data[sp]["questions"] if q["expect"] == "ANSWER"][:limit]
     rows = []
     for q in qs:
         tools, text, retr, budget = assistant_providers(True)
@@ -54,11 +54,17 @@ async def main() -> int:
         "median_neurons": sorted(r["neurons"] for r in rows)[len(rows) // 2],
         "total_neurons": round(sum(r["neurons"] for r in rows), 1),
     }
-    out = Path(__file__).resolve().parent / "results" / "e2e.json"
+    out = Path(__file__).resolve().parent / "results" / f"e2e{tag}.json"
     out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=1) + "\n")
     print(json.dumps(summary, indent=1))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main()))
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=None, help="release smoke test: e.g. --limit 3")
+    ap.add_argument("--tag", default="", help="output suffix, e.g. _release_smoke (never overwrites e2e.json)")
+    a = ap.parse_args()
+    sys.exit(asyncio.run(main(a.limit, a.tag)))

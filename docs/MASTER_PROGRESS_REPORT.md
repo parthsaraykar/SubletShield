@@ -612,3 +612,26 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Process note:** two intermediate over-rejections introduced while fixing were caught by the offline re-check before commit.
 - **Commit:** `29a41af`. Details: review/VALIDATOR_V2_SELF_REVIEW.md.
 - **Final tests:** backend 2,498 passed / 3 skipped.
+
+## M41 — Final targeted release fixes (after the independent Phase 2.2 review)
+- **Reviewer verification (recorded):**
+  - ZIP SHA-256 matched and all 356 manifest entries were verified.
+  - All 5 V1 bypasses were rejected independently.
+  - The logs confirmed 2,498 backend passes, 3 skips and 14 browser passes.
+  - Full LangGraph tests could not be run in the review environment.
+- **Fixes, each reproduced first as an integrated regression test:**
+  - verifier contract for safety intent ("supported AND permissible");
+  - a structural high-consequence policy;
+  - role-bound, direction-aware numeric checks;
+  - vetted follow-up suggestions;
+  - strict verifier field typing;
+  - a repo-root Render build with a runtime-resource check, verified in a clean clone;
+  - upload and AI concurrency slots before body buffering;
+  - JPEG draft decoding (peak RSS 477 → 335 MB at 2 slots; 1,113 MB unbounded);
+  - per-endpoint frontend deadlines;
+  - catching the whole ProviderError family (5xx fallback, a defect found while drafting the notebook).
+- **Benchmark V2-D decisions:** unchanged, by an offline re-run.
+- **Tests:** backend 2,539 passed / 3 skipped; browser 14/14.
+- **Academic drafts:** produced in `submission/` (report, 10 slides, script, diagrams, evidence tables, notebook). The notebook's offline cells were executed; the real-inference cells have not run yet.
+- **Pending:** real smoke test after the quota reset; owner actions (backup deletion approval, Data API, Turnstile keys, TLS and proxy checks at deploy).
+- **Details:** `docs/progress/RELEASE_FIXES.md`.

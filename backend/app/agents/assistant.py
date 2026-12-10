@@ -26,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.agents.explainer import _FORBIDDEN, _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
 from app.agents.guidance_graph import build_evidence, build_graph
-from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
+from app.providers.base import ProviderError
 from app.schemas.enums import CheckStatus, RiskVerdict
 
 PROMPT = Path(__file__).resolve().parents[3] / "prompts" / "rental_guidance_v1.md"
@@ -235,7 +235,7 @@ async def supervise(question: str, has_report: bool, tool_provider) -> tuple[Gui
             ROUTE_TOOLS,
             max_tokens=120,
         )
-    except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError) as e:
+    except (ProviderError, TimeoutError) as e:  # whole provider family incl. SourceUnavailable (5xx)
         task = deterministic_route(question, has_report)
         return task, AgentStep(
             agent="supervisor",

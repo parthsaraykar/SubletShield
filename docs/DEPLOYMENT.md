@@ -7,7 +7,7 @@ authorizes deployment. No billing anywhere. All provider facts below were checke
 | Part | Host | Config in repo |
 |---|---|---|
 | Frontend | Cloudflare Pages (free): static export `out/` | `frontend/.node-version` (22), `postbuild` writes `out/_headers` (CSP + security headers) |
-| Backend | Render Free web service (0.1 CPU / 512 MB, sleeps after 15 min idle, ~1 min cold start, 750 h/month) | `render.yaml` (Blueprint) |
+| Backend | Render Free web service (0.1 CPU / 512 MB, sleeps after 15 min idle, ~1 min cold start, 750 h/month) | `render.yaml` (Blueprint; **no rootDir**: builds from the repo root so prompts/ and data/ are available; build runs `check_runtime_resources.py`) |
 | Database | Existing Supabase Free project (runtime role `subletshield_app`) | migrations 0001–0008 applied |
 | AI | Existing Cloudflare Workers AI Free (10,000 neurons/day; app cap 8,000) | — |
 
@@ -77,3 +77,20 @@ authorizes deployment. No billing anywhere. All provider facts below were checke
 
 **Not claimed:** IP-based limits and Turnstile reduce abuse; they cannot prevent a distributed attacker from using up the free
 AI budget. When the budget runs out, the deterministic checks keep working.
+
+## Release gates (status 2026-12-10)
+| Gate | Status |
+|---|---|
+| New critical safety regressions resolved | ✅ `test_release_fixes.py` (fooled-verifier simulation) |
+| Numerical relationships validated (role-bound, direction-aware) | ✅ |
+| Malformed verifier responses fail gracefully | ✅ |
+| Follow-up safety | ✅ vetted suggestions only |
+| Render runtime resources verified | ✅ clean clone: build, resource check, server endpoints |
+| Upload concurrency bounded | ✅ slots before buffering; peak 335 MB at the default 2 (`SUBLETSHIELD_MAX_CONCURRENT_UPLOADS=1` → 233 MB) |
+| Production Turnstile enabled and verified | ⏳ needs production keys (the code path is verified with test keys) |
+| Supabase Data API disabled | ⏳ owner confirmation |
+| Restricted DB account + TLS | ✅ runtime role. ⏳ To close: add `sslmode=require` to the runtime URL on Render (Supabase's pooler supports TLS), then confirm with `select ssl from pg_stat_ssl where pid = pg_backend_pid()` |
+| Trusted proxy configuration | ⏳ verify after the first deploy (see Render step 4) |
+| Real post-fix inference smoke test | ⏳ after the 00:00 UTC quota reset: `SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/validator_v2/run_e2e.py --limit 3 --tag _release_smoke` (~400 neurons) |
+
+Until every ⏳ is closed, run as a **limited, access-controlled beta**: share the URL privately and keep Turnstile on.

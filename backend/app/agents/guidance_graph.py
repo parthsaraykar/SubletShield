@@ -21,7 +21,7 @@ from pydantic import ValidationError
 
 from app.agents.validation.decision import final_text_gate, normalize_answer, render, validate
 from app.agents.validation.schemas import Evidence, StructuredAnswer, ValidationResult
-from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
+from app.providers.base import ProviderError
 
 ROOT = Path(__file__).resolve().parents[3]
 GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v2.md"
@@ -124,7 +124,7 @@ def build_graph(generator, verifier):
                     )
                 ],
             }
-        except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError) as e:
+        except (ProviderError, TimeoutError) as e:  # whole provider family incl. SourceUnavailable (5xx)
             return {
                 "answer": None,
                 "fallback_reason": f"{label} unavailable ({type(e).__name__})",

@@ -131,3 +131,12 @@ async def test_malformed_verifier_end_to_end_falls_back():
 
 def test_report_context_unused():  # keeps the import used for future report-bound tests
     assert ReportContext
+
+
+async def test_provider_5xx_in_supervisor_or_generation_falls_back_instead_of_crashing():
+    from app.providers.base import SourceUnavailable
+
+    a = await answer_question(AssistantRequest(question="deposit before viewing?", consent_external_ai=True),
+                              tool_provider=Tools(exc=SourceUnavailable()), text_provider=SeqText(SourceUnavailable()),
+                              retriever=Retr(), verifier=MockVerifier())
+    assert a.agents_trace[0].status == "FALLBACK" and a.answer_mode == "EXCERPTS_ONLY"

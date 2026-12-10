@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 from app.agents.validation.schemas import Claim, ClaimVerdict, Evidence
-from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
+from app.providers.base import ProviderError
 
 PROMPT = Path(__file__).resolve().parents[4] / "prompts" / "claim_verification_v1.md"
 MAX_CLAIMS = 12
@@ -217,7 +217,7 @@ async def verify_claims(provider, claims: list[Claim], evidence: dict[str, Evide
         gen = await provider.generate(
             PROMPT.read_text(), build_request(claims, evidence), max_tokens=160 * len(claims) + 150, json_schema=SCHEMA
         )
-    except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError) as e:
+    except (ProviderError, TimeoutError) as e:  # whole provider family incl. SourceUnavailable (5xx)
         raise VerificationUnavailable(type(e).__name__) from e
     except Exception as e:  # noqa: BLE001 — any unexpected verifier failure fails closed
         raise VerificationUnavailable(f"unexpected verifier error ({type(e).__name__})") from e
