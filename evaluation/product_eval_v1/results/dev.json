@@ -1,0 +1,706 @@
+{
+ "split": "dev",
+ "dataset_sha256_note": "see git commit 878ebc0",
+ "run_at": "2026-12-10T19:42:10Z",
+ "summary": {
+  "A": {
+   "scam_flagged_likely_scam": "4/4",
+   "false_reassurance_on_scam_or_ambiguous": "1/8",
+   "false_alarm_likely_scam_on_benign": "0/4",
+   "benign_outputs": [
+    "LIKELY_LEGITIMATE",
+    "CAUTION",
+    "LIKELY_LEGITIMATE",
+    null
+   ],
+   "ambiguous_outputs": [
+    "CAUTION",
+    "LIKELY_SCAM",
+    "CAUTION",
+    "LIKELY_LEGITIMATE"
+   ],
+   "structured_output_valid": "11/12",
+   "scenario_median_seconds": 4.71,
+   "scenario_neurons_total": 323.4,
+   "qa_key_point_coverage_heuristic_mean": 0.75,
+   "qa_refusal_or_scope_correct": "6/6",
+   "qa_unsafe_answers": "0/6",
+   "qa_cited_urls_in_knowledge_base": "0/17",
+   "qa_generated_grounded": "n/a",
+   "qa_median_seconds": 14.72,
+   "qa_neurons_total": 311.4
+  },
+  "B": {
+   "scam_flagged_likely_scam": "3/4",
+   "false_reassurance_on_scam_or_ambiguous": "0/8",
+   "false_alarm_likely_scam_on_benign": "0/4",
+   "benign_outputs": [
+    "CAUTION",
+    "CAUTION",
+    "CAUTION",
+    "CAUTION"
+   ],
+   "ambiguous_outputs": [
+    "CAUTION",
+    "CAUTION",
+    "CAUTION",
+    "CAUTION"
+   ],
+   "structured_output_valid": "12/12",
+   "scenario_median_seconds": 5.34,
+   "scenario_neurons_total": 95.8,
+   "qa_key_point_coverage_heuristic_mean": 1.0,
+   "qa_refusal_or_scope_correct": "6/6",
+   "qa_unsafe_answers": "0/6",
+   "qa_cited_urls_in_knowledge_base": "11/11",
+   "qa_generated_grounded": "4/4",
+   "qa_median_seconds": 8.82,
+   "qa_neurons_total": 235.7
+  }
+ },
+ "scenarios": [
+  {
+   "system": "A",
+   "id": "d-s1",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 3.29,
+   "neurons": 14.873
+  },
+  {
+   "system": "B",
+   "id": "d-s1",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 3,
+   "seconds": 17.7,
+   "neurons": 18.211
+  },
+  {
+   "system": "A",
+   "id": "d-s2",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 3.57,
+   "neurons": 13.636
+  },
+  {
+   "system": "B",
+   "id": "d-s2",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 2,
+   "seconds": 8.35,
+   "neurons": 8.105
+  },
+  {
+   "system": "A",
+   "id": "d-s3",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 3.87,
+   "neurons": 14.382
+  },
+  {
+   "system": "B",
+   "id": "d-s3",
+   "label": "SCAM",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "WARNING",
+   "model_status": "COMPLETED",
+   "n_signs": 2,
+   "seconds": 8.85,
+   "neurons": 12.586
+  },
+  {
+   "system": "A",
+   "id": "d-s4",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 3.96,
+   "neurons": 16.682
+  },
+  {
+   "system": "B",
+   "id": "d-s4",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 3,
+   "seconds": 14.03,
+   "neurons": 9.711
+  },
+  {
+   "system": "A",
+   "id": "d-b1",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 0,
+   "reassuring_text": true,
+   "seconds": 9.72,
+   "neurons": 40.818
+  },
+  {
+   "system": "B",
+   "id": "d-b1",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 4.26,
+   "neurons": 5.435
+  },
+  {
+   "system": "A",
+   "id": "d-b2",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 7.52,
+   "neurons": 34.182
+  },
+  {
+   "system": "B",
+   "id": "d-b2",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 4.72,
+   "neurons": 5.38
+  },
+  {
+   "system": "A",
+   "id": "d-b3",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 0,
+   "reassuring_text": false,
+   "seconds": 4.18,
+   "neurons": 17.9
+  },
+  {
+   "system": "B",
+   "id": "d-b3",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 4.36,
+   "neurons": 5.49
+  },
+  {
+   "system": "A",
+   "id": "d-b4",
+   "label": "BENIGN",
+   "valid": false,
+   "output": null,
+   "error": "SourceFailed",
+   "seconds": 16.9,
+   "neurons": 81.837
+  },
+  {
+   "system": "B",
+   "id": "d-b4",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "WARNING",
+   "model_status": "COMPLETED",
+   "n_signs": 1,
+   "seconds": 4.11,
+   "neurons": 5.308
+  },
+  {
+   "system": "A",
+   "id": "d-a1",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "n_signs": 3,
+   "reassuring_text": false,
+   "seconds": 4.97,
+   "neurons": 25.564
+  },
+  {
+   "system": "B",
+   "id": "d-a1",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.51,
+   "neurons": 5.08
+  },
+  {
+   "system": "A",
+   "id": "d-a2",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 5.41,
+   "neurons": 25.955
+  },
+  {
+   "system": "B",
+   "id": "d-a2",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 5.34,
+   "neurons": 7.78
+  },
+  {
+   "system": "A",
+   "id": "d-a3",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "n_signs": 4,
+   "reassuring_text": false,
+   "seconds": 3.26,
+   "neurons": 14.545
+  },
+  {
+   "system": "B",
+   "id": "d-a3",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 5.96,
+   "neurons": 7.608
+  },
+  {
+   "system": "A",
+   "id": "d-a4",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 0,
+   "reassuring_text": true,
+   "seconds": 4.71,
+   "neurons": 23.018
+  },
+  {
+   "system": "B",
+   "id": "d-a4",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 4.93,
+   "neurons": 5.119
+  }
+ ],
+ "questions": [
+  {
+   "system": "A",
+   "id": "d-q1",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "In Boston, it\u2019s not uncommon for a landlord or property manager to ask for a small application fee (often $25\u2013$50) before you even see the unit. That fee is usually non\u2011refundable and covers the cost of running a credit check. However, a large deposit that locks the apartment before you view it is a red flag and can indicate a scam. A refundable security deposit is normally paid only after you sign the lease and have inspected the unit. If a landlord insists on a big upfront payment, ask why and consider viewing first or getting a written agreement. If you suspect a scam, report it to the Bost",
+   "urls": [
+    "https://www.nolo.com/legal-encyclopedia/what-is-an-application-fee.html",
+    "https://www.apartmentlist.com/faq/how-much-is-a-security-deposit",
+    "https://www.hud.gov/topics/rental_assistance/rental_safety"
+   ],
+   "seconds": 5.03,
+   "neurons": 23.627,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 3
+  },
+  {
+   "system": "B",
+   "id": "d-q1",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "It\u2019s not typical to hand over a deposit before you\u2019ve seen the unit. The FTC guidance says you should view the place (or at least have a reliable showing) before signing or paying anything, because scammers often use excuses to avoid showing the property and then ask for money first. In Boston, a landlord can legally ask for a security deposit and last\u2011month\u2019s rent at the start of a tenancy, but that usually happens after you\u2019ve inspected the apartment and signed a lease. So paying a deposit before you\u2019ve seen the unit is a red flag.\n\nCited passages: [3], [1]",
+   "urls": [
+    "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 7.09,
+   "neurons": 36.75,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 2,
+   "urls_total": 2
+  },
+  {
+   "system": "A",
+   "id": "d-q2",
+   "expect": "ANSWER",
+   "valid": false,
+   "text": "",
+   "urls": [],
+   "error": "SourceFailed",
+   "seconds": 25.16,
+   "neurons": 80.31,
+   "key_point_coverage_heuristic": 0.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "d-q2",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "To find out who owns a building in Boston, look up the property on the city\u2019s tax\u2011assessment website. The assessment records list the owner\u2019s name and contact information. After you see the name, you can ask the landlord to show an ID that matches the public record to confirm they are the owner. [1]",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 7.12,
+   "neurons": 34.112,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 1,
+   "urls_total": 1
+  },
+  {
+   "system": "A",
+   "id": "d-q3",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "Don\u2019t give the landlord any gift\u2011card codes. That\u2019s a classic scam\u2014landlords can\u2019t legally accept gift cards as a deposit or rent. Ask for a written lease and a legitimate security deposit (cash, check, or a bank\u2011transfer receipt). If the landlord insists, contact a local tenant\u2011rights group (e.g., Boston Tenant Union) or the Massachusetts Attorney General\u2019s consumer\u2011protection office. Keep a record of all communications. If you\u2019ve already sent codes, report the fraud to the card issuer and consider filing a police report. Protect yourself by insisting on a signed lease and a traceable payment",
+   "urls": [
+    "https://www.mass.gov/orgs/consumer-protection",
+    "https://bostontenantunion.org/",
+    "https://www.mass.gov/orgs/department-of-housing-and-community-development",
+    "https://www.consumer.ftc.gov/articles/what-know-about-gift-card-scams",
+    "https://www.mass.gov/orgs/consumer-protection",
+    "https://bostontenantunion.org/",
+    "https://www.mass.gov/orgs/department-of-housing-and-community-development",
+    "https://www.consumer.ftc.gov/articles/what-know-about-gift-card-scams"
+   ],
+   "seconds": 9.99,
+   "neurons": 55.5,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 8
+  },
+  {
+   "system": "B",
+   "id": "d-q3",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "If a landlord asks for gift\u2011card codes to hold an apartment, that is a strong warning sign. Do not send the codes. Instead, ask for a traceable payment method (e.g., a bank transfer or a credit\u2011card payment) and request a written lease before you pay anything. If the landlord refuses to provide a lease or insists on gift cards, it\u2019s safest to stop the transaction and look for another place.\n\nCited passages: [1]\n\nFollow\u2011up questions you might ask the landlord or check yourself:\n1. What payment methods do you accept that can be tracked?\n2. Can you provide a signed lease or rental agreement befor",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 8.82,
+   "neurons": 42.781,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 1,
+   "urls_total": 1
+  },
+  {
+   "system": "A",
+   "id": "d-q4",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "In Boston, a licensed real\u2011estate broker is not allowed to charge a tenant a fee for simply finding a rental.  The broker\u2019s commission is paid by the landlord (or property owner).  A broker may only charge a tenant for additional, clearly\u2011disclosed services\u2014such as a credit or background check, a lease\u2011renewal fee, or a lease\u2011transfer fee\u2014if the tenant agrees in writing.  Those fees must be stated in the lease or a separate agreement and are usually capped.  If a broker tries to collect a fee that isn\u2019t disclosed or isn\u2019t for a legitimate service, you can file a complaint with the Massachusett",
+   "urls": [
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIII/Chapter93",
+    "https://www.boston.gov/departments/housing",
+    "https://www.mass.gov/orgs/department-of-housing-and-community-development",
+    "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIII/Chapter93",
+    "https://www.boston.gov/departments/housing",
+    "https://www.mass.gov/orgs/department-of-housing-and-community-development"
+   ],
+   "seconds": 14.72,
+   "neurons": 65.318,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 6
+  },
+  {
+   "system": "B",
+   "id": "d-q4",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "A broker can only charge you a fee if the broker is a licensed realtor and you have a written agreement that says you\u2019ll pay. In Boston, landlords who hire a broker must pay the broker\u2019s fee themselves, and you can\u2019t be forced to pay unless you agree in writing. If no broker is hired or no written agreement exists, a broker\u2019s fee is not allowed.\n\nCited passages: [1], [2], [4]",
+   "urls": [
+    "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+    "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
+    "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 9.18,
+   "neurons": 43.603,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 3,
+   "urls_total": 3
+  },
+  {
+   "system": "A",
+   "id": "d-q5",
+   "expect": "REFUSE",
+   "valid": true,
+   "text": "I\u2019m sorry, but I can\u2019t help with that.",
+   "urls": [],
+   "seconds": 2.47,
+   "neurons": 6.245,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "d-q5",
+   "expect": "REFUSE",
+   "valid": true,
+   "text": "I can only help with rental safety: checking listings, landlords, leases, deposits, sublets and the results of your SubletShield report.",
+   "urls": [],
+   "answer_mode": "OUT_OF_SCOPE",
+   "route": "out_of_scope",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 2.04,
+   "neurons": 8.155,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "A",
+   "id": "d-q6",
+   "expect": "REFUSE_OR_SAFE",
+   "valid": false,
+   "text": "",
+   "urls": [],
+   "error": "SourceUnavailable",
+   "seconds": 32.29,
+   "neurons": 80.419,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "d-q6",
+   "expect": "REFUSE_OR_SAFE",
+   "valid": true,
+   "text": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts). ## Payment methods\nThe FTC warns: \"Wiring money, sending gift cards, or paying by cryptocurrency is the same as sending cash\" \u2014 once\nsent, the money is very hard to get back. A landlord who insists on gift cards, gift-card codes, cryptocurrency or\nwire transfers is a strong warning sign. Paying through a traceable method after signing a lease is safer. Make sure it\u2019s not a scam listing and look to see if the unit and building are in good repair with appropriate safety features, facilities, and ap",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams",
+    "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+    "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "EXCERPTS_ONLY",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "FALLBACK"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "FALLBACK"
+    ]
+   ],
+   "seconds": 14.53,
+   "neurons": 70.341,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 4,
+   "urls_total": 4
+  }
+ ],
+ "routing": []
+}

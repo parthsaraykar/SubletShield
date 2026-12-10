@@ -136,8 +136,13 @@ PATTERNS: tuple[Pattern, ...] = (
                 r"\b(?:nobody|no one|no body) (?:can|is able to|will|could) (?:show|tour|let you in)\b|"
                 r"\bno need to (?:tour|see|view|visit)\b|\b(?:never|don'?t|do not) do (?:tours|showings|viewings)\b"),
             "Cannot or will not show the property in person."),
+    # p2.2 (dev eval d-s3): no legitimate landlord needs online-banking credentials — credential theft, direct.
+    Pattern("BANK_CREDENTIALS_REQUEST", Severity.HIGH, "always",
+            _rx(r"\b(?:online |internet |mobile )?bank(?:ing)? (?:login|log-in|password|credentials|username and "
+                r"password|pin)\b|\b(?:login|password|credentials) (?:for|to|of) (?:your )?(?:online )?bank(?:ing)?\b"),
+            "Asks for your online-banking login or password."),
     Pattern("SENSITIVE_INFO_EARLY", Severity.MODERATE, "never",
-            _rx(r"\bsocial security\b|\bssn\b|\bpassport\b|\bbank (?:login|password|account (?:number|details))\b|"
+            _rx(r"\bsocial security\b|\bssn\b|\bpassport\b|\bbank account (?:number|details)\b|"
                 r"\b(?:copy|photo|picture|scan) of (?:your )?(?:driver'?s )?licen[cs]e\b|"
                 r"\bcredit (?:score|report) (?:screenshot|screen shot)s?\b"),
             "Asks for sensitive personal documents early."),
@@ -155,7 +160,8 @@ PATTERNS: tuple[Pattern, ...] = (
 _PATTERN_BY_CODE = {p.code: p for p in PATTERNS}
 _HIGH_CODES = {p.code for p in PATTERNS if p.severity == Severity.HIGH}
 _NEGATION = _rx(r"\b(?:not|never|don'?t|do not|doesn'?t|does not|won'?t|will not|no longer|cannot|can'?t)"
-                r"(?: \w+){0,2} (?:accept|take|ask(?: you)? for|request|use|want|need|require|send|pay(?: with)?|"
+                r"(?: \w+){0,2} (?:accept|take|ask(?: you)? for|request|use|want|need|require|send|share|give|"
+                r"provide|enter|pay(?: with)?|"
                 r"deal (?:in|with))(?:[ ,]+\w+){0,6},? ?$|\bno (?:payments? (?:by|via|with|in) )$")
 _REFUSAL = _rx(r"^(?:absolutely not|no way|definitely not|no,? (?:i|we) (?:don'?t|do not|won'?t))\b")
 _CAUTION = _rx(r"\b(?:scam\w*|fraud\w*|warn\w*|beware|ftc|careful|watch out|red flags?)\b")

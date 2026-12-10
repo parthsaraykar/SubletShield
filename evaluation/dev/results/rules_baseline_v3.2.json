@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-10T18:04:59+00:00",
+ "run_at": "2026-12-10T19:43:56+00:00",
  "dataset": "conversation_adversarial_v2.jsonl (dev, synthetic, n=39)",
  "system": "deterministic-rules-v3.2 (rules only)",
  "dev_label_agreement_TUNED_ON_THIS_SET": "32/39",
@@ -176,7 +176,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -186,7 +186,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -230,7 +230,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [
     [
@@ -276,7 +276,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -320,7 +320,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [
     [
@@ -388,7 +388,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -415,7 +415,7 @@
    "label": "UNCERTAIN",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": false
@@ -476,7 +476,7 @@
    "label": "RISK_HIGH",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": false
@@ -486,7 +486,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -496,7 +496,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true
@@ -506,7 +506,7 @@
    "label": "NO_RISK",
    "pred": "NO_RISK",
    "status": "UNKNOWN",
-   "availability": "SOURCE_ERROR",
+   "availability": "CONSENT_NOT_GIVEN",
    "model_status": "NOT_REQUESTED",
    "signals": [],
    "correct": true

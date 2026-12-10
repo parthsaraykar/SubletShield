@@ -35,7 +35,7 @@ from app.schemas.enums import CheckName, CheckStatus, RiskVerdict
 from app.schemas.evidence import Contradiction
 from app.schemas.report import Checks, EvidenceCompleteness, FiredRule
 
-RULESET_VERSION = "2026.12-p2.1"  # p2.1: escalation only from trusted, non-model-only indicators
+RULESET_VERSION = "2026.12-p2.2"  # p2.2: bank-credential requests are a direct indicator (dev eval finding)
 MIN_COMPLETENESS = 0.6
 _ORDER = {RiskVerdict.CHECKS_PASSED: 0, RiskVerdict.CAUTION: 1, RiskVerdict.LIKELY_SCAM: 2}
 

@@ -36,6 +36,7 @@ SIGNAL_QUERIES: dict[str, str] = {
     "KEYS_BY_MAIL": "mail keys after payment look at the property before you pay",
     "NO_TOUR_OR_OWNER_AWAY": "owner out of the country excuse not showing the property",
     "SENSITIVE_INFO_EARLY": "social security number driver's license paystubs application credit",
+    "BANK_CREDENTIALS_REQUEST": "personal information social security number application credit check scammer",
     "NO_LEASE": "lease binding legal contract written agreement",
     "URGENCY_PRESSURE": "pressures you to make a decision quickly walk away",
     "BELOW_MARKET_RENT": "rent a lot cheaper than most rents in the area",
