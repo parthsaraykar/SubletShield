@@ -41,7 +41,9 @@ EMBED_DIMS = 384
 
 
 def _tokens(text: str) -> int:
-    return max(1, math.ceil(len(text) / 4))
+    """Conservative token estimate: ~4 ASCII chars per token, but 1 token per non-ASCII char (CJK, emoji...)."""
+    ascii_chars = sum(1 for ch in text if ord(ch) < 128)
+    return max(1, math.ceil(ascii_chars / 4) + (len(text) - ascii_chars))
 
 
 class CloudflareClient:
@@ -126,7 +128,8 @@ class CloudflareTextGenerationProvider:
             result = await self.client.run(self.model_id, payload)
             text = _extract_text(result)
             usage, rec = _usage(result, self.model_id, system + user, text)
-            return TextGeneration(text=text, usage=usage), usage.estimated_neurons, rec
+            actual = usage.estimated_neurons if rec["tokens_source"] == "reported" else None  # never refund guesses
+            return TextGeneration(text=text, usage=usage), actual, rec
 
         return await self.budget.run(self.analysis, self.model_id, est, call)
 
@@ -175,8 +178,8 @@ class CloudflareEmbeddingProvider:
                 raise SourceFailed("unexpected embedding shape")
             if result.get("pooling") not in (None, self.pooling):
                 raise SourceFailed("unexpected pooling")
-            return [[float(x) for x in v] for v in data], est, {"input_tokens_estimate": sum(map(_tokens, texts)),
-                                                                 "neurons_estimate": est}
+            return [[float(x) for x in v] for v in data], None, {"input_tokens_estimate": sum(map(_tokens, texts)),
+                                                                  "neurons_estimate": est}
 
         return await self.budget.run(self.analysis, self.model_id, est, call)
 
@@ -214,6 +217,6 @@ class CloudflareToolCallingProvider:
                 if name in allowed and isinstance(args, dict):
                     calls.append(ToolCall(name=name, arguments=args))
             usage, rec = _usage(result, self.model_id, system + user, json.dumps(raw or []))
-            return calls, usage.estimated_neurons, rec
+            return calls, usage.estimated_neurons if rec["tokens_source"] == "reported" else None, rec
 
         return await self.budget.run(self.analysis, self.model_id, est, call)

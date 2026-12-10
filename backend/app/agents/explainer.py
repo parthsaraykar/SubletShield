@@ -18,6 +18,20 @@ from app.schemas.enums import RiskVerdict
 from app.security.redaction import redact
 
 PROMPT = Path(__file__).resolve().parents[3] / "prompts" / "report_explanation_v1.md"
+# Never acceptable, whatever the verdict: advice to pay, or permission to proceed.
+_UNSAFE_ADVICE = re.compile(r"\b(?:fine|ok(?:ay)?|safe|alright) to (?:send|pay|transfer|wire)\b|"
+                            r"\b(?:go ahead and|you (?:can|should|may)) (?:send|pay|transfer|wire)\b|"
+                            r"\b(?:send|pay|transfer|wire) (?:the |your )?(?:\S+ )?(?:deposit|rent|money|fee)\b", re.I)
+# Reassurance that contradicts any verdict other than CHECKS_PASSED.
+_REASSURANCE = re.compile(r"\ball checks (?:have )?passed\b|\bno (?:warning signs?|concerns?|red flags?|issues)\b|"
+                          r"\bnothing to worry\b|\blooks (?:fine|good|ok)\b", re.I)
+_AMOUNT = re.compile(r"(?:\$|\busd\s?)\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?(?:dollars?|usd)\b", re.I)
+
+
+def _amounts(text: str) -> set[str]:
+    return {(a or b).replace(",", "").rstrip("0").rstrip(".") for a, b in _AMOUNT.findall(text)}
+
+
 _FORBIDDEN = re.compile(r"\b(?:is|are|looks|seems) (?:safe|legit(?:imate)?|genuine|verified)\b|\bguarantee[sd]?\b|"
                         r"\b(?:is|are) (?:a )?(?:scammer|fraudster|criminal)s?\b|\bcommitted fraud\b", re.I)
 SCHEMA = {"name": "explanation", "schema": {
@@ -48,15 +62,17 @@ def validate(text_json: str, ev_ids: set[str], evidence_text: str, verdict: Risk
         assert isinstance(paras, list) and 1 <= len(paras) <= 4
     except Exception:  # noqa: BLE001
         return None
-    allowed_amounts = set(re.findall(r"\$\s?[\d,]+", evidence_text))
+    allowed_amounts = _amounts(evidence_text)
     texts = []
     for p in paras:
         t, ids = p.get("text"), p.get("evidence_ids")
         if not isinstance(t, str) or not t.strip() or not isinstance(ids, list) or not ids:
             return None
-        if not set(ids) <= ev_ids or _FORBIDDEN.search(t):
+        if not set(ids) <= ev_ids or _FORBIDDEN.search(t) or _UNSAFE_ADVICE.search(t):
             return None
-        if any(a not in allowed_amounts for a in re.findall(r"\$\s?[\d,]+", t)):
+        if verdict != RiskVerdict.CHECKS_PASSED and _REASSURANCE.search(t):
+            return None
+        if not _amounts(t) <= allowed_amounts:
             return None
         if verdict == RiskVerdict.CHECKS_PASSED and re.search(r"\blikely (?:a )?scam\b", t, re.I):
             return None

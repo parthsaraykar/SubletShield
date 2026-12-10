@@ -2,11 +2,12 @@
 # Build the sanitized Phase 1 review bundle (folder + ZIP) with a SHA-256 manifest.
 # Copies only git-tracked files (so .env*, node_modules, .venv, caches, build output and model weights — all
 # git-ignored — can never be included), then runs a secret-pattern scan over the bundle.
-# Usage: scripts/make_review_bundle.sh
+# Usage: scripts/make_review_bundle.sh [phase_NN]   (default phase_01)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PHASE="phase_01"
+PHASE="${1:-phase_01}"
+NN="${PHASE#phase_}"
 OUT="$ROOT/docs/review/${PHASE}_bundle"
 ZIP="$ROOT/docs/review/SubletShield_${PHASE}_review_bundle.zip"
 cd "$ROOT"
@@ -38,8 +39,10 @@ fi
   echo
   echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ)  ·  git commit: $(git rev-parse --short HEAD)$(git diff --quiet && echo '' || echo ' (+ uncommitted changes)')"
   echo
-  echo "Start here: docs/progress/PHASE_01.md, docs/review/PHASE_01_SELF_REVIEW.md, docs/MASTER_PROGRESS_REPORT.md."
-  echo "Test logs: docs/review/phase_01_logs/. Screenshots: docs/screenshots/. Probe evidence: data/manifests/."
+  echo "Start here: docs/progress/PHASE_${NN}.md, docs/review/PHASE_${NN}_SELF_REVIEW.md, docs/MASTER_PROGRESS_REPORT.md."
+  echo "Test logs: docs/review/${PHASE}_logs/. Screenshots: docs/screenshots/. Probe evidence: data/manifests/."
+  echo "Recorded real API responses: data/fixtures/recorded/. Prompts: prompts/. Dev evaluation: evaluation/dev/."
+  echo "Not included: third-party page text (data/knowledge/cache, git-ignored; checksums in data/knowledge/manifest_*.json)."
   echo "Excluded by construction: anything git-ignored (.env*, node_modules, .venv, caches, build output, weights)."
   echo
   echo "| Path | Bytes | SHA-256 |"

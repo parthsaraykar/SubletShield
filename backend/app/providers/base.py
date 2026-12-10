@@ -144,6 +144,7 @@ class ContextualAnalysis:
     model_id: str
     rejected_findings: int = 0  # findings dropped by validation (e.g. invented quotes)
     usage: ModelUsage | None = None
+    complete: bool = True  # False when the model saw only part of the conversation (truncation)
 
 
 @runtime_checkable

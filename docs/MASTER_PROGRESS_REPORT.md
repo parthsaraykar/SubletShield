@@ -430,3 +430,17 @@ checks provenance isolation. Playwright 13/13. Commit `f9269f7`.
 35 synthetic dev cases written by the rule author (circular — documented). Rules v3.0: 24/35 exact labels; misses
 and false alarms analysed; v3.1 fixes → 29/35. Raw rows in `evaluation/dev/results/`. Commit `ec3193b`.
 **Not an accuracy estimate.**
+
+## M20 — Phase 2 adversarial self-review and corrections
+Fresh reviewer agent (no access to implementer conclusions): 5 HIGH, 5 MEDIUM, 3 LOW; no false overall
+CHECKS_PASSED path found (partly because live authorization can never pass). All fixed with regression tests
+reproducing the reviewer's executed counterexamples (16/19 failed before, logged). Ruleset → `2026.12-p2.1`,
+conversation rules → v3.2, migration 0003 (`record_quota_overage`). Self-introduced race (truncation flag stored on
+the shared provider instance) noticed and replaced by a per-call return value before commit. Dev set v2 (39 cases):
+rules v3.2 `false_passed_on_risky_cases = []`, label agreement 32/39 (tuned on this set — diagnostic only).
+
+## M21 — Final Phase 2 verification (logs: `docs/review/phase_02_logs/`)
+Backend 2,304 passed / 3 skipped (live tests skipped by default); DB 34 passed; opt-in live Boston integration 3/3
+passed against data.boston.gov; ruff clean; OpenAPI current; frontend typecheck/lint clean; static build OK, no
+secret strings; Playwright 13/13; 0 leftover test DBs/roles. Disk available 13 GiB (94%); backend .venv 123 MB
+(+31 MB in Phase 2: LangGraph, Pillow, httpx, python-multipart; dev: openpyxl); node_modules 637 MB.

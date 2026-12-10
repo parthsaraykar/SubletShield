@@ -103,7 +103,9 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
     try {
       const d = await api.extract(fd);
       setDraft(d);
-      setTurnRoles(d.conversation_turns.map((t) => t.speaker));
+      // Model speaker guesses are NOT pre-applied: every message starts as "Not sure" until the user chooses
+      // (review M6 — otherwise a LOW-confidence guess would become a high-confidence "Landlord:" label).
+      setTurnRoles(d.conversation_turns.map(() => "UNKNOWN"));
     } catch (x) {
       setErr(x instanceof ApiError ? x.message : "Could not read the screenshots.");
     } finally {
@@ -178,7 +180,7 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
                     onChange={(e) => setTurnRoles((r) => r.map((x, j) => (j === i ? e.target.value : x)))}>
                     <option value="LANDLORD">Landlord</option><option value="STUDENT">Me</option><option value="UNKNOWN">Not sure</option>
                   </select>
-                  <span>{t.content}</span>
+                  <span>{t.content} <span className="text-xs text-muted-foreground">(model guess: {t.speaker.toLowerCase()})</span></span>
                 </div>
               ))}
             </div>

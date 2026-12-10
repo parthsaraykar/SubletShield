@@ -1056,6 +1056,12 @@ export interface components {
             basis: string[];
             /** Code */
             code: string;
+            /**
+             * Counts For Escalation
+             * @description False for indicators whose attribution is uncertain or that come only from a model observation; such indicators still affect the check status but never count towards LIKELY_SCAM escalation rules.
+             * @default true
+             */
+            counts_for_escalation: boolean;
             /** Description */
             description: string;
             /**

@@ -701,7 +701,7 @@
             "$ref": "#/components/schemas/AttributionConfidence"
           },
           "content": {
-            "maxLength": 5000,
+            "maxLength": 20000,
             "title": "Content",
             "type": "string"
           },
@@ -2662,6 +2662,12 @@
             "title": "Code",
             "type": "string"
           },
+          "counts_for_escalation": {
+            "default": true,
+            "description": "False for indicators whose attribution is uncertain or that come only from a model observation; such indicators still affect the check status but never count towards LIKELY_SCAM escalation rules.",
+            "title": "Counts For Escalation",
+            "type": "boolean"
+          },
           "description": {
             "maxLength": 400,
             "title": "Description",
@@ -2689,7 +2695,8 @@
           "description",
           "direct_scam_indicator",
           "evidence_ids",
-          "basis"
+          "basis",
+          "counts_for_escalation"
         ],
         "title": "RiskIndicator",
         "type": "object"

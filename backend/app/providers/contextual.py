@@ -71,6 +71,7 @@ class ModelContextualAnalyzer:
         system, _ = prompt_text()
         red = {t.id: redact(t.content).text for t in turns}
         payload = [{"id": t.id, "speaker": t.speaker.value, "content": red[t.id][:2000]} for t in turns[:60]]
+        complete = len(turns) <= 60 and all(len(red[t.id]) <= 2000 for t in turns)
         user = "<turns>\n" + json.dumps(payload, ensure_ascii=False) + "\n</turns>"
         gen = await self.provider.generate(system, user, max_tokens=self.max_tokens, json_schema=OUTPUT_SCHEMA)
         try:
@@ -92,4 +93,4 @@ class ModelContextualAnalyzer:
                 continue
             kept.append(ModelFinding(**f.model_dump()))
         return ContextualAnalysis(findings=kept, model_id=self.provider.model_id, rejected_findings=rejected,
-                                  usage=gen.usage)
+                                  usage=gen.usage, complete=complete)

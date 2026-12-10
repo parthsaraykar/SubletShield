@@ -21,6 +21,9 @@ from app.tools.engines import conversation  # noqa: E402
 from app.tools.engines.common import EngineContext  # noqa: E402
 
 
+DATASET = "conversation_adversarial_v2.jsonl"
+
+
 def predict(r) -> str:
     s = r.status.value
     if s == "HIGH_RISK":
@@ -29,7 +32,7 @@ def predict(r) -> str:
         return "RISK_WARN"
     if r.availability.value == "UNCERTAIN_INTERPRETATION":
         return "UNCERTAIN"
-    return "NO_RISK"  # rules found no MODERATE/HIGH sign (status UNKNOWN or PASSED)
+    return "NO_RISK"  # no MODERATE/HIGH sign found (status UNKNOWN or PASSED — kept separately in `status`)
 
 
 async def main(with_model: bool) -> None:
@@ -37,7 +40,7 @@ async def main(with_model: bool) -> None:
     if with_model:
         from app.providers.registry import live_providers
         analyzer = live_providers().conversation_analyzer
-    data = [json.loads(line) for line in (ROOT / "evaluation/dev/conversation_adversarial_v1.jsonl").read_text().splitlines()]
+    data = [json.loads(line) for line in (ROOT / "evaluation/dev" / DATASET).read_text().splitlines()]
     rows, conf = [], Counter()
     for d in data:
         x = extract(ListingInput(messages_text=d["messages_text"], messages_source=d["messages_source"]))
@@ -49,9 +52,12 @@ async def main(with_model: bool) -> None:
                      "signals": [(s.code, s.severity.value, s.speaker.value, s.context) for s in r.signals],
                      "correct": p == d["label"]})
     risky = [r for r in rows if r["label"] in ("RISK_HIGH", "RISK_WARN")]
-    out = {"run_at": datetime.now(UTC).isoformat(timespec="seconds"), "dataset": "conversation_adversarial_v1 (dev, synthetic, n=%d)" % len(rows),
+    out = {"run_at": datetime.now(UTC).isoformat(timespec="seconds"), "dataset": f"{DATASET} (dev, synthetic, n={len(rows)})",
            "system": conversation.ANALYZER + (" + contextual model" if with_model else " (rules only)"),
-           "accuracy_exact_label": round(sum(r["correct"] for r in rows) / len(rows), 3),
+           "dev_label_agreement_TUNED_ON_THIS_SET": f'{sum(r["correct"] for r in rows)}/{len(rows)}',
+           "false_passed_on_risky_cases": [r["id"] for r in rows if r["status"] == "PASSED"
+                                           and r["label"] in ("RISK_HIGH", "RISK_WARN", "UNCERTAIN")],
+           "status_counts": dict(Counter(r["status"] for r in rows)),
            "missed_risk_cases": [r["id"] for r in risky if r["pred"] in ("NO_RISK", "UNCERTAIN")],
            "false_alarm_cases": [r["id"] for r in rows if r["label"] == "NO_RISK" and r["pred"] in ("RISK_HIGH", "RISK_WARN")],
            "confusion": {f"{g}->{p}": n for (g, p), n in sorted(conf.items())}, "rows": rows,

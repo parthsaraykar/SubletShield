@@ -64,6 +64,11 @@ class BostonPropertySource:
     # -- helpers -------------------------------------------------------------------------------------
     async def _search(self, resource: str, filters: dict, fields: str, limit: int, sort: str | None = None
                       ) -> list[dict]:
+        return (await self._search_page(resource, filters, fields, limit, sort))[0]
+
+    async def _search_page(self, resource: str, filters: dict, fields: str, limit: int, sort: str | None = None
+                           ) -> tuple[list[dict], bool]:
+        """Returns (records, truncated) — truncated when CKAN reports more matches than were returned."""
         params = {"resource_id": resource, "filters": json.dumps(filters), "fields": fields, "limit": limit}
         if sort:
             params["sort"] = sort
@@ -73,7 +78,9 @@ class BostonPropertySource:
         records = data["result"].get("records")
         if not isinstance(records, list):
             raise SourceFailed("unexpected CKAN records")
-        return [r for r in records if isinstance(r, dict)]
+        total = data["result"].get("total")
+        truncated = isinstance(total, int) and total > len(records)
+        return [r for r in records if isinstance(r, dict)], truncated
 
     @staticmethod
     def _validate(addr: NormalizedAddress) -> None:
@@ -111,7 +118,10 @@ class BostonPropertySource:
         filters = {"ST_NUM": address.street_number, "ST_NAME": address.street_name}
         if address.zip_code:
             filters["ZIP_CODE"] = address.zip_code
-        rows = await self._search(ASSESSMENT, filters, ASSESSMENT_FIELDS, self.max_rows)
+        rows, truncated = await self._search_page(ASSESSMENT, filters, ASSESSMENT_FIELDS, self.max_rows)
+        if truncated:  # more matches than one page: never pick from a partial view (review M10)
+            return PropertyLookup(status=LookupStatus.AMBIGUOUS, source_name=CITATION.publisher, citation=CITATION,
+                                  candidate_count=2, provenance=self._prov(None, retrieved, "TRUNCATED_RESULT_PAGE"))
         quality = "EXACT_NORMALIZED"
         if not rows and address.zip_code:
             rows, quality = await self._sam_fallback(address), "SAM_SUFFIX_VARIANT"

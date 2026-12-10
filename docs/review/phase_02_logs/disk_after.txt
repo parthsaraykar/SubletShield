@@ -1,0 +1,4 @@
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk1s2   233Gi   194Gi    13Gi    94%    2.6M  139M    2%   /System/Volumes/Data
+123M	/Users/parthsaraykar/Desktop/SubletShield/backend/.venv
+637M	/Users/parthsaraykar/Desktop/SubletShield/frontend/node_modules

@@ -51,7 +51,7 @@ from app.security.redaction import redact
 from app.tools.engines.common import EngineContext, EvidenceBuilder
 
 TITLE = "Conversation red flags"
-ANALYZER = "deterministic-rules-v3.1"  # v3.1: fixes found on the dev adversarial set (see MASTER_PROGRESS_REPORT)
+ANALYZER = "deterministic-rules-v3.2"  # v3.1: fixes found on the dev adversarial set (see MASTER_PROGRESS_REPORT)
 MIN_TEXT_CHARS = 40
 _RANK = {Severity.LOW: 1, Severity.MODERATE: 2, Severity.HIGH: 3}
 
@@ -133,7 +133,8 @@ PATTERNS: tuple[Pattern, ...] = (
             _rx(r"\bout of (?:the )?(?:country|state|town)\b|\boverseas\b|\babroad\b|\bmissionary\b|\bdeployed\b|"
                 r"\b(?:can ?not|can'?t|unable to|won'?t be able to)\b[^.!?;]{0,25}"
                 r"\b(?:show|tour|viewing|showing|meet)|\bno (?:in person )?(?:tours?|viewings?|showings?)\b|"
-                r"\b(?:nobody|no one|no body) (?:can|is able to|will|could) (?:show|tour|let you in)\b"),
+                r"\b(?:nobody|no one|no body) (?:can|is able to|will|could) (?:show|tour|let you in)\b|"
+                r"\bno need to (?:tour|see|view|visit)\b|\b(?:never|don'?t|do not) do (?:tours|showings|viewings)\b"),
             "Cannot or will not show the property in person."),
     Pattern("SENSITIVE_INFO_EARLY", Severity.MODERATE, "never",
             _rx(r"\bsocial security\b|\bssn\b|\bpassport\b|\bbank (?:login|password|account (?:number|details))\b|"
@@ -248,7 +249,8 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
 
     def add_signal(code: str, sev: Severity, direct: bool, desc: str, excerpt: str | None, source: str, *,
                    basis: str, turn: ConversationTurn | None = None, context: str = "ASSERTED",
-                   detected_by: str = "RULES", legit: str | None = None, verify: str | None = None) -> None:
+                   detected_by: str = "RULES", legit: str | None = None, verify: str | None = None,
+                   escalates: bool = True) -> None:
         if code in seen:
             i = seen[code]
             old = indicators[i]
@@ -258,7 +260,7 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
                 by = "RULES+MODEL"
             stronger = (_RANK[sev], direct) > (_RANK[old.severity], old.direct_scam_indicator)
             indicators[i] = old.model_copy(update={
-                "basis": merged_basis,
+                "basis": merged_basis, "counts_for_escalation": old.counts_for_escalation or escalates,
                 **({"severity": sev, "direct_scam_indicator": direct} if stronger else {})})
             signals[i] = signals[i].model_copy(update={"detected_by": by, **({"severity": sev} if stronger else {})})
             if stronger and sev != Severity.LOW:
@@ -276,7 +278,7 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
         seen[code] = len(indicators)
         indicators.append(RiskIndicator(code=code, severity=sev, direct_scam_indicator=direct,
                                         description=desc + (f" {g[1]}" if g else ""), evidence_ids=[eid],
-                                        basis=[basis]))
+                                        basis=[basis], counts_for_escalation=escalates))
         signals.append(ConversationSignal(
             code=code, severity=sev, excerpt=excerpt[:240] if excerpt else None, guidance_citation_id=cid,
             turn_id=turn.id if turn else None, speaker=turn.speaker if turn else SpeakerRole.LANDLORD,
@@ -311,7 +313,12 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
     landlord_payment_talk = False
     for t in turns:
         if t.speaker == SpeakerRole.STUDENT:
-            continue  # the student's own words are never evidence against the landlord
+            # The student's own words are never evidence against the landlord. But an ASSERTED high-risk request
+            # inside a student turn suggests mis-attribution, so it blocks PASSED (UNCLEAR), never escalates.
+            for h in find_text_signals(t.content):
+                if h.context == Context.ASSERTED and h.pattern.code in _HIGH_CODES:
+                    unclear.append((h, t))
+            continue
         trusted = _trusted_landlord(t)
         if trusted and _PAYMENT_REQUEST.search(normalize_text(t.content)):
             landlord_payment_talk = True
@@ -326,14 +333,16 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
             who = "the landlord" if trusted else "an unidentified speaker"
             add_signal(h.pattern.code, h.pattern.severity, h.direct and trusted,
                        h.pattern.description + ("" if trusted else f" (said by {who}; attribution uncertain)"),
-                       h.excerpt, "Conversation rules", basis=f"turn:{t.id}", turn=t, context=h.context.value)
+                       h.excerpt, "Conversation rules", basis=f"turn:{t.id}", turn=t, context=h.context.value,
+                       escalates=trusted)
     if unclear:
         h0, t0 = unclear[0]
         add_signal("UNCLEAR_PAYMENT_MENTION", Severity.LOW, False,
                    "The messages mention " + ", ".join(sorted({h.pattern.code.replace('_', ' ').lower()
                                                                for h, _ in unclear}))
                    + " in a context the rules could not interpret (negated, quoted, a question or hypothetical).",
-                   h0.excerpt, "Conversation rules", basis=f"turn:{t0.id}", turn=t0, context=h0.context.value)
+                   h0.excerpt, "Conversation rules", basis=f"turn:{t0.id}", turn=t0, context=h0.context.value,
+                   escalates=False)
 
     # 3. Combination rules (landlord-attributed, or user-reported payment requests)
     payment_requested = bool(payments) or landlord_payment_talk
@@ -354,27 +363,32 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
     # 4. Contextual model analysis
     model_status, model_id = AnalysisStepStatus.NOT_REQUESTED, None
     model_findings = 0
+    model_complete = False
     if turns and analyzer is not None:
         try:
             analysis = await analyzer.analyze(turns)
             model_status, model_id = AnalysisStepStatus.COMPLETED, analysis.model_id
+            model_complete = analysis.complete
             by_id = {t.id: t for t in turns}
             for f in analysis.findings:
                 t = by_id.get(f.turn_id)
                 if t is None or t.speaker == SpeakerRole.STUDENT:
                     continue
                 ex = normalize_text(f.excerpt)
-                if len(ex) < 4 or (ex not in normalize_text(t.content)
-                                   and ex not in normalize_text(redact(t.content).text)):
-                    continue  # invented quote -> rejected
-                sev = {"HIGH": Severity.HIGH, "MODERATE": Severity.MODERATE}.get(f.severity.upper(), Severity.LOW)
+                if len(ex) < 12 or len(ex.split()) < 3 or (ex not in normalize_text(t.content)
+                                                            and ex not in normalize_text(redact(t.content).text)):
+                    continue  # invented or trivial quote -> rejected
                 code = f.code if re.fullmatch(r"[A-Z0-9_]{2,60}", f.code) else "CONTEXTUAL_WARNING_SIGN"
+                if code in _PATTERN_BY_CODE and not _PATTERN_BY_CODE[code].regex.search(ex):
+                    continue  # quote does not contain the claimed warning sign (Phase 2 review H4)
+                # Model-only observations are capped at MODERATE and never escalate the verdict.
+                sev = Severity.MODERATE if f.severity.upper() in ("HIGH", "MODERATE") else Severity.LOW
                 desc = (_PATTERN_BY_CODE[code].description if code in _PATTERN_BY_CODE
                         else "The contextual analysis flagged a possible warning sign.")
                 add_signal(code, sev, False, desc + " (contextual model observation)", f.excerpt[:240],
                            f"Contextual analysis ({analysis.model_id})", basis=f"turn:{t.id}", turn=t,
                            context=f.context.upper()[:20] or "ASSERTED", detected_by="MODEL",
-                           legit=f.legitimate_interpretation, verify=f.verification_recommendation)
+                           legit=f.legitimate_interpretation, verify=f.verification_recommendation, escalates=False)
                 model_findings += 1
         except SourceNotConfigured:
             model_status = AnalysisStepStatus.NOT_CONFIGURED
@@ -413,6 +427,10 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
         return result(CheckStatus.UNKNOWN, EvidenceAvailability.UNCERTAIN_INTERPRETATION,
                       "The messages mention risky payment methods in a way that could not be interpreted reliably. "
                       "Read them carefully and ask the landlord to confirm how payment works.")
+    if model_status == AnalysisStepStatus.COMPLETED and not model_complete:
+        return result(CheckStatus.UNKNOWN, EvidenceAvailability.PARTIAL,
+                      "The contextual analysis could only review part of this long conversation, so it cannot be "
+                      "marked as free of warning signs.")
     if model_status != AnalysisStepStatus.COMPLETED:
         availability = {AnalysisStepStatus.NOT_CONFIGURED: EvidenceAvailability.NOT_CONFIGURED,
                         AnalysisStepStatus.QUOTA_EXHAUSTED: EvidenceAvailability.QUOTA_EXHAUSTED}.get(

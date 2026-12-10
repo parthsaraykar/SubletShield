@@ -1,0 +1,55 @@
+[WebServer] INFO:     Started server process [54144]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+[WebServer] 2026-12-10 13:06:27,230 INFO subletshield.access GET /health 200 19ms rid=1ffca8dd18284dcf
+
+Running 13 tests using 1 worker
+
+  ✓   1 [desktop-chromium] › e2e/app.spec.ts:17:1 › landing page shows branding, five checks and disclaimers @mobile (786ms)
+[WebServer] 2026-12-10 13:06:37,604 INFO subletshield.access GET /api/v1/demo-scenarios 200 41ms rid=e08a235541a74318
+[WebServer] 2026-12-10 13:06:37,611 INFO subletshield.access GET /ready 200 6ms rid=9934286cff354dae
+[WebServer] 2026-12-10 13:06:39,263 INFO subletshield.access POST /api/v1/analyses 200 1372ms rid=3fc5111c90c04f3a
+  ✓   2 [desktop-chromium] › e2e/app.spec.ts:28:1 › high-risk demo renders the backend's report with demonstration labels @mobile (2.9s)
+[WebServer] 2026-12-10 13:06:40,441 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=43c5d8435f454084
+[WebServer] 2026-12-10 13:06:40,442 INFO subletshield.access GET /ready 200 1ms rid=4e4adb99a9334561
+[WebServer] 2026-12-10 13:06:40,562 INFO subletshield.access POST /api/v1/analyses 200 15ms rid=65d73f98c6d64a0b
+  ✓   3 [desktop-chromium] › e2e/app.spec.ts:44:1 › ambiguous demo shows unknown checks as 'Not verified' and caution (1.0s)
+[WebServer] 2026-12-10 13:06:41,520 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=0e1a1829662d4c72
+[WebServer] 2026-12-10 13:06:41,521 INFO subletshield.access GET /ready 200 1ms rid=503b8a30b9b1432f
+[WebServer] 2026-12-10 13:06:41,677 INFO subletshield.access POST /api/v1/analyses 200 15ms rid=96a84644010a428d
+  ✓   4 [desktop-chromium] › e2e/app.spec.ts:54:1 › low-risk demo passes checks without implying a guarantee (1.2s)
+[WebServer] 2026-12-10 13:06:42,712 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=645fb417c561417d
+[WebServer] 2026-12-10 13:06:42,713 INFO subletshield.access GET /ready 200 1ms rid=162531c23d764abf
+[WebServer] 2026-12-10 13:06:43,090 INFO subletshield.access POST /api/v1/analyses 200 19ms rid=f1e826e6d91845a1
+  ✓   5 [desktop-chromium] › e2e/app.spec.ts:64:1 › limited-preview listing check runs the live path with no demo data (1.4s)
+[WebServer] 2026-12-10 13:06:44,138 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=64e7b9ce628845cf
+[WebServer] 2026-12-10 13:06:44,139 INFO subletshield.access GET /ready 200 1ms rid=4c739809398248b5
+[WebServer] 2026-12-10 13:06:44,432 INFO subletshield.access POST /api/v1/analyses 422 4ms rid=d7ace172240940b0
+  ✓   6 [desktop-chromium] › e2e/app.spec.ts:84:1 › backend validation errors are shown with field details (575ms)
+[WebServer] 2026-12-10 13:06:44,728 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=10f6975b1f6d4f11
+[WebServer] 2026-12-10 13:06:44,729 INFO subletshield.access GET /ready 200 1ms rid=65ef0b39410647a0
+  ✓   7 [desktop-chromium] › e2e/app.spec.ts:94:1 › client-side check: empty listing is not sent (551ms)
+[WebServer] 2026-12-10 13:06:45,312 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=352979d722dd4b41
+[WebServer] 2026-12-10 13:06:45,314 INFO subletshield.access GET /ready 200 1ms rid=3d9e3fa81e884d41
+  ✓   8 [desktop-chromium] › e2e/app.spec.ts:102:1 › network failure shows a recoverable error (508ms)
+[WebServer] 2026-12-10 13:06:45,866 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=9ec644e5f0ca439c
+[WebServer] 2026-12-10 13:06:45,868 INFO subletshield.access GET /ready 200 1ms rid=123d48122fdf4703
+[WebServer] 2026-12-10 13:06:46,199 INFO subletshield.access POST /api/v1/analyses 200 17ms rid=124cc4d8fef94849
+  ✓   9 [desktop-chromium] › e2e/app.spec.ts:110:1 › student questions are not attributed to the landlord (1.2s)
+[WebServer] 2026-12-10 13:06:47,086 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=628365d8432745ab
+[WebServer] 2026-12-10 13:06:47,088 INFO subletshield.access GET /ready 200 1ms rid=5cc5ae875fa64c41
+[WebServer] 2026-12-10 13:06:47,453 INFO subletshield.access POST /api/v1/extractions 200 115ms rid=44d01c6853b44fbc
+[WebServer] 2026-12-10 13:06:47,569 INFO subletshield.access POST /api/v1/extractions 200 4ms rid=26861de9b35942f2
+  ✓  10 [desktop-chromium] › e2e/app.spec.ts:129:1 › screenshot upload requires consent and reports honest availability (767ms)
+[WebServer] 2026-12-10 13:06:47,865 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=d0a41a8ead0d4d8e
+[WebServer] 2026-12-10 13:06:47,866 INFO subletshield.access GET /ready 200 1ms rid=b615ebf520f14486
+[WebServer] 2026-12-10 13:06:48,033 INFO subletshield.access POST /api/v1/analyses 200 20ms rid=ae0996b78df44dd3
+  ✓  11 [desktop-chromium] › e2e/app.spec.ts:144:1 › demo report shows guidance, provenance and the real execution trace (1.6s)
+  ✓  12 [mobile-chromium] › e2e/app.spec.ts:17:1 › landing page shows branding, five checks and disclaimers @mobile (1.0s)
+[WebServer] 2026-12-10 13:06:51,660 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=58379b242eff4a78
+[WebServer] 2026-12-10 13:06:51,661 INFO subletshield.access GET /ready 200 1ms rid=40faefc869d54133
+[WebServer] 2026-12-10 13:06:51,969 INFO subletshield.access POST /api/v1/analyses 200 23ms rid=870fa18ac77f4f25
+  ✓  13 [mobile-chromium] › e2e/app.spec.ts:28:1 › high-risk demo renders the backend's report with demonstration labels @mobile (2.6s)
+
+  13 passed (29.8s)

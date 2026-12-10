@@ -48,6 +48,8 @@ class QuotaBackend(Protocol):
 
     async def settle(self, reservation_id: str, actual: float) -> None: ...
 
+    async def record_overage(self, key: str, amount: float) -> None: ...
+
 
 class InMemoryQuota:
     """Development only (single process). Not used in strict mode."""
@@ -74,6 +76,11 @@ class InMemoryQuota:
             k, reserved = self._res.pop(reservation_id)
             self._used[k] -= max(0.0, reserved - min(actual, reserved))
 
+    async def record_overage(self, key: str, amount: float) -> None:
+        async with self._lock:
+            k = (utc_day(), key)
+            self._used[k] = self._used.get(k, 0) + max(0.0, amount)
+
     def used(self, key: str) -> float:
         return self._used.get((utc_day(), key), 0.0)
 
@@ -97,6 +104,9 @@ class PostgresQuota:
 
     async def settle(self, reservation_id: str, actual: float) -> None:
         await self._call("select public.settle_quota(%s, %s)", (int(reservation_id), actual))
+
+    async def record_overage(self, key: str, amount: float) -> None:
+        await self._call("select public.record_quota_overage(%s, %s)", (key, amount))
 
 
 @dataclass
@@ -150,9 +160,12 @@ class InferenceBudget:
             budget.calls.append({"model": model_id, "reserved_neurons_estimate": estimate, **usage})
             return result
         finally:
-            settle_amount = estimate if actual is None else min(actual, estimate)
-            budget.spent += settle_amount
+            # Unknown usage -> keep the full reservation. Reported usage above the reservation -> record overage.
+            used = estimate if actual is None else actual
+            budget.spent += used
             try:
-                await self.backend.settle(rid, settle_amount)
+                await self.backend.settle(rid, min(used, estimate))
+                if used > estimate:
+                    await self.backend.record_overage(GLOBAL_KEY, used - estimate)
             except Exception as e:  # noqa: BLE001
                 log.warning("quota settle failed: %s", type(e).__name__)

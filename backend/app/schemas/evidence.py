@@ -57,6 +57,9 @@ class RiskIndicator(BaseModel):
         "Identifiers of the underlying observations (e.g. 'turn:t3', 'payment_request:0', 'benchmark:hud', "
         "'image_search'). Rules that require several independent findings use these to avoid counting the "
         "same or correlated observations twice."))
+    counts_for_escalation: bool = Field(default=True, description=(
+        "False for indicators whose attribution is uncertain or that come only from a model observation; such "
+        "indicators still affect the check status but never count towards LIKELY_SCAM escalation rules."))
 
 
 class Contradiction(BaseModel):

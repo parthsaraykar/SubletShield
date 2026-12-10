@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.agents.pipeline import run_analysis
 from app.config import APP_VERSION, get_settings
@@ -101,8 +102,8 @@ async def create_extraction(
     for kind, files in groups:
         for i, f in enumerate(files, start=1):
             data = await f.read(MAX_IMAGE_BYTES + 1)
-            try:
-                accepted.append((kind, sanitize_image(data)))
+            try:  # decoding is CPU-bound: run it off the event loop (review L13)
+                accepted.append((kind, await run_in_threadpool(sanitize_image, data)))
             except UploadRejected as e:
                 rejected.append(f"{kind} {i}: {e}")
     return await extract_from_images(accepted, vision_provider() if consent_external_ai else None,

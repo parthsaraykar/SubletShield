@@ -16,3 +16,16 @@
 
 ## Research
 - No dataset or experiments yet; planned synthetic data may not reflect real scam distributions.
+
+## Phase 2 additions
+- **No real AI yet:** no real model inference has run, because there are no Cloudflare credentials. Every AI
+  component is validated only against mocks.
+- **Landlord authorization:** it is never verified in live mode, because no SubletShield-run verification source
+  exists. Live CHECKS_PASSED is therefore effectively unreachable, which is a deliberate safety trade-off.
+- **Rent benchmarks:** HUD SAFMR data is not loaded, because automated download is blocked by a WAF challenge, so
+  live rent checks are UNKNOWN. Zillow terms are unverified.
+- **RAG:** retrieval is keyword-only until embeddings exist. City of Boston text is cached locally and not
+  redistributed.
+- **Address parsing:** heuristic. Only City of Boston is supported; other towns are UNSUPPORTED_GEOGRAPHY.
+- **Dev evaluation:** the dev conversation set is synthetic and was written by the rule designer, so its numbers
+  are circular.

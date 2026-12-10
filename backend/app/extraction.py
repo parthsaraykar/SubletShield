@@ -55,18 +55,51 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(s).lower()).strip()
 
 
+_NUM_TOKEN = re.compile(r"(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d+)?(?![\d,])|(?<![\d.,])\d+(?:\.\d+)?(?![\d,])")
+_UNIT_CONTEXT = {"bedrooms": r"\s*(?:br|bd|bed|beds|bedrooms?|b/r)\b", "lease_months": r"\s*(?:mo|mos|months?)\b"}
+_ENUM_KEYWORDS = {
+    "ENTIRE_UNIT": (r"\b(?:entire|whole|apartment|apt|condo|house|unit|studio)\b", r"\b(?:room|shared)\b"),
+    "PRIVATE_ROOM": (r"\broom\b", r"\bshared room\b"),
+    "SHARED_ROOM": (r"\bshared (?:room|bedroom)\b", None),
+    "SHORT_TERM_SUBLET": (r"\b(?:sublet|sublease|short[ -]term|summer)\b", None),
+    "OWNER": (r"\b(?:owner|landlord|landlady)\b", None),
+    "BROKER": (r"\b(?:broker|agent|realtor)\b", None),
+    "PROPERTY_MANAGER": (r"\bmanag", None),
+    "TENANT": (r"\btenant\b", None),
+    "SUBLETTER": (r"\bsublet", None),
+}
+
+
+def _num_eq(token: str, value: float) -> bool:
+    try:
+        return abs(float(token.replace(",", "")) - value) < 1e-9
+    except ValueError:
+        return False
+
+
 def _supported(name: str, value, source_text: str) -> bool:
-    src = _norm(source_text)
-    if not src:
+    """The value must be backed by the model-reported source text: whole-number token match (with unit context
+    for bedrooms/lease), keyword support for categories, substring for free text. NOTE: source_text is itself a
+    model reading of the image (not OCR-verified); this check catches internal inconsistency, not misreading."""
+    if not _norm(source_text):
         return False
     if name in _NUMERIC:
-        digits = re.sub(r"\D", "", str(int(value)) if isinstance(value, float) and value.is_integer() else str(value))
-        return bool(digits) and digits in re.sub(r"\D", "", source_text)
+        studio = name == "bedrooms" and value == 0 and re.search(r"\bstudio\b", source_text, re.I)
+        if studio:
+            return True
+        unit = _UNIT_CONTEXT.get(name)
+        for m in _NUM_TOKEN.finditer(source_text):
+            if _num_eq(m.group(0), float(value)) and (unit is None or re.match(unit, source_text[m.end():], re.I)):
+                return True
+        return False
     if name in _ENUMS:
-        return True  # categorical interpretation of visible text; user must confirm
+        req, forbid = _ENUM_KEYWORDS.get(value, (None, None))
+        if req is None or not re.search(req, source_text, re.I):
+            return False
+        return not (forbid and re.search(forbid, source_text, re.I))
     if isinstance(value, list):
-        return all(_norm(v) and _norm(v) in src for v in value)
-    return _norm(value) in src
+        return all(_norm(v) and _norm(v) in _norm(source_text) for v in value)
+    return _norm(value) in _norm(source_text)
 
 
 def parse_model_output(text: str, source_ref: str, kind: ImageKind) -> tuple[list[ExtractedField],

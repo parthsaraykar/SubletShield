@@ -126,7 +126,7 @@ class ConversationTurn(BaseModel):
 
     id: str = Field(pattern=r"^[a-z0-9_:-]{1,40}$")
     speaker: SpeakerRole
-    content: str = Field(max_length=5_000)
+    content: str = Field(max_length=20_000)
     source_ref: str = Field(max_length=80, description="e.g. 'messages_text:line:3' or 'screenshot:2'")
     attribution_confidence: AttributionConfidence
     attribution_basis: str = Field(max_length=200)

@@ -35,7 +35,7 @@ from app.schemas.enums import CheckName, CheckStatus, RiskVerdict
 from app.schemas.evidence import Contradiction
 from app.schemas.report import Checks, EvidenceCompleteness, FiredRule
 
-RULESET_VERSION = "2026.12-p2.0"
+RULESET_VERSION = "2026.12-p2.1"  # p2.1: escalation only from trusted, non-model-only indicators
 MIN_COMPLETENESS = 0.6
 _ORDER = {RiskVerdict.CHECKS_PASSED: 0, RiskVerdict.CAUTION: 1, RiskVerdict.LIKELY_SCAM: 2}
 
@@ -63,13 +63,14 @@ def _basis(c, min_rank: int) -> set[str]:
     rank = {"LOW": 1, "MODERATE": 2, "HIGH": 3}
     out: set[str] = set()
     for i in c.indicators:
-        if rank[i.severity.value] >= min_rank:
+        if rank[i.severity.value] >= min_rank and i.counts_for_escalation:
             out |= set(i.basis) or {f"check:{c.check.value}"}
     return out
 
 
 def _independent_high_pair(x: RiskInputs) -> bool:
-    highs = [_basis(c, 3) for c in x.checks.all() if c.status == CheckStatus.HIGH_RISK]
+    # Only indicators that count for escalation (trusted attribution, not model-only) contribute.
+    highs = [b for c in x.checks.all() if c.status == CheckStatus.HIGH_RISK and (b := _basis(c, 3))]
     return any(a.isdisjoint(b) for i, a in enumerate(highs) for b in highs[i + 1:])
 
 
@@ -78,7 +79,8 @@ def _image_plus_independent_concern(x: RiskInputs) -> bool:
     if img.status != CheckStatus.HIGH_RISK:
         return False
     ib = _basis(img, 3)
-    return any(c.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK) and _basis(c, 2).isdisjoint(ib)
+    return bool(ib) and any(c.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK) and _basis(c, 2)
+                            and _basis(c, 2).isdisjoint(ib)
                for c in x.checks.all() if c.check != CheckName.IMAGE)
 
 

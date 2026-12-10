@@ -82,12 +82,15 @@ def normalize_address(raw: str, zip_code: str | None = None) -> NormalizedAddres
         text = (text[: m.start()] + text[m.end():]).strip()
 
     embedded_zip = None
-    # Only the LAST 5-digit token that is not the leading house number is a ZIP ("99999 Commonwealth Ave, 02116").
+    multi_zip_conflict = False
+    # Only 5-digit tokens after the leading house number are ZIPs ("99999 Commonwealth Ave, 02116"); several
+    # different embedded ZIPs are a conflict (review M9).
     zip_matches = [m for m in _ZIP_RE.finditer(text) if m.start() > 0]
     if zip_matches:
-        zm = zip_matches[-1]
-        embedded_zip = zm.group(1)
-        text = (text[: zm.start()] + " " + text[zm.end():]).strip()
+        embedded_zip = zip_matches[-1].group(1)
+        multi_zip_conflict = len({m.group(1) for m in zip_matches}) > 1
+        for zm in reversed(zip_matches):
+            text = (text[: zm.start()] + " " + text[zm.end():]).strip()
 
     segments = [re.sub(r"\s+", " ", s).strip() for s in text.split(",")]
     segments = [s for s in segments if s]
@@ -97,9 +100,11 @@ def normalize_address(raw: str, zip_code: str | None = None) -> NormalizedAddres
 
     # Trailing state token(s) in any segment
     cleaned: list[str] = []
-    for seg in segments:
+    for idx, seg in enumerate(segments):
         toks = seg.split()
-        while toks and (toks[-1] in _STATES or _OTHER_STATE.match(toks[-1])):
+        # In the street line only MA/Massachusetts is stripped: "CT" there is a street suffix (Court), not
+        # Connecticut (review M9). Other states are recognised only in later segments.
+        while toks and (toks[-1] in _STATES or (idx > 0 and _OTHER_STATE.match(toks[-1]))):
             if toks[-1] in _STATES:
                 state = "MA"
             else:
@@ -131,6 +136,16 @@ def normalize_address(raw: str, zip_code: str | None = None) -> NormalizedAddres
             municipality = municipality or mun
             neighborhood = neighborhood or nb
             tokens = tokens[: suffix_positions[-1] + 1]
+    elif not suffix_positions and len(tokens) >= 2:
+        # Suffix-less street names ("12 Broadway Cambridge"): a known place in the last 1-2 tokens is the town.
+        for n in (2, 1):
+            if len(tokens) > n:
+                mun, nb = _place(" ".join(tokens[-n:]))
+                if mun:
+                    municipality = municipality or mun
+                    neighborhood = neighborhood or nb
+                    tokens = tokens[:-n]
+                    break
     if tokens and tokens[-1] in _SUFFIX:
         tokens[-1] = _SUFFIX[tokens[-1]]
     street = " ".join(tokens) or None
@@ -140,10 +155,11 @@ def normalize_address(raw: str, zip_code: str | None = None) -> NormalizedAddres
 
     # ZIP reconciliation
     supplied = zip_code
-    zip_conflict = bool(supplied and embedded_zip and supplied != embedded_zip)
+    zip_conflict = bool(supplied and embedded_zip and supplied != embedded_zip) or multi_zip_conflict
     final_zip = supplied or embedded_zip
     if zip_conflict:
-        notes.append(f"ZIP in the address ({embedded_zip}) differs from the ZIP field ({supplied}).")
+        notes.append("The address contains conflicting ZIP codes." if multi_zip_conflict else
+                     f"ZIP in the address ({embedded_zip}) differs from the ZIP field ({supplied}).")
 
     # Geography classification
     if other_state:
