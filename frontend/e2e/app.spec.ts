@@ -136,7 +136,7 @@ test("screenshot upload requires consent and reports honest availability", async
   await page.getByTestId("read-screenshots").click();
   await expect(page.getByTestId("extraction-draft")).toContainText("not requested");
   await expect(page.getByTestId("extraction-draft")).toContainText("did not consent");
-  await page.getByRole("checkbox", { name: /Cloudflare Workers AI/ }).check();
+  await page.getByRole("checkbox", { name: /send these images to Cloudflare/ }).check();
   await page.getByTestId("read-screenshots").click();
   await expect(page.getByTestId("extraction-draft")).toContainText("not configured");
 });
@@ -148,4 +148,20 @@ test("demo report shows guidance, provenance and the real execution trace", asyn
   await page.getByTestId("trace").locator("summary").click();
   await expect(page.getByTestId("trace")).toContainText("assess_risk");
   await expect(page.getByTestId("explanation-source")).toContainText("standard text");
+});
+
+test("AI consent defaults to off and is sent only when the user opts in", async ({ page }) => {
+  await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Check a listing/ }).click();
+  await expect(page.getByTestId("ai-consent-box")).toContainText("Cloudflare Workers AI");
+  await page.getByLabel("Messages from the landlord").fill("Landlord: Tours are on Saturday and we sign the lease at the office.");
+  await page.getByRole("checkbox", { name: /limited preview/ }).check();
+  let req = page.waitForRequest((r) => r.url().endsWith("/api/v1/analyses"));
+  await page.getByTestId("run-listing").click();
+  expect((await req).postDataJSON().listing.consent_external_ai).toBe(false);
+  await expect(page.getByTestId("report")).toBeVisible();
+  await page.getByTestId("ai-consent").check();
+  req = page.waitForRequest((r) => r.url().endsWith("/api/v1/analyses"));
+  await page.getByTestId("run-listing").click();
+  expect((await req).postDataJSON().listing.consent_external_ai).toBe(true);
 });

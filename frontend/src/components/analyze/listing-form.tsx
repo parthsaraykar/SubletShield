@@ -45,12 +45,13 @@ export type FormState = {
   listing_url: string; address: string; zip_code: string; rent: string; bedrooms: string; rental_type: string;
   landlord_name: string; claimed_role: string; messages_text: string; messages_source: string; payment_method: string;
   before_viewing: string; toured: string; confirmed: string; utilities: string; deposit: string;
-  no_photos: boolean; not_contacted: boolean; ack: boolean;
+  no_photos: boolean; not_contacted: boolean; ack: boolean; ai_consent: boolean;
 };
 export const EMPTY: FormState = {
   listing_url: "", address: "", zip_code: "", rent: "", bedrooms: "", rental_type: "UNSPECIFIED", landlord_name: "",
   claimed_role: "UNKNOWN", messages_text: "", messages_source: "UNKNOWN", payment_method: "", before_viewing: "",
   toured: "", confirmed: "", utilities: "", deposit: "", no_photos: false, not_contacted: false, ack: false,
+  ai_consent: false,
 };
 
 const tri = (v: string) => (v === "yes" ? true : v === "no" ? false : null);
@@ -71,6 +72,7 @@ export function toListing(f: FormState): ListingInput {
       : [],
     listing_has_photos: f.no_photos ? false : null, landlord_contacted: f.not_contacted ? false : null,
     verification_steps: { toured_in_person: tri(f.toured), owner_confirmed_independently: tri(f.confirmed) },
+    consent_external_ai: f.ai_consent,
   };
 }
 
@@ -286,6 +288,17 @@ export function ListingForm({ loading, onSubmit }: { loading: boolean; onSubmit:
           </Field>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.no_photos} onChange={set("no_photos")} /> The listing has no photos</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.not_contacted} onChange={set("not_contacted")} /> I haven&apos;t contacted the landlord yet</label>
+        </div>
+        <div className="rounded-md border border-sky-200 bg-sky-50/60 p-3 text-sm" data-testid="ai-consent-box">
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-1" checked={f.ai_consent} onChange={set("ai_consent")} data-testid="ai-consent" />
+            <span>
+              <strong>Optional AI check:</strong> send the pasted messages to <strong>Cloudflare Workers AI</strong> (an
+              external provider) for a contextual review of warning signs. Emails, phone numbers, ID and account numbers
+              are removed automatically first, but this removal is not perfect. Nothing is stored by SubletShield.
+              Without this, only rule-based checks run and the conversation result stays “Not verified”.
+            </span>
+          </label>
         </div>
         <div className="rounded-md border bg-muted/40 p-3 text-sm">
           <p><strong>Privacy:</strong> your input is analysed in memory and not stored. Results are an automated risk screening, not legal advice or a verdict about any person.</p>

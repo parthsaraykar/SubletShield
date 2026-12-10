@@ -404,7 +404,7 @@ export interface components {
          * @description Why a check does or does not have evidence. Independent of status.
          * @enum {string}
          */
-        EvidenceAvailability: "AVAILABLE" | "PARTIAL" | "MISSING_USER_INPUT" | "SOURCE_NO_MATCH" | "SOURCE_UNAVAILABLE" | "SOURCE_ERROR" | "NOT_CONFIGURED" | "NO_SUITABLE_BENCHMARK" | "DECLARED_NOT_APPLICABLE" | "UNSUPPORTED_GEOGRAPHY" | "AMBIGUOUS_MATCH" | "INSUFFICIENT_CONTENT" | "UNCERTAIN_INTERPRETATION" | "QUOTA_EXHAUSTED";
+        EvidenceAvailability: "AVAILABLE" | "PARTIAL" | "MISSING_USER_INPUT" | "SOURCE_NO_MATCH" | "SOURCE_UNAVAILABLE" | "SOURCE_ERROR" | "NOT_CONFIGURED" | "NO_SUITABLE_BENCHMARK" | "DECLARED_NOT_APPLICABLE" | "UNSUPPORTED_GEOGRAPHY" | "AMBIGUOUS_MATCH" | "INSUFFICIENT_CONTENT" | "UNCERTAIN_INTERPRETATION" | "QUOTA_EXHAUSTED" | "CONSENT_NOT_GIVEN";
         /**
          * EvidenceCompleteness
          * @description Coverage of the checks that apply to this listing. Not a probability and not a confidence.
@@ -541,6 +541,11 @@ export interface components {
             matched_for: string;
             /** Passage */
             passage: string;
+            /**
+             * Related Check
+             * @default CONVERSATION
+             */
+            related_check: string;
             /** Retrieval Method */
             retrieval_method: string;
             /** Score */
@@ -756,6 +761,12 @@ export interface components {
             bedrooms?: number | null;
             /** @default UNKNOWN */
             claimed_role: components["schemas"]["LandlordRole"];
+            /**
+             * Consent External Ai
+             * @description Explicit per-request consent to send (redacted) conversation text and report context to the external AI provider (Cloudflare Workers AI). Default false: no private content is sent.
+             * @default false
+             */
+            consent_external_ai: boolean;
             /** Deposit Usd */
             deposit_usd?: number | null;
             /**
@@ -1220,6 +1231,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Analysis deadline exceeded */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     demo_scenarios_api_v1_demo_scenarios_get: {
@@ -1311,6 +1331,15 @@ export interface operations {
             };
             /** @description Internal error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Analysis deadline exceeded */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };
