@@ -1,0 +1,2306 @@
+{
+  "components": {
+    "schemas": {
+      "AnalysisMode": {
+        "enum": [
+          "FIXTURE",
+          "LIVE"
+        ],
+        "title": "AnalysisMode",
+        "type": "string"
+      },
+      "AnalysisReport": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "$ref": "#/components/schemas/Checks"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "completeness": {
+            "$ref": "#/components/schemas/EvidenceCompleteness"
+          },
+          "contradictions": {
+            "items": {
+              "$ref": "#/components/schemas/Contradiction"
+            },
+            "title": "Contradictions",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "demo_scenario": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Scenario"
+          },
+          "demonstration_notice": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demonstration Notice"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "fired_rules": {
+            "items": {
+              "$ref": "#/components/schemas/FiredRule"
+            },
+            "title": "Fired Rules",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "input_summary": {
+            "$ref": "#/components/schemas/InputSummary"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/AnalysisMode"
+          },
+          "next_actions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Next Actions",
+            "type": "array"
+          },
+          "questions_for_landlord": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questions For Landlord",
+            "type": "array"
+          },
+          "report_id": {
+            "title": "Report Id",
+            "type": "string"
+          },
+          "ruleset_version": {
+            "title": "Ruleset Version",
+            "type": "string"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/RiskVerdict"
+          }
+        },
+        "required": [
+          "report_id",
+          "created_at",
+          "mode",
+          "demo_scenario",
+          "demonstration_notice",
+          "ruleset_version",
+          "verdict",
+          "headline",
+          "explanation",
+          "fired_rules",
+          "checks",
+          "contradictions",
+          "completeness",
+          "missing_information",
+          "questions_for_landlord",
+          "next_actions",
+          "limitations",
+          "citations",
+          "input_summary"
+        ],
+        "title": "AnalysisReport",
+        "type": "object"
+      },
+      "AnalysisRequest": {
+        "additionalProperties": false,
+        "description": "Either an explicitly selected demonstration scenario (whose inputs are pre-populated by the\nserver) OR a user listing \u2014 never both. Supplying listing fields together with a demo scenario\nis rejected so fictional records can never be attached to a real address.",
+        "properties": {
+          "demo_scenario": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Demo Scenario"
+          },
+          "listing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ListingInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "AnalysisRequest",
+        "type": "object"
+      },
+      "CheckName": {
+        "enum": [
+          "PROPERTY",
+          "LANDLORD",
+          "RENT",
+          "IMAGE",
+          "CONVERSATION"
+        ],
+        "title": "CheckName",
+        "type": "string"
+      },
+      "CheckStatus": {
+        "description": "Outcome of one verification check.\n\nUNKNOWN and NOT_APPLICABLE are deliberately distinct:\n  * UNKNOWN        \u2013 the check applies, but could not be determined (missing input, source\n                     unavailable, provider not configured, error, insufficient evidence).\n  * NOT_APPLICABLE \u2013 the check does not apply to this listing, by an explicit user statement\n                     (e.g. \"the listing has no photos\"). Missing input is never NOT_APPLICABLE.",
+        "enum": [
+          "PASSED",
+          "WARNING",
+          "HIGH_RISK",
+          "UNKNOWN",
+          "NOT_APPLICABLE"
+        ],
+        "title": "CheckStatus",
+        "type": "string"
+      },
+      "Checks": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationResult"
+          },
+          "image": {
+            "$ref": "#/components/schemas/ImageResult"
+          },
+          "landlord": {
+            "$ref": "#/components/schemas/LandlordResult"
+          },
+          "property": {
+            "$ref": "#/components/schemas/PropertyResult"
+          },
+          "rent": {
+            "$ref": "#/components/schemas/RentResult"
+          }
+        },
+        "required": [
+          "property",
+          "landlord",
+          "rent",
+          "image",
+          "conversation"
+        ],
+        "title": "Checks",
+        "type": "object"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "properties": {
+          "accessed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO date the source was accessed/verified.",
+            "title": "Accessed"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,80}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "publisher": {
+            "maxLength": 200,
+            "title": "Publisher",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "publisher",
+          "url",
+          "accessed",
+          "is_fixture"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "ClaimType": {
+        "description": "The specific claim an evidence item bears on. A check may only be PASSED by direct\nsupporting evidence for that check's own primary claim.",
+        "enum": [
+          "PROPERTY_EXISTS",
+          "PROPERTY_USE_CONSISTENT",
+          "HOUSING_CONDITION_RECORD",
+          "ROLE_CONSISTENT_WITH_RECORDS",
+          "AUTHORIZATION_INDEPENDENTLY_CONFIRMED",
+          "RENT_NOT_ANOMALOUSLY_LOW",
+          "IMAGES_NOT_REUSED_ELSEWHERE",
+          "CONVERSATION_FREE_OF_SCAM_PATTERNS",
+          "PAYMENT_REQUEST_SAFE"
+        ],
+        "title": "ClaimType",
+        "type": "string"
+      },
+      "Contradiction": {
+        "additionalProperties": false,
+        "description": "Two pieces of evidence (or a claim and a record) that disagree.",
+        "properties": {
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType"
+          },
+          "description": {
+            "maxLength": 400,
+            "title": "Description",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "resolved": {
+            "default": false,
+            "title": "Resolved",
+            "type": "boolean"
+          },
+          "significant": {
+            "title": "Significant",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "claim",
+          "description",
+          "significant",
+          "resolved",
+          "evidence_ids"
+        ],
+        "title": "Contradiction",
+        "type": "object"
+      },
+      "ConversationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "analyzer": {
+            "default": "none",
+            "title": "Analyzer",
+            "type": "string"
+          },
+          "applicable": {
+            "readOnly": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/EvidenceAvailability"
+          },
+          "check": {
+            "const": "CONVERSATION",
+            "default": "CONVERSATION",
+            "title": "Check",
+            "type": "string"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType",
+            "readOnly": true
+          },
+          "critical": {
+            "default": false,
+            "description": "Set by the risk policy; critical checks must PASS for CHECKS_PASSED.",
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sanitized error, no internals.",
+            "title": "Error"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "risk_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest indicator severity; None when no indicators. Not a probability.",
+            "readOnly": true
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationSignal"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "maxLength": 800,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status",
+          "availability",
+          "critical",
+          "title",
+          "summary",
+          "evidence",
+          "indicators",
+          "missing_information",
+          "limitations",
+          "error",
+          "analyzer",
+          "signals",
+          "claim",
+          "risk_severity",
+          "applicable"
+        ],
+        "title": "ConversationResult",
+        "type": "object"
+      },
+      "ConversationSignal": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 240,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt"
+          },
+          "guidance_citation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance Citation Id"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "excerpt",
+          "guidance_citation_id"
+        ],
+        "title": "ConversationSignal",
+        "type": "object"
+      },
+      "DemoScenarioInfo": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description"
+        ],
+        "title": "DemoScenarioInfo",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "fields": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fields"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "request_id",
+          "fields"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "EvidenceAvailability": {
+        "description": "Why a check does or does not have evidence. Independent of status.",
+        "enum": [
+          "AVAILABLE",
+          "PARTIAL",
+          "MISSING_USER_INPUT",
+          "SOURCE_NO_MATCH",
+          "SOURCE_UNAVAILABLE",
+          "SOURCE_ERROR",
+          "NOT_CONFIGURED",
+          "NO_SUITABLE_BENCHMARK",
+          "DECLARED_NOT_APPLICABLE"
+        ],
+        "title": "EvidenceAvailability",
+        "type": "string"
+      },
+      "EvidenceCompleteness": {
+        "additionalProperties": false,
+        "description": "Coverage of the checks that apply to this listing. Not a probability and not a confidence.\n\ndenominator = applicable checks (status != NOT_APPLICABLE). NOT_APPLICABLE only arises from an\nexplicit user declaration, so omitting inputs cannot shrink the denominator: missing inputs\nproduce UNKNOWN checks that stay in the denominator and lower the score.",
+        "properties": {
+          "applicable_checks": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Applicable Checks",
+            "type": "integer"
+          },
+          "critical_checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckName"
+            },
+            "title": "Critical Checks",
+            "type": "array"
+          },
+          "critical_checks_unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/CheckName"
+            },
+            "title": "Critical Checks Unresolved",
+            "type": "array"
+          },
+          "determined_checks": {
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Determined Checks",
+            "type": "integer"
+          },
+          "missing_user_inputs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing User Inputs",
+            "type": "array"
+          },
+          "score": {
+            "description": "determined / applicable (0 when nothing applies)",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "unavailable_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unavailable Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "applicable_checks",
+          "determined_checks",
+          "score",
+          "critical_checks",
+          "critical_checks_unresolved",
+          "missing_user_inputs",
+          "unavailable_sources"
+        ],
+        "title": "EvidenceCompleteness",
+        "type": "object"
+      },
+      "EvidenceItem": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "$ref": "#/components/schemas/CheckName"
+          },
+          "citation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Key into AnalysisReport.citations.",
+            "title": "Citation Id"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType"
+          },
+          "data": {
+            "additionalProperties": true,
+            "description": "Small structured excerpt.",
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,80}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/EvidenceQuality"
+          },
+          "relevance": {
+            "$ref": "#/components/schemas/EvidenceRelevance"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieved At"
+          },
+          "source_name": {
+            "maxLength": 200,
+            "title": "Source Name",
+            "type": "string"
+          },
+          "stance": {
+            "$ref": "#/components/schemas/EvidenceStance"
+          },
+          "summary": {
+            "maxLength": 600,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "check",
+          "claim",
+          "stance",
+          "relevance",
+          "quality",
+          "summary",
+          "source_name",
+          "citation_id",
+          "retrieved_at",
+          "data",
+          "is_fixture"
+        ],
+        "title": "EvidenceItem",
+        "type": "object"
+      },
+      "EvidenceQuality": {
+        "enum": [
+          "OFFICIAL_RECORD",
+          "PUBLISHED_BENCHMARK",
+          "AUTHORITATIVE_GUIDANCE",
+          "DETERMINISTIC_RULE",
+          "SEARCH_SERVICE",
+          "USER_ATTESTATION",
+          "MODEL_INFERENCE"
+        ],
+        "title": "EvidenceQuality",
+        "type": "string"
+      },
+      "EvidenceRelevance": {
+        "enum": [
+          "DIRECT",
+          "INDIRECT",
+          "CONTEXTUAL"
+        ],
+        "title": "EvidenceRelevance",
+        "type": "string"
+      },
+      "EvidenceStance": {
+        "enum": [
+          "SUPPORTS",
+          "CONTRADICTS",
+          "NEUTRAL"
+        ],
+        "title": "EvidenceStance",
+        "type": "string"
+      },
+      "FiredRule": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "effect": {
+            "$ref": "#/components/schemas/RiskVerdict"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "effect"
+        ],
+        "title": "FiredRule",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "HousingIssue": {
+        "additionalProperties": false,
+        "description": "Housing-condition record (e.g. RentSmart / code violations). Reported separately; never a\nfraud indicator.",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "description": {
+            "maxLength": 300,
+            "title": "Description",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "source_dataset": {
+            "title": "Source Dataset",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "date",
+          "category",
+          "description",
+          "status",
+          "source_dataset",
+          "is_fixture"
+        ],
+        "title": "HousingIssue",
+        "type": "object"
+      },
+      "ImageMatch": {
+        "additionalProperties": false,
+        "properties": {
+          "associated_address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Associated Address"
+          },
+          "conflicting_address": {
+            "default": false,
+            "title": "Conflicting Address",
+            "type": "boolean"
+          },
+          "page_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Title"
+          },
+          "page_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Url"
+          }
+        },
+        "required": [
+          "page_url",
+          "page_title",
+          "associated_address",
+          "conflicting_address"
+        ],
+        "title": "ImageMatch",
+        "type": "object"
+      },
+      "ImageResult": {
+        "additionalProperties": false,
+        "properties": {
+          "applicable": {
+            "readOnly": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/EvidenceAvailability"
+          },
+          "check": {
+            "const": "IMAGE",
+            "default": "IMAGE",
+            "title": "Check",
+            "type": "string"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType",
+            "readOnly": true
+          },
+          "critical": {
+            "default": false,
+            "description": "Set by the risk policy; critical checks must PASS for CHECKS_PASSED.",
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sanitized error, no internals.",
+            "title": "Error"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "images_checked": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Images Checked",
+            "type": "integer"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ImageMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "risk_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest indicator severity; None when no indicators. Not a probability.",
+            "readOnly": true
+          },
+          "search_scope": {
+            "$ref": "#/components/schemas/ImageSearchScope",
+            "default": "NONE"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "maxLength": 800,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status",
+          "availability",
+          "critical",
+          "title",
+          "summary",
+          "evidence",
+          "indicators",
+          "missing_information",
+          "limitations",
+          "error",
+          "search_scope",
+          "images_checked",
+          "matches",
+          "claim",
+          "risk_severity",
+          "applicable"
+        ],
+        "title": "ImageResult",
+        "type": "object"
+      },
+      "ImageSearchScope": {
+        "enum": [
+          "NONE",
+          "LOCAL_DUPLICATE",
+          "INTERNET_REVERSE_SEARCH"
+        ],
+        "title": "ImageSearchScope",
+        "type": "string"
+      },
+      "InputSummary": {
+        "additionalProperties": false,
+        "description": "Non-sensitive echo of the analysed listing. Conversation text is never echoed back.",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "advertised_rent_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advertised Rent Usd"
+          },
+          "bedrooms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedrooms"
+          },
+          "claimed_role": {
+            "title": "Claimed Role",
+            "type": "string"
+          },
+          "conversation_provided": {
+            "title": "Conversation Provided",
+            "type": "boolean"
+          },
+          "listing_url_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Url Host"
+          },
+          "payment_requests_count": {
+            "title": "Payment Requests Count",
+            "type": "integer"
+          },
+          "rental_type": {
+            "title": "Rental Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "advertised_rent_usd",
+          "rental_type",
+          "bedrooms",
+          "claimed_role",
+          "listing_url_host",
+          "conversation_provided",
+          "payment_requests_count"
+        ],
+        "title": "InputSummary",
+        "type": "object"
+      },
+      "LandlordResult": {
+        "additionalProperties": false,
+        "properties": {
+          "applicable": {
+            "readOnly": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/EvidenceAvailability"
+          },
+          "check": {
+            "const": "LANDLORD",
+            "default": "LANDLORD",
+            "title": "Check",
+            "type": "string"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType",
+            "readOnly": true
+          },
+          "claimed_role": {
+            "$ref": "#/components/schemas/LandlordRole",
+            "default": "UNKNOWN"
+          },
+          "critical": {
+            "default": false,
+            "description": "Set by the risk policy; critical checks must PASS for CHECKS_PASSED.",
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sanitized error, no internals.",
+            "title": "Error"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "identity_verified": {
+            "const": false,
+            "default": false,
+            "description": "Always False: SubletShield cannot verify personal identity.",
+            "title": "Identity Verified",
+            "type": "boolean"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "name_match": {
+            "$ref": "#/components/schemas/NameMatch",
+            "default": "UNKNOWN"
+          },
+          "record_owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Owner Name"
+          },
+          "risk_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest indicator severity; None when no indicators. Not a probability.",
+            "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "maxLength": 800,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status",
+          "availability",
+          "critical",
+          "title",
+          "summary",
+          "evidence",
+          "indicators",
+          "missing_information",
+          "limitations",
+          "error",
+          "claimed_role",
+          "record_owner_name",
+          "name_match",
+          "identity_verified",
+          "claim",
+          "risk_severity",
+          "applicable"
+        ],
+        "title": "LandlordResult",
+        "type": "object"
+      },
+      "LandlordRole": {
+        "enum": [
+          "OWNER",
+          "BROKER",
+          "PROPERTY_MANAGER",
+          "TENANT",
+          "SUBLETTER",
+          "UNKNOWN"
+        ],
+        "title": "LandlordRole",
+        "type": "string"
+      },
+      "ListingInput": {
+        "additionalProperties": false,
+        "description": "Any useful combination of listing information. Every field is optional, but at least one\nsubstantive field must be present. Images are not accepted in Phase 1 (contract in\napp/security/uploads.py; multipart endpoint deferred).",
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "advertised_rent_usd": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Advertised monthly rent in USD.",
+            "title": "Advertised Rent Usd"
+          },
+          "bedrooms": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "0 = studio. For rooms, unit size.",
+            "title": "Bedrooms"
+          },
+          "claimed_role": {
+            "$ref": "#/components/schemas/LandlordRole",
+            "default": "UNKNOWN"
+          },
+          "landlord_contacted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "False means no contact yet (conversation check N/A).",
+            "title": "Landlord Contacted"
+          },
+          "landlord_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landlord Name"
+          },
+          "lease_duration_months": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Duration Months"
+          },
+          "listing_has_photos": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "False means the listing explicitly has no photos (image check N/A).",
+            "title": "Listing Has Photos"
+          },
+          "listing_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Url"
+          },
+          "messages_text": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pasted landlord conversation. Treated as untrusted data.",
+            "title": "Messages Text"
+          },
+          "payment_requests": {
+            "items": {
+              "$ref": "#/components/schemas/PaymentRequest"
+            },
+            "maxItems": 10,
+            "title": "Payment Requests",
+            "type": "array"
+          },
+          "rental_type": {
+            "$ref": "#/components/schemas/RentalType",
+            "default": "UNSPECIFIED"
+          },
+          "verification_steps": {
+            "$ref": "#/components/schemas/VerificationSteps"
+          },
+          "zip_code": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{5}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip Code"
+          }
+        },
+        "title": "ListingInput",
+        "type": "object"
+      },
+      "NameMatch": {
+        "enum": [
+          "MATCH",
+          "PARTIAL",
+          "MISMATCH",
+          "NOT_COMPARABLE",
+          "UNKNOWN"
+        ],
+        "title": "NameMatch",
+        "type": "string"
+      },
+      "PaymentMethod": {
+        "enum": [
+          "CASH",
+          "CHECK",
+          "MONEY_ORDER",
+          "WIRE_TRANSFER",
+          "ZELLE",
+          "VENMO",
+          "CASH_APP",
+          "PAYPAL",
+          "GIFT_CARD",
+          "CRYPTOCURRENCY",
+          "RENTAL_PLATFORM",
+          "OTHER",
+          "UNKNOWN"
+        ],
+        "title": "PaymentMethod",
+        "type": "string"
+      },
+      "PaymentPurpose": {
+        "enum": [
+          "APPLICATION_FEE",
+          "HOLDING_FEE",
+          "SECURITY_DEPOSIT",
+          "FIRST_MONTH",
+          "OTHER"
+        ],
+        "title": "PaymentPurpose",
+        "type": "string"
+      },
+      "PaymentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_usd": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Usd"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod",
+            "default": "UNKNOWN"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/PaymentPurpose",
+            "default": "OTHER"
+          },
+          "requested_before_viewing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True if payment was requested before an in-person/verified viewing.",
+            "title": "Requested Before Viewing"
+          }
+        },
+        "title": "PaymentRequest",
+        "type": "object"
+      },
+      "PropertyRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "land_use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Use"
+          },
+          "owner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Name"
+          },
+          "owner_occupied": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Occupied"
+          },
+          "parcel_id": {
+            "title": "Parcel Id",
+            "type": "string"
+          },
+          "residential_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residential Units"
+          },
+          "source_dataset": {
+            "title": "Source Dataset",
+            "type": "string"
+          },
+          "zip_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zip Code"
+          }
+        },
+        "required": [
+          "parcel_id",
+          "address",
+          "zip_code",
+          "land_use",
+          "residential_units",
+          "owner_name",
+          "owner_occupied",
+          "source_dataset",
+          "is_fixture"
+        ],
+        "title": "PropertyRecord",
+        "type": "object"
+      },
+      "PropertyResult": {
+        "additionalProperties": false,
+        "properties": {
+          "applicable": {
+            "readOnly": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/EvidenceAvailability"
+          },
+          "check": {
+            "const": "PROPERTY",
+            "default": "PROPERTY",
+            "title": "Check",
+            "type": "string"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType",
+            "readOnly": true
+          },
+          "critical": {
+            "default": false,
+            "description": "Set by the risk policy; critical checks must PASS for CHECKS_PASSED.",
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sanitized error, no internals.",
+            "title": "Error"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "housing_issues": {
+            "items": {
+              "$ref": "#/components/schemas/HousingIssue"
+            },
+            "title": "Housing Issues",
+            "type": "array"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "matched_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PropertyRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "risk_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest indicator severity; None when no indicators. Not a probability.",
+            "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "maxLength": 800,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status",
+          "availability",
+          "critical",
+          "title",
+          "summary",
+          "evidence",
+          "indicators",
+          "missing_information",
+          "limitations",
+          "error",
+          "matched_record",
+          "housing_issues",
+          "claim",
+          "risk_severity",
+          "applicable"
+        ],
+        "title": "PropertyResult",
+        "type": "object"
+      },
+      "ReadyResponse": {
+        "properties": {
+          "demo_scenarios_enabled": {
+            "title": "Demo Scenarios Enabled",
+            "type": "boolean"
+          },
+          "providers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "object"
+          },
+          "ruleset_version": {
+            "title": "Ruleset Version",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "degraded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "ruleset_version",
+          "demo_scenarios_enabled",
+          "providers"
+        ],
+        "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RentBenchmark": {
+        "additionalProperties": false,
+        "properties": {
+          "bedrooms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedrooms"
+          },
+          "benchmark_date": {
+            "title": "Benchmark Date",
+            "type": "string"
+          },
+          "citation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Id"
+          },
+          "geography": {
+            "title": "Geography",
+            "type": "string"
+          },
+          "is_fixture": {
+            "default": false,
+            "title": "Is Fixture",
+            "type": "boolean"
+          },
+          "monthly_rent_usd": {
+            "exclusiveMinimum": 0.0,
+            "title": "Monthly Rent Usd",
+            "type": "number"
+          },
+          "relevance": {
+            "$ref": "#/components/schemas/EvidenceRelevance"
+          },
+          "rental_type": {
+            "$ref": "#/components/schemas/RentalType"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "statistic": {
+            "title": "Statistic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "geography",
+          "rental_type",
+          "bedrooms",
+          "monthly_rent_usd",
+          "benchmark_date",
+          "statistic",
+          "relevance",
+          "citation_id",
+          "is_fixture"
+        ],
+        "title": "RentBenchmark",
+        "type": "object"
+      },
+      "RentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "advertised_rent_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advertised Rent Usd"
+          },
+          "applicable": {
+            "readOnly": true,
+            "title": "Applicable",
+            "type": "boolean"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/EvidenceAvailability"
+          },
+          "benchmark": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RentBenchmark"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "check": {
+            "const": "RENT",
+            "default": "RENT",
+            "title": "Check",
+            "type": "string"
+          },
+          "claim": {
+            "$ref": "#/components/schemas/ClaimType",
+            "readOnly": true
+          },
+          "critical": {
+            "default": false,
+            "description": "Set by the risk policy; critical checks must PASS for CHECKS_PASSED.",
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sanitized error, no internals.",
+            "title": "Error"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceItem"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/RiskIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "ratio_to_benchmark": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio To Benchmark"
+          },
+          "rental_type": {
+            "$ref": "#/components/schemas/RentalType",
+            "default": "UNSPECIFIED"
+          },
+          "risk_severity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Severity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Highest indicator severity; None when no indicators. Not a probability.",
+            "readOnly": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "maxLength": 800,
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status",
+          "availability",
+          "critical",
+          "title",
+          "summary",
+          "evidence",
+          "indicators",
+          "missing_information",
+          "limitations",
+          "error",
+          "advertised_rent_usd",
+          "rental_type",
+          "benchmark",
+          "ratio_to_benchmark",
+          "claim",
+          "risk_severity",
+          "applicable"
+        ],
+        "title": "RentResult",
+        "type": "object"
+      },
+      "RentalType": {
+        "enum": [
+          "ENTIRE_UNIT",
+          "PRIVATE_ROOM",
+          "SHARED_ROOM",
+          "SHORT_TERM_SUBLET",
+          "UNSPECIFIED"
+        ],
+        "title": "RentalType",
+        "type": "string"
+      },
+      "RiskIndicator": {
+        "additionalProperties": false,
+        "description": "A specific warning sign found by a check. `direct_scam_indicator` marks behaviours that\nauthoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests).",
+        "properties": {
+          "code": {
+            "pattern": "^[A-Z0-9_]{2,60}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 400,
+            "title": "Description",
+            "type": "string"
+          },
+          "direct_scam_indicator": {
+            "default": false,
+            "title": "Direct Scam Indicator",
+            "type": "boolean"
+          },
+          "evidence_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "description",
+          "direct_scam_indicator",
+          "evidence_ids"
+        ],
+        "title": "RiskIndicator",
+        "type": "object"
+      },
+      "RiskVerdict": {
+        "enum": [
+          "CHECKS_PASSED",
+          "CAUTION",
+          "LIKELY_SCAM"
+        ],
+        "title": "RiskVerdict",
+        "type": "string"
+      },
+      "Severity": {
+        "description": "Magnitude of a risk indicator. Not a probability.",
+        "enum": [
+          "LOW",
+          "MODERATE",
+          "HIGH"
+        ],
+        "title": "Severity",
+        "type": "string"
+      },
+      "VerificationSteps": {
+        "additionalProperties": false,
+        "description": "Things the user states they have done. These are user attestations, not verified facts.",
+        "properties": {
+          "owner_confirmed_independently": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True if the user contacted the owner or management company using contact details obtained independently of the listing (e.g. public records), and they confirmed it.",
+            "title": "Owner Confirmed Independently"
+          },
+          "toured_in_person": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toured In Person"
+          }
+        },
+        "title": "VerificationSteps",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Rental scam risk screening. Phase 1 foundation: demonstration scenarios and a fail-closed LIVE path.",
+    "title": "SubletShield API",
+    "version": "0.1.0-phase1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/analyses": {
+      "post": {
+        "description": "Run an analysis. Either `demo_scenario` (a labelled demonstration using fictional data and its own\npre-defined inputs) or `listing` (a LIVE analysis using only configured real providers).",
+        "operationId": "create_analysis_api_v1_analyses_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Create Analysis",
+        "tags": [
+          "analyses"
+        ]
+      }
+    },
+    "/api/v1/demo-scenarios": {
+      "get": {
+        "operationId": "demo_scenarios_api_v1_demo_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DemoScenarioInfo"
+                  },
+                  "title": "Response Demo Scenarios Api V1 Demo Scenarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Demo Scenarios",
+        "tags": [
+          "analyses"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Liveness: the process is up.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "ops"
+        ]
+      }
+    },
+    "/ready": {
+      "get": {
+        "description": "Readiness: configuration loads and fixtures validate. Reports which real providers are configured\n(in Phase 1: none \u2014 LIVE analyses return UNKNOWN for record-based checks).",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "ops"
+        ]
+      }
+    }
+  }
+}

@@ -26,7 +26,7 @@ from app.schemas.enums import (
 
 
 class EvidenceItem(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     id: str = Field(pattern=r"^[A-Za-z0-9_.:-]{1,80}$")
     check: CheckName
@@ -46,7 +46,7 @@ class RiskIndicator(BaseModel):
     """A specific warning sign found by a check. `direct_scam_indicator` marks behaviours that
     authoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests)."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     code: str = Field(pattern=r"^[A-Z0-9_]{2,60}$")
     severity: Severity
@@ -58,7 +58,7 @@ class RiskIndicator(BaseModel):
 class Contradiction(BaseModel):
     """Two pieces of evidence (or a claim and a record) that disagree."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     id: str
     claim: ClaimType
@@ -69,7 +69,7 @@ class Contradiction(BaseModel):
 
 
 class Citation(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     id: str = Field(pattern=r"^[A-Za-z0-9_.:-]{1,80}$")
     title: str = Field(max_length=300)

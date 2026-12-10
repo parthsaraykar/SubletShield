@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.schemas.enums import LandlordRole, PaymentMethod, PaymentPurpose, RentalType
 from app.security.url_safety import UnsafeURLError, validate_listing_url
 
-_STRICT = ConfigDict(extra="forbid", str_strip_whitespace=True)
+_STRICT = ConfigDict(extra="forbid", str_strip_whitespace=True, json_schema_serialization_defaults_required=True)
 
 
 class PaymentRequest(BaseModel):
@@ -86,7 +86,7 @@ class ExtractionMethod(StrEnum):
 
 
 class NormalizedAddress(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     raw: str
     street_number: str | None = None
@@ -100,7 +100,7 @@ class NormalizedAddress(BaseModel):
 class ExtractedListing(BaseModel):
     """Normalized facts the engines consume. Produced by the extraction stage."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     extraction_method: ExtractionMethod
     address: NormalizedAddress | None

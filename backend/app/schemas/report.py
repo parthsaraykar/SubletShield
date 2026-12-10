@@ -26,7 +26,7 @@ DEMONSTRATION_NOTICE = (
 
 
 class Checks(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     property: PropertyResult
     landlord: LandlordResult
@@ -46,7 +46,7 @@ class EvidenceCompleteness(BaseModel):
     produce UNKNOWN checks that stay in the denominator and lower the score.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     applicable_checks: int = Field(ge=0, le=5)
     determined_checks: int = Field(ge=0, le=5)
@@ -58,7 +58,7 @@ class EvidenceCompleteness(BaseModel):
 
 
 class FiredRule(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     id: str
     description: str
@@ -68,7 +68,7 @@ class FiredRule(BaseModel):
 class InputSummary(BaseModel):
     """Non-sensitive echo of the analysed listing. Conversation text is never echoed back."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     address: str | None
     advertised_rent_usd: float | None
@@ -81,7 +81,7 @@ class InputSummary(BaseModel):
 
 
 class AnalysisReport(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     report_id: str
     created_at: datetime
@@ -159,7 +159,7 @@ class AnalysisRequest(BaseModel):
     server) OR a user listing — never both. Supplying listing fields together with a demo scenario
     is rejected so fictional records can never be attached to a real address."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     demo_scenario: str | None = Field(default=None, pattern=r"^[a-z0-9_]{1,64}$")
     listing: ListingInput | None = None
@@ -184,6 +184,8 @@ class DemoScenarioInfo(BaseModel):
 
 
 class ErrorDetail(BaseModel):
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     code: str
     message: str
     request_id: str | None = None

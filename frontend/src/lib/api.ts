@@ -1,0 +1,74 @@
+import type { components } from "./api-types";
+
+export type AnalysisReport = components["schemas"]["AnalysisReport"];
+export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
+export type ListingInput = components["schemas"]["ListingInput"];
+export type DemoScenarioInfo = components["schemas"]["DemoScenarioInfo"];
+export type CheckStatus = components["schemas"]["CheckStatus"];
+export type RiskVerdict = components["schemas"]["RiskVerdict"];
+export type EvidenceItem = components["schemas"]["EvidenceItem"];
+export type Citation = components["schemas"]["Citation"];
+type ErrorResponse = components["schemas"]["ErrorResponse"];
+
+/** Backend base URL, baked into the static build. Configure with NEXT_PUBLIC_API_BASE_URL. */
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+const TIMEOUT_MS = 90_000; // free-tier backends can take ~1 minute to wake from sleep
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly code: string,
+    readonly status: number | null,
+    readonly requestId: string | null = null,
+    readonly fields: { field: string; message: string }[] = [],
+  ) {
+    super(message);
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: { "content-type": "application/json", ...(init?.headers ?? {}) },
+    });
+  } catch (e) {
+    const aborted = e instanceof DOMException && e.name === "AbortError";
+    throw new ApiError(
+      aborted
+        ? "The server took too long to respond. Please try again."
+        : "Could not reach the SubletShield server. If it has been idle it can take up to a minute to wake up — please try again.",
+      aborted ? "timeout" : "network_error",
+      null,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) {
+    let body: Partial<ErrorResponse> = {};
+    try {
+      body = (await res.json()) as ErrorResponse;
+    } catch {
+      /* non-JSON error */
+    }
+    const err = body.error;
+    throw new ApiError(
+      err?.message ?? `Request failed (${res.status}).`,
+      err?.code ?? "http_error",
+      res.status,
+      err?.request_id ?? null,
+      (err?.fields as { field: string; message: string }[] | null | undefined) ?? [],
+    );
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  demoScenarios: () => request<DemoScenarioInfo[]>("/api/v1/demo-scenarios"),
+  analyze: (body: AnalysisRequest) =>
+    request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }),
+};

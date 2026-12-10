@@ -165,8 +165,8 @@ async def run(listing: ExtractedListing, ctx: EngineContext) -> ConversationResu
             irreversible = pr.method in IRREVERSIBLE_PAYMENT_METHODS
             add_signal("PAYMENT_BEFORE_VIEWING", Severity.HIGH if irreversible else Severity.MODERATE,
                        irreversible,
-                       f"{pr.purpose.value.replace('_', ' ').title()} requested before viewing"
-                       f" via {pr.method.value.replace('_', ' ').lower()}.", None, "Payment request details")
+                       f"{pr.purpose.value.replace('_', ' ').capitalize()} requested before viewing"
+                       f" via {pr.method.value.replace('_', ' ').title()}.", None, "Payment request details")
 
     # Text patterns
     text_hits = find_text_signals(text) if text else []

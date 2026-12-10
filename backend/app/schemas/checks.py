@@ -54,7 +54,7 @@ PASSING_QUALITIES: dict[CheckName, frozenset[EvidenceQuality]] = {
 
 
 class CheckResult(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     check: CheckName
     status: CheckStatus
@@ -139,7 +139,7 @@ class CheckResult(BaseModel):
 # ---- Engine-specific results ------------------------------------------------------------------
 
 class PropertyRecord(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     parcel_id: str
     address: str
@@ -156,7 +156,7 @@ class HousingIssue(BaseModel):
     """Housing-condition record (e.g. RentSmart / code violations). Reported separately; never a
     fraud indicator."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     date: str | None = None
     category: str
@@ -182,7 +182,7 @@ class LandlordResult(CheckResult):
 
 
 class RentBenchmark(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     source: str
     geography: str  # e.g. "ZIP 02115"
@@ -205,7 +205,7 @@ class RentResult(CheckResult):
 
 
 class ImageMatch(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     page_url: str | None = None
     page_title: str | None = None
@@ -221,7 +221,7 @@ class ImageResult(CheckResult):
 
 
 class ConversationSignal(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
     code: str
     severity: Severity
