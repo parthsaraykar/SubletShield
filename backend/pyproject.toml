@@ -48,6 +48,8 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "B", "E501"]
+# Trusted local operator tooling (subprocess/localhost/Postgres socket under /tmp); not part of the served app.
+"verify_production_env.py" = ["S108", "S310", "S603", "S607", "E501"]
 
 [tool.ruff.lint.flake8-bugbear]
 extend-immutable-calls = ["fastapi.File", "fastapi.Form"]
