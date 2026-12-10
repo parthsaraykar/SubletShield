@@ -6,7 +6,6 @@ private person's name is committed. Usage: cd backend && uv run python record_bo
 import asyncio
 import hashlib
 import json
-import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -71,7 +70,8 @@ async def main():
                         "land_use": r.record.land_use if r.record else None,
                         "housing_issues": len(r.housing_issues)})
     (OUT / "_summary.json").write_text(json.dumps(summary, indent=1) + "\n")
-    print(json.dumps(summary, indent=1)); print("saved responses:", rec.saved)
+    print(json.dumps(summary, indent=1))
+    print("saved responses:", rec.saved)
 
 
 if __name__ == "__main__":
