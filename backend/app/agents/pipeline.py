@@ -12,22 +12,17 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import uuid
 from collections.abc import Awaitable
 from dataclasses import dataclass
-from datetime import UTC, datetime
 
-from app.agents import report_builder
 from app.providers.base import (
     AuthorizationVerificationSource,
     ContextualConversationAnalyzer,
     ImageSearchSource,
     PropertyRecordsSource,
     RentBenchmarkSource,
+    TextGenerationProvider,
 )
-from app.retrieval.knowledge import retrieve_guidance
-from app.risk import aggregate
-from app.risk.engine import RULESET_VERSION, RiskInputs, assess
 from app.schemas.checks import (
     CheckResult,
     ConversationResult,
@@ -38,12 +33,11 @@ from app.schemas.checks import (
 )
 from app.schemas.enums import AnalysisMode, CheckStatus, EvidenceAvailability
 from app.schemas.listing import ExtractedListing, ExtractionMethod, ListingInput
-from app.schemas.report import DEMONSTRATION_NOTICE, AnalysisReport, Checks, InputSummary
+from app.schemas.report import AnalysisReport
 from app.security.url_safety import url_host
 from app.tools.address import normalize_address
 from app.tools.conversation_turns import parse_turns
 from app.tools.engines import conversation, image, landlord, property, rent
-from app.tools.engines.common import EngineContext
 
 log = logging.getLogger("subletshield.pipeline")
 
@@ -56,6 +50,7 @@ class ProviderSet:
     image_source: ImageSearchSource
     auth_source: AuthorizationVerificationSource | None = None
     conversation_analyzer: ContextualConversationAnalyzer | None = None
+    text_provider: TextGenerationProvider | None = None  # grounded explanations (optional)
 
 
 def extract(listing: ListingInput) -> ExtractedListing:
@@ -93,44 +88,16 @@ async def _guard[T: CheckResult](coro: Awaitable[T], cls: type[T], timeout_s: fl
 
 
 async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_scenario: str | None,
-                       engine_timeout_s: float, images: list[bytes] | None = None) -> AnalysisReport:
+                       engine_timeout_s: float, images: list[bytes] | None = None,
+                       max_steps: int | None = None) -> AnalysisReport:
+    """Run the LangGraph investigation workflow (app/agents/graph.py) and return the validated report."""
+    from app.agents.graph import GRAPH, MAX_GRAPH_STEPS
+
     fixture = providers.mode == AnalysisMode.FIXTURE
     if fixture != (demo_scenario is not None):
         raise ValueError("fixture providers are only valid for an explicitly selected demo scenario")
-    ctx = EngineContext(fixture=fixture)
-    x = extract(listing)
-
-    prop_r, rent_r, image_r, conv_r = await asyncio.gather(
-        _guard(property.run(x, providers.property_source, ctx), PropertyResult, engine_timeout_s),
-        _guard(rent.run(x, providers.rent_source, ctx), RentResult, engine_timeout_s),
-        _guard(image.run(x, providers.image_source, ctx, images), ImageResult, engine_timeout_s),
-        _guard(conversation.run(x, providers.conversation_analyzer, ctx), ConversationResult, engine_timeout_s),
-    )
-    land_r = await _guard(landlord.run(x, prop_r, ctx, providers.auth_source), LandlordResult, engine_timeout_s)
-
-    checks = aggregate.mark_critical(Checks(property=prop_r, landlord=land_r, rent=rent_r, image=image_r,
-                                            conversation=conv_r))
-    contradictions = aggregate.detect_contradictions(checks)
-    comp = aggregate.completeness(checks)
-    verdict, fired = assess(RiskInputs(checks=checks, contradictions=contradictions, completeness=comp))
-    guidance, guidance_cits, guidance_lims = retrieve_guidance(checks)
-    for c in guidance_cits:
-        ctx.citations.setdefault(c.id, c)
-
-    return AnalysisReport(
-        report_id=str(uuid.uuid4()), created_at=datetime.now(UTC), mode=providers.mode,
-        demo_scenario=demo_scenario, demonstration_notice=DEMONSTRATION_NOTICE if fixture else None,
-        ruleset_version=RULESET_VERSION, verdict=verdict, headline=report_builder.HEADLINES[verdict],
-        explanation=report_builder.explanation(verdict, fired, checks), fired_rules=fired, checks=checks,
-        contradictions=contradictions, completeness=comp, missing_information=comp.missing_user_inputs,
-        questions_for_landlord=report_builder.questions_for_landlord(checks),
-        next_actions=report_builder.next_actions(verdict, checks),
-        limitations=report_builder.limitations(checks, fixture) + guidance_lims,
-        guidance=guidance,
-        citations=sorted(ctx.citations.values(), key=lambda c: c.id),
-        input_summary=InputSummary(
-            address=x.address.raw if x.address else None, advertised_rent_usd=x.advertised_rent_usd,
-            rental_type=x.rental_type.value, bedrooms=x.bedrooms, claimed_role=x.claimed_role.value,
-            listing_url_host=x.listing_url_host, conversation_provided=bool(x.messages_text),
-            payment_requests_count=len(x.payment_requests)),
-    )
+    state = await GRAPH.ainvoke(
+        {"listing": listing, "providers": providers, "demo_scenario": demo_scenario,
+         "engine_timeout_s": engine_timeout_s, "images": images or [], "trace": []},
+        {"recursion_limit": max_steps or MAX_GRAPH_STEPS})
+    return state["report"]

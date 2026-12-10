@@ -59,8 +59,20 @@
             ],
             "title": "Demonstration Notice"
           },
+          "execution_trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEvent"
+            },
+            "title": "Execution Trace",
+            "type": "array"
+          },
           "explanation": {
             "title": "Explanation",
+            "type": "string"
+          },
+          "explanation_source": {
+            "default": "TEMPLATE",
+            "title": "Explanation Source",
             "type": "string"
           },
           "fired_rules": {
@@ -147,6 +159,8 @@
           "limitations",
           "citations",
           "guidance",
+          "explanation_source",
+          "execution_trace",
           "input_summary"
         ],
         "title": "AnalysisReport",
@@ -2708,6 +2722,43 @@
         ],
         "title": "SpeakerRole",
         "type": "string"
+      },
+      "TraceEvent": {
+        "additionalProperties": false,
+        "description": "One executed workflow step. Never contains user text, conversation content or model reasoning.",
+        "properties": {
+          "detail": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Detail",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "COMPLETED",
+              "FAILED",
+              "SKIPPED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node",
+          "status",
+          "duration_ms",
+          "detail"
+        ],
+        "title": "TraceEvent",
+        "type": "object"
       },
       "VerificationSteps-Input": {
         "additionalProperties": false,

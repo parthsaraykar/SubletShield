@@ -65,6 +65,17 @@ class FiredRule(BaseModel):
     effect: RiskVerdict
 
 
+class TraceEvent(BaseModel):
+    """One executed workflow step. Never contains user text, conversation content or model reasoning."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
+
+    node: str
+    status: Literal["COMPLETED", "FAILED", "SKIPPED"]
+    duration_ms: float
+    detail: str = Field(default="", max_length=200)
+
+
 class GuidancePassage(BaseModel):
     """A retrieved passage of consumer guidance (RAG). Context about warning signs — never proof about a person."""
 
@@ -115,6 +126,8 @@ class AnalysisReport(BaseModel):
     limitations: list[str]
     citations: list[Citation]
     guidance: list[GuidancePassage] = Field(default_factory=list)
+    explanation_source: str = "TEMPLATE"
+    execution_trace: list[TraceEvent] = Field(default_factory=list)
     input_summary: InputSummary
 
     def for_storage(self) -> dict:
@@ -253,7 +266,7 @@ STORAGE_ALLOWLIST: dict = _k(
     "report_id", "created_at", "mode", "demo_scenario", "demonstration_notice", "ruleset_version", "verdict",
     "headline", "explanation", "fired_rules", "contradictions", "completeness", "missing_information",
     "questions_for_landlord", "next_actions", "limitations", "citations", "input_summary",
-    "guidance",
+    "guidance", "explanation_source", "execution_trace",
     checks=_k(
         property=_check("match_level", "candidate_count", "provenance", "housing_issues",
                         matched_record=_k("parcel_id", "address", "zip_code", "land_use", "residential_units",

@@ -79,13 +79,14 @@ def live_providers(analysis_budget: AnalysisBudget | None = None) -> ProviderSet
     settings = get_settings()
     client = cloudflare_client()
     analysis_budget = analysis_budget or inference_budget().new_analysis()
-    analyzer = (ModelContextualAnalyzer(CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget))
-                if client else UnconfiguredConversationAnalyzer())
+    text = CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget) if client else None
+    analyzer = ModelContextualAnalyzer(text) if text else UnconfiguredConversationAnalyzer()
     prop = _boston() if settings.boston_data_enabled else UnconfiguredPropertySource()
     rent = SafmrSnapshotRentSource() if settings.rent_benchmarks_enabled else UnconfiguredRentSource()
     return ProviderSet(mode=AnalysisMode.LIVE, property_source=prop,
                        rent_source=rent, image_source=UnconfiguredImageSource(),
-                       auth_source=UnconfiguredAuthorizationSource(), conversation_analyzer=analyzer)
+                       auth_source=UnconfiguredAuthorizationSource(), conversation_analyzer=analyzer,
+                       text_provider=text)
 
 
 def fixture_providers(scenario: FixtureScenario) -> ProviderSet:
