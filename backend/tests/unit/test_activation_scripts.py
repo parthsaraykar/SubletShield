@@ -61,3 +61,13 @@ def test_runtime_url_uses_pooler_role_format():
     assert runtime_url("postgresql://postgres:pw@db.local:5432/postgres", "x").startswith(
         "postgresql://subletshield_app:x@"
     )
+
+
+def test_outbound_request_urls_are_not_logged():
+    """httpx INFO logs include full URLs (user addresses in Boston queries, account ids). Must be silenced."""
+    import logging
+
+    import app.main  # noqa: F401 — applies logging configuration
+
+    assert logging.getLogger("httpx").getEffectiveLevel() >= logging.WARNING
+    assert logging.getLogger("httpcore").getEffectiveLevel() >= logging.WARNING

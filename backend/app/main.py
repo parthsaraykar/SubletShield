@@ -84,4 +84,8 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+# Privacy (activation-phase finding): httpx/httpcore log every outbound request URL at INFO, which would write
+# user-entered addresses (Boston query strings) and the Cloudflare account id into server logs. Warnings only.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 app = create_app()

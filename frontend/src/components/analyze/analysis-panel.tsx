@@ -66,7 +66,7 @@ export function AnalysisPanel() {
   return (
     <div className="space-y-8">
       <div role="tablist" aria-label="Analysis type" className="inline-flex rounded-lg border bg-white p-1">
-        {([["demo", "Try a demo scenario"], ["listing", "Check a listing (limited preview)"]] as const).map(([m, label]) => (
+        {([["demo", "Try a demo scenario"], ["listing", "Check a listing"]] as const).map(([m, label]) => (
           <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => setMode(m)}
             className={cn("rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
               mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
