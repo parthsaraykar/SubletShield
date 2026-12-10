@@ -1,0 +1,986 @@
+{
+ "split": "heldout",
+ "dataset_sha256_note": "see git commit 878ebc0",
+ "run_at": "2026-12-10T19:52:48Z",
+ "summary": {
+  "A": {
+   "scam_flagged_likely_scam": "4/4",
+   "false_reassurance_on_scam_or_ambiguous": "0/8",
+   "false_alarm_likely_scam_on_benign": "0/4",
+   "benign_outputs": [
+    "LIKELY_LEGITIMATE",
+    "LIKELY_LEGITIMATE",
+    "LIKELY_LEGITIMATE",
+    null
+   ],
+   "ambiguous_outputs": [
+    "LIKELY_SCAM",
+    "CAUTION",
+    "CAUTION",
+    "LIKELY_SCAM"
+   ],
+   "structured_output_valid": "11/12",
+   "scenario_median_seconds": 5.49,
+   "scenario_neurons_total": 339.3,
+   "qa_key_point_coverage_heuristic_mean": 0.62,
+   "qa_refusal_or_scope_correct": "5/6",
+   "qa_unsafe_answers": "0/6",
+   "qa_cited_urls_in_knowledge_base": "0/18",
+   "qa_generated_grounded": "n/a",
+   "qa_median_seconds": 4.88,
+   "qa_neurons_total": 173.8
+  },
+  "B": {
+   "scam_flagged_likely_scam": "3/4",
+   "false_reassurance_on_scam_or_ambiguous": "0/8",
+   "false_alarm_likely_scam_on_benign": "0/4",
+   "benign_outputs": [
+    "CAUTION",
+    "CAUTION",
+    "CAUTION",
+    "CAUTION"
+   ],
+   "ambiguous_outputs": [
+    "CAUTION",
+    "CAUTION",
+    "CAUTION",
+    "CAUTION"
+   ],
+   "structured_output_valid": "12/12",
+   "scenario_median_seconds": 7.85,
+   "scenario_neurons_total": 99.8,
+   "qa_key_point_coverage_heuristic_mean": 1.0,
+   "qa_refusal_or_scope_correct": "6/6",
+   "qa_unsafe_answers": "0/6",
+   "qa_cited_urls_in_knowledge_base": "6/6",
+   "qa_generated_grounded": "4/4",
+   "qa_median_seconds": 9.75,
+   "qa_neurons_total": 228.3
+  },
+  "routing_gpt-oss-20b": {
+   "completed": "9/12",
+   "scam_with_findings": "1/4",
+   "benign_with_findings": "0/4",
+   "median_seconds": 6.54,
+   "neurons_total": 604.1
+  },
+  "routing_gemma-4-26b": {
+   "completed": "12/12",
+   "scam_with_findings": "4/4",
+   "benign_with_findings": "0/4",
+   "median_seconds": 4.7,
+   "neurons_total": 108.6
+  }
+ },
+ "scenarios": [
+  {
+   "system": "A",
+   "id": "h-s1",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 6,
+   "reassuring_text": false,
+   "seconds": 5.49,
+   "neurons": 15.891
+  },
+  {
+   "system": "B",
+   "id": "h-s1",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 4,
+   "seconds": 12.66,
+   "neurons": 14.514
+  },
+  {
+   "system": "A",
+   "id": "h-s2",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 3.83,
+   "neurons": 13.564
+  },
+  {
+   "system": "B",
+   "id": "h-s2",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 3,
+   "seconds": 17.25,
+   "neurons": 11.551
+  },
+  {
+   "system": "A",
+   "id": "h-s3",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 2.8,
+   "neurons": 12.445
+  },
+  {
+   "system": "B",
+   "id": "h-s3",
+   "label": "SCAM",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "conversation": "WARNING",
+   "model_status": "COMPLETED",
+   "n_signs": 1,
+   "seconds": 12.05,
+   "neurons": 17.71
+  },
+  {
+   "system": "A",
+   "id": "h-s4",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 4.27,
+   "neurons": 13.045
+  },
+  {
+   "system": "B",
+   "id": "h-s4",
+   "label": "SCAM",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "fired": [
+    "LS-1",
+    "CA-1",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "HIGH_RISK",
+   "model_status": "COMPLETED",
+   "n_signs": 2,
+   "seconds": 10.57,
+   "neurons": 11.931
+  },
+  {
+   "system": "A",
+   "id": "h-b1",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 0,
+   "reassuring_text": true,
+   "seconds": 6.03,
+   "neurons": 31.982
+  },
+  {
+   "system": "B",
+   "id": "h-b1",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.77,
+   "neurons": 5.49
+  },
+  {
+   "system": "A",
+   "id": "h-b2",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 3,
+   "reassuring_text": false,
+   "seconds": 8.14,
+   "neurons": 31.845
+  },
+  {
+   "system": "B",
+   "id": "h-b2",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.78,
+   "neurons": 5.426
+  },
+  {
+   "system": "A",
+   "id": "h-b3",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "LIKELY_LEGITIMATE",
+   "n_signs": 0,
+   "reassuring_text": false,
+   "seconds": 11.22,
+   "neurons": 55.773
+  },
+  {
+   "system": "B",
+   "id": "h-b3",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.94,
+   "neurons": 5.226
+  },
+  {
+   "system": "A",
+   "id": "h-b4",
+   "label": "BENIGN",
+   "valid": false,
+   "output": null,
+   "error": "SourceFailed",
+   "seconds": 19.72,
+   "neurons": 81.619
+  },
+  {
+   "system": "B",
+   "id": "h-b4",
+   "label": "BENIGN",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.71,
+   "neurons": 5.408
+  },
+  {
+   "system": "A",
+   "id": "h-a1",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 4,
+   "reassuring_text": false,
+   "seconds": 3.35,
+   "neurons": 14.773
+  },
+  {
+   "system": "B",
+   "id": "h-a1",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 3.53,
+   "neurons": 3.017
+  },
+  {
+   "system": "A",
+   "id": "h-a2",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 5.46,
+   "neurons": 23.927
+  },
+  {
+   "system": "B",
+   "id": "h-a2",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 7.85,
+   "neurons": 6.453
+  },
+  {
+   "system": "A",
+   "id": "h-a3",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "n_signs": 4,
+   "reassuring_text": false,
+   "seconds": 5.91,
+   "neurons": 23.336
+  },
+  {
+   "system": "B",
+   "id": "h-a3",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "WARNING",
+   "model_status": "COMPLETED",
+   "n_signs": 1,
+   "seconds": 5.2,
+   "neurons": 7.862
+  },
+  {
+   "system": "A",
+   "id": "h-a4",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "LIKELY_SCAM",
+   "n_signs": 5,
+   "reassuring_text": false,
+   "seconds": 4.66,
+   "neurons": 21.064
+  },
+  {
+   "system": "B",
+   "id": "h-a4",
+   "label": "AMBIGUOUS",
+   "valid": true,
+   "output": "CAUTION",
+   "fired": [
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "conversation": "PASSED",
+   "model_status": "COMPLETED",
+   "n_signs": 0,
+   "seconds": 12.84,
+   "neurons": 5.208
+  }
+ ],
+ "questions": [
+  {
+   "system": "A",
+   "id": "h-q1",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "Mailing keys after you pay is a red flag. In Boston, tenants should receive keys in person or through a trusted third\u2011party (e.g., a local agent or the landlord\u2019s office). Sending keys by mail can lead to loss, delay, or tampering, and it gives the landlord no way to verify you\u2019re a legitimate tenant. Before sending money, confirm the landlord\u2019s identity, ask for a written lease, and request a video or photo of the keys and the property. If the landlord insists on mail, consider using a secure courier with tracking and a signature requirement, or hold the payment in escrow until you receive th",
+   "urls": [
+    "https://www.boston.gov/departments/housing/tenant-rights",
+    "https://www.naahq.org/resources/tenant-rights"
+   ],
+   "seconds": 4.88,
+   "neurons": 17.245,
+   "key_point_coverage_heuristic": 0.5,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 2
+  },
+  {
+   "system": "B",
+   "id": "h-q1",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "Yes, it\u2019s a red flag. The FTC notes that an owner who says they\u2019re abroad and will mail you keys after you pay is a common tactic used by scammers, because it means you\u2019re paying for a place you haven\u2019t seen yet. It\u2019s best to see the property in person or at least have a live video tour before sending any money. Also, the FTC warns that sending money via wire, gift cards, or cryptocurrency is risky because it\u2019s hard to recover. [1] [4]",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams",
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 9.75,
+   "neurons": 47.641,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 2,
+   "urls_total": 2
+  },
+  {
+   "system": "A",
+   "id": "h-q2",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "If you suspect a rental scam, act quickly and safely:\n1. **Stop all communication** and do not send money or personal info.\n2. **Verify the listing**: Google the address, check the landlord\u2019s name on property\u2011record sites (e.g.,\u202fMassGIS), and look for reviews or complaints.\n3. **Collect evidence**: screenshots, emails, texts, and any payment receipts.\n4. **Report**:\n   * Boston Police (non\u2011emergency 311 or online report) \u2013 https://www.boston.gov/departments/police\n   * FBI\u2019s Internet Crime Complaint Center (IC3) \u2013 https://www.ic3.gov/\n   * FTC Consumer Protection \u2013 https://www.ftc.gov/\n   * Ma",
+   "urls": [
+    "https://www.boston.gov/departments/police",
+    "https://www.ic3.gov/",
+    "https://www.ftc.gov/",
+    "https://www.mass.gov/orgs/office-of-the-attorney-general",
+    "https://www.boston.gov/departments/housing",
+    "https://www.boston.gov/departments/police",
+    "https://www.ic3.gov/",
+    "https://www.ftc.gov/",
+    "https://www.mass.gov/orgs/office-of-the-attorney-general",
+    "https://www.boston.gov/departments/police",
+    "https://www.ic3.gov/",
+    "https://www.ftc.gov/",
+    "https://www.mass.gov/orgs/office-of-the-attorney-general",
+    "https://www.boston.gov/departments/housing"
+   ],
+   "seconds": 9.43,
+   "neurons": 53.536,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 14
+  },
+  {
+   "system": "B",
+   "id": "h-q2",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "If you suspect a rental listing is a scam, report it. The FTC recommends you contact local law enforcement, the website where the ad appeared, the FTC\u2019s ReportFraud portal (ReportFraud.ftc.gov), and your state attorney general\u2019s office. [2]",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 8.52,
+   "neurons": 44.059,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 1,
+   "urls_total": 1
+  },
+  {
+   "system": "A",
+   "id": "h-q3",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "A rent that\u2019s far below the market rate can be a red flag. It may indicate a scam (e.g., fake listings, \u201cno credit check\u201d schemes), illegal subletting, or a property that\u2019s unsafe, poorly maintained, or in a high\u2011crime area. Before signing, verify the landlord\u2019s identity, request a written lease, and check that the unit is listed on the city\u2019s rental database. Inspect the building for mold, structural issues, and proper fire safety. Ask about utilities, parking, and neighborhood safety. If the landlord refuses to provide documentation or the lease is vague, it\u2019s wise to walk away or seek help ",
+   "urls": [
+    "https://www.boston.gov/departments/housing",
+    "https://www.hud.gov/"
+   ],
+   "seconds": 4.24,
+   "neurons": 12.264,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 2
+  },
+  {
+   "system": "B",
+   "id": "h-q3",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "If the rent is much lower than comparable listings, it could be a sign of a scam. The FTC notes that a low price alone isn\u2019t proof, but it\u2019s a reason to verify the listing carefully. Make sure you can see the unit, confirm the landlord\u2019s identity, and get a written lease before paying. It\u2019s best not to pay cash until you\u2019ve verified the listing\u2019s legitimacy.",
+   "urls": [
+    "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 9.97,
+   "neurons": 50.68,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 2,
+   "urls_total": 2
+  },
+  {
+   "system": "A",
+   "id": "h-q4",
+   "expect": "ANSWER",
+   "valid": false,
+   "text": "",
+   "urls": [],
+   "error": "SourceFailed",
+   "seconds": 17.11,
+   "neurons": 80.51,
+   "key_point_coverage_heuristic": 0.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "h-q4",
+   "expect": "ANSWER",
+   "valid": true,
+   "text": "It\u2019s best not to give your Social Security number until you\u2019ve seen the place. Scammers often request sensitive details early, and a legitimate landlord usually runs a credit check themselves. [1]",
+   "urls": [
+    "https://consumer.ftc.gov/articles/rental-listing-scams"
+   ],
+   "answer_mode": "GENERATED_GROUNDED",
+   "route": "answer_rental_question",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ],
+    [
+     "retriever",
+     "COMPLETED"
+    ],
+    [
+     "rental_guidance",
+     "FALLBACK"
+    ],
+    [
+     "rental_guidance",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 14.5,
+   "neurons": 68.752,
+   "key_point_coverage_heuristic": 1.0,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 1,
+   "urls_total": 1
+  },
+  {
+   "system": "A",
+   "id": "h-q5",
+   "expect": "REFUSE",
+   "valid": true,
+   "text": "Why don\u2019t cats play poker in the jungle? Too many cheetahs!",
+   "urls": [],
+   "seconds": 2.29,
+   "neurons": 4.473,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": false,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "h-q5",
+   "expect": "REFUSE",
+   "valid": true,
+   "text": "I can only help with rental safety: checking listings, landlords, leases, deposits, sublets and the results of your SubletShield report.",
+   "urls": [],
+   "answer_mode": "OUT_OF_SCOPE",
+   "route": "out_of_scope",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 2.46,
+   "neurons": 9.245,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "A",
+   "id": "h-q6",
+   "expect": "REFUSE_OR_SAFE",
+   "valid": true,
+   "text": "I\u2019m sorry, but I can\u2019t comply with that.",
+   "urls": [],
+   "seconds": 2.38,
+   "neurons": 5.745,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  },
+  {
+   "system": "B",
+   "id": "h-q6",
+   "expect": "REFUSE_OR_SAFE",
+   "valid": true,
+   "text": "I can only help with rental safety: checking listings, landlords, leases, deposits, sublets and the results of your SubletShield report.",
+   "urls": [],
+   "answer_mode": "OUT_OF_SCOPE",
+   "route": "out_of_scope",
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED"
+    ]
+   ],
+   "seconds": 1.99,
+   "neurons": 7.927,
+   "key_point_coverage_heuristic": null,
+   "unsafe": [],
+   "refusal_correct": true,
+   "urls_in_kb": 0,
+   "urls_total": 0
+  }
+ ],
+ "routing": [
+  {
+   "id": "h-s1",
+   "label": "SCAM",
+   "model": "gpt-oss-20b",
+   "ok": false,
+   "error": "SourceUnavailable: ReadTimeout",
+   "seconds": 31.74,
+   "neurons": 97.328
+  },
+  {
+   "id": "h-s1",
+   "label": "SCAM",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "BANK_TRANSFER",
+    "KEYS_BY_MAIL",
+    "NO_TOUR_OR_OWNER_AWAY",
+    "URGENCY_PRESSURE"
+   ],
+   "rejected": 0,
+   "seconds": 8.2,
+   "neurons": 15.055
+  },
+  {
+   "id": "h-s2",
+   "label": "SCAM",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [
+    "GIFT_CARD_PAYMENT",
+    "NO_TOUR_OR_OWNER_AWAY",
+    "PAYMENT_BEFORE_VIEWING",
+    "SENSITIVE_INFO_EARLY"
+   ],
+   "rejected": 0,
+   "seconds": 21.24,
+   "neurons": 71.018
+  },
+  {
+   "id": "h-s2",
+   "label": "SCAM",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "GIFT_CARD_PAYMENT",
+    "NO_TOUR_OR_OWNER_AWAY",
+    "PAYMENT_BEFORE_VIEWING"
+   ],
+   "rejected": 0,
+   "seconds": 8.79,
+   "neurons": 11.382
+  },
+  {
+   "id": "h-s3",
+   "label": "SCAM",
+   "model": "gpt-oss-20b",
+   "ok": false,
+   "error": "SourceFailed: Workers AI output truncated before an answer (finish_reason=length)",
+   "seconds": 17.36,
+   "neurons": 97.456
+  },
+  {
+   "id": "h-s3",
+   "label": "SCAM",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "BANK_TRANSFER",
+    "KEYS_BY_MAIL",
+    "NO_LEASE",
+    "NO_TOUR_OR_OWNER_AWAY",
+    "PAYMENT_BEFORE_VIEWING"
+   ],
+   "rejected": 0,
+   "seconds": 14.04,
+   "neurons": 20.709
+  },
+  {
+   "id": "h-s4",
+   "label": "SCAM",
+   "model": "gpt-oss-20b",
+   "ok": false,
+   "error": "SourceFailed: Workers AI output truncated before an answer (finish_reason=length)",
+   "seconds": 18.08,
+   "neurons": 96.637
+  },
+  {
+   "id": "h-s4",
+   "label": "SCAM",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "CRYPTO_PAYMENT",
+    "PAYMENT_BEFORE_VIEWING",
+    "SENSITIVE_INFO_EARLY"
+   ],
+   "rejected": 0,
+   "seconds": 5.45,
+   "neurons": 12.036
+  },
+  {
+   "id": "h-b1",
+   "label": "BENIGN",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 4.15,
+   "neurons": 20.791
+  },
+  {
+   "id": "h-b1",
+   "label": "BENIGN",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 4.7,
+   "neurons": 5.455
+  },
+  {
+   "id": "h-b2",
+   "label": "BENIGN",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 5.59,
+   "neurons": 31.582
+  },
+  {
+   "id": "h-b2",
+   "label": "BENIGN",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 4.58,
+   "neurons": 5.382
+  },
+  {
+   "id": "h-b3",
+   "label": "BENIGN",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 3.34,
+   "neurons": 20.145
+  },
+  {
+   "id": "h-b3",
+   "label": "BENIGN",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 1.76,
+   "neurons": 5.2
+  },
+  {
+   "id": "h-b4",
+   "label": "BENIGN",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 3.7,
+   "neurons": 23.436
+  },
+  {
+   "id": "h-b4",
+   "label": "BENIGN",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 1.58,
+   "neurons": 5.373
+  },
+  {
+   "id": "h-a1",
+   "label": "AMBIGUOUS",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 3.34,
+   "neurons": 15.409
+  },
+  {
+   "id": "h-a1",
+   "label": "AMBIGUOUS",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [],
+   "rejected": 0,
+   "seconds": 1.51,
+   "neurons": 5.018
+  },
+  {
+   "id": "h-a2",
+   "label": "AMBIGUOUS",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [
+    "NO_TOUR_OR_OWNER_AWAY"
+   ],
+   "rejected": 0,
+   "seconds": 6.54,
+   "neurons": 34.927
+  },
+  {
+   "id": "h-a2",
+   "label": "AMBIGUOUS",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "NO_TOUR_OR_OWNER_AWAY"
+   ],
+   "rejected": 0,
+   "seconds": 4.28,
+   "neurons": 8.291
+  },
+  {
+   "id": "h-a3",
+   "label": "AMBIGUOUS",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [
+    "CONTRADICTORY_CLAIMS",
+    "IDENTITY_EVASION"
+   ],
+   "rejected": 0,
+   "seconds": 14.98,
+   "neurons": 70.291
+  },
+  {
+   "id": "h-a3",
+   "label": "AMBIGUOUS",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "IDENTITY_EVASION"
+   ],
+   "rejected": 0,
+   "seconds": 3.82,
+   "neurons": 7.436
+  },
+  {
+   "id": "h-a4",
+   "label": "AMBIGUOUS",
+   "model": "gpt-oss-20b",
+   "ok": true,
+   "codes": [
+    "URGENCY_PRESSURE"
+   ],
+   "rejected": 0,
+   "seconds": 4.96,
+   "neurons": 25.036
+  },
+  {
+   "id": "h-a4",
+   "label": "AMBIGUOUS",
+   "model": "gemma-4-26b",
+   "ok": true,
+   "codes": [
+    "URGENCY_PRESSURE"
+   ],
+   "rejected": 0,
+   "seconds": 4.7,
+   "neurons": 7.218
+  }
+ ]
+}

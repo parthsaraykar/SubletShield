@@ -1,0 +1,19 @@
+{
+ "system": "B",
+ "id": "d-s3",
+ "label": "SCAM",
+ "valid": true,
+ "output": "LIKELY_SCAM",
+ "fired": [
+  "LS-1",
+  "CA-1",
+  "CA-3",
+  "CA-4",
+  "CA-5"
+ ],
+ "conversation": "HIGH_RISK",
+ "model_status": "COMPLETED",
+ "n_signs": 3,
+ "seconds": 13.15,
+ "neurons": 12.68
+}
