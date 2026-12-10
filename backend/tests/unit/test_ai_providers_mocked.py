@@ -82,12 +82,20 @@ async def test_embeddings_validate_shape_and_pooling():
         await CloudflareEmbeddingProvider(c, b, a).embed(["a"])
 
 
-async def test_vision_uses_documented_prompt_and_image_fields():
-    rec = Rec(env({"response": "{}"}))
+async def test_vision_uses_schema_verified_image_url_data_uri():
+    """Gemma 4 (verified via /ai/models/schema): OpenAI-style image_url part with a base64 data URI. The data URI
+    must survive outbound sanitisation byte-for-byte; the text instruction is still redacted."""
+    rec = Rec(env({"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]}))
     c, b, a = setup(rec)
-    await CloudflareVisionProvider(c, b, a).describe(b"\x89PNG", "image/png", "extract", max_tokens=100)
+    await CloudflareVisionProvider(c, b, a).describe(b"\x89PNG", "image/png", "extract; call 617-555-0123",
+                                                     max_tokens=100)
     body = rec.requests[0]
-    assert body["prompt"] == "extract" and body["image"] == [0x89, 0x50, 0x4E, 0x47]
+    parts = body["messages"][0]["content"]
+    assert parts[1] == {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw=="}}
+    assert "617-555-0123" not in parts[0]["text"]
+    assert body["max_completion_tokens"] == 100 and body["chat_template_kwargs"] == {"enable_thinking": False}
+    with pytest.raises(ValueError):
+        await CloudflareVisionProvider(c, b, a).describe(b"x", "image/gif", "extract", max_tokens=10)
 
 
 async def test_tool_calls_are_allow_listed_and_never_executed():
@@ -133,10 +141,10 @@ async def test_daily_quota_exhaustion_under_concurrency():
 
     async def one():
         # reported usage == reservation, so settlement keeps it and the shared daily limit is reached
-        c, b, a = setup(lambda r: env({"response": "x", "usage": {"prompt_tokens": 1, "completion_tokens": 1000}}),
-                        quota=q, daily=30)
+        c, b, a = setup(lambda r: env({"response": "x", "usage": {"prompt_tokens": 1, "completion_tokens": 868}}),
+                        quota=q, daily=30)  # 100 + REASONING_HEADROOM (768) tokens ≈ 23.7 neurons each
         try:
-            await CloudflareTextGenerationProvider(c, b, a).generate("s", "u", max_tokens=1000)
+            await CloudflareTextGenerationProvider(c, b, a).generate("s", "u", max_tokens=100)
             results.append("ok")
         except QuotaExhausted:
             results.append("refused")
@@ -191,3 +199,33 @@ async def test_model_saying_no_risk_does_not_override_rules():
                                            "can reserve the apartment for you."))
     r = await conversation.run(x, StubAnalyzer(), EngineContext(fixture=False))
     assert r.status.value == "HIGH_RISK" and r.model_status.value == "COMPLETED"
+
+
+async def test_real_gpt_oss_shape_null_content_truncated_is_failure_not_reasoning():
+    """Observed live 2026-12-10: content null + finish_reason length when reasoning used the budget. The reasoning
+    trace must never be returned as the answer."""
+    rec = Rec(env({"choices": [{"message": {"content": None, "reasoning": "secret chain"}, "finish_reason": "length"}],
+                   "usage": {"prompt_tokens": 78, "completion_tokens": 20, "neurons": 1.96}}))
+    c, b, a = setup(rec)
+    with pytest.raises(SourceFailed):
+        await CloudflareTextGenerationProvider(c, b, a).generate("s", "u", max_tokens=20)
+    assert rec.requests[0]["reasoning"] == {"effort": "low"} and rec.requests[0]["max_tokens"] == 20 + 768
+
+
+async def test_reported_neurons_are_used_for_settlement():
+    rec = Rec(env({"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}],
+                   "usage": {"prompt_tokens": 78, "completion_tokens": 20, "neurons": 1.9636}}))
+    c, b, a = setup(rec)
+    g = await CloudflareTextGenerationProvider(c, b, a).generate("s", "u", max_tokens=20)
+    assert g.text == "ok" and abs(g.usage.estimated_neurons - 1.9636) < 1e-9
+    assert a.calls[-1]["neurons_source"] == "reported"
+
+
+def test_sanitizer_data_uri_exemption_is_strict():
+    from app.security.outbound import sanitize_outbound
+
+    ok = "data:image/png;base64,iVBORw0KGgo="
+    assert sanitize_outbound({"url": ok}) == {"url": ok}
+    for bad in ["data:image/png;base64,abc 617-555-0123", "data:text/plain;base64,QUJD", "call 617-555-0123"]:
+        assert sanitize_outbound({"url": bad})["url"] != bad or "617-555-0123" not in bad
+    assert "617-555-0123" not in sanitize_outbound({"content": "data:image/png;base64,QQ== 617-555-0123"})["content"]

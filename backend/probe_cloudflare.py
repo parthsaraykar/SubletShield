@@ -1,7 +1,7 @@
 """Real Cloudflare Workers AI activation probes (SYNTHETIC, non-sensitive inputs only).
 
   cd backend && uv run python probe_cloudflare.py                # text, JSON, contextual, embeddings, tools
-  cd backend && uv run python probe_cloudflare.py --vision       # + vision (requires prior licence acceptance)
+  cd backend && uv run python probe_cloudflare.py --vision       # + Gemma 4 vision (Apache-2.0, no acceptance step)
   cd backend && uv run python probe_cloudflare.py --accept-llama-license   # sends {"prompt":"agree"} ONCE, only
                                                                            # after the owner types the confirmation
 

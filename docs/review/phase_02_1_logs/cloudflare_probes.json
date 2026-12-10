@@ -1,0 +1,453 @@
+{
+ "probes": {
+  "text_generation": {
+   "ok": true,
+   "seconds": 0.68,
+   "output": {
+    "text": "ready",
+    "usage": {
+     "model_id": "@cf/openai/gpt-oss-20b",
+     "input_tokens": 78,
+     "output_tokens": 32,
+     "estimated_neurons": 2.2909069061279297
+    }
+   }
+  },
+  "structured_json": {
+   "ok": true,
+   "seconds": 0.73,
+   "output": {
+    "text": "{\"ok\": true, \"n\": 3}",
+    "usage": {
+     "model_id": "@cf/openai/gpt-oss-20b",
+     "input_tokens": 83,
+     "output_tokens": 90,
+     "estimated_neurons": 3.963632345199585
+    }
+   }
+  },
+  "contextual_analysis": {
+   "ok": true,
+   "seconds": 4.61,
+   "output": {
+    "findings": [
+     {
+      "code": "GIFT_CARD_PAYMENT",
+      "turn_id": "t2",
+      "excerpt": "Buy two Apple gift cards and send me the codes on the back to hold it.",
+      "severity": "HIGH",
+      "context": "ASSERTED",
+      "legitimate_interpretation": null,
+      "verification_recommendation": "Ask for a video call to verify identity."
+     }
+    ],
+    "rejected": 0,
+    "complete": true
+   }
+  },
+  "embeddings": {
+   "ok": true,
+   "seconds": 0.19,
+   "output": {
+    "vectors": 1,
+    "dimensions": 384,
+    "first3": [
+     0.0315,
+     0.0262,
+     0.0689
+    ]
+   }
+  },
+  "native_function_calling": {
+   "ok": true,
+   "seconds": 0.55,
+   "output": [
+    {
+     "name": "get_guidance",
+     "arguments": {
+      "code": "GIFT_CARD_PAYMENT"
+     }
+    }
+   ]
+  },
+  "vision_extraction": {
+   "ok": true,
+   "seconds": 7.29,
+   "output": {
+    "text": "```json\n{\n  \"fields\": {\n    \"address\": {\n      \"value\": \"100 Demonstration Way, Boston, MA02115\",\n      \"source_text\": \"100 Demonstration Way, Boston, MA02115\"\n    },\n    \"unit\": null,\n    \"rent_usd_per_month\": {\n      \"value\": 2400,\n      \"source_text\": \"$2,400 / month\"\n    },\n    \"bedrooms\": {\n      \"value\": 2,\n      \"source_text\": \"2 bedrooms\"\n    },\n    \"rental_type\": null,\n    \"deposit_usd\": null,\n    \"lease_months\": null,\n    \"landlord_name\": {\n      \"value\": \"Jordan Sample\",\n      \"source",
+    "usage": {
+     "model_id": "@cf/google/gemma-4-26b-a4b-it",
+     "input_tokens": 725,
+     "output_tokens": 256,
+     "estimated_neurons": 13.57272720336914
+    }
+   }
+  }
+ },
+ "raw_calls": [
+  {
+   "model": "@cf/openai/gpt-oss-20b",
+   "ok": true,
+   "latency_ms": 676,
+   "result_shape": {
+    "id": "str",
+    "object": "str",
+    "created": "int",
+    "model": "str",
+    "choices": [
+     {
+      "index": "int",
+      "message": {
+       "role": "str",
+       "content": "str",
+       "refusal": "NoneType",
+       "annotations": "NoneType",
+       "audio": "NoneType",
+       "function_call": "NoneType",
+       "reasoning": "str",
+       "reasoning_content": "str"
+      },
+      "logprobs": "NoneType",
+      "finish_reason": "str",
+      "stop_reason": "NoneType",
+      "token_ids": "NoneType",
+      "routed_experts": "NoneType"
+     },
+     "len=1"
+    ],
+    "service_tier": "NoneType",
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int",
+     "prompt_tokens_details": {
+      "cached_tokens": "int"
+     },
+     "neurons": "float"
+    },
+    "prompt_logprobs": "NoneType",
+    "prompt_token_ids": "NoneType",
+    "prompt_text": "NoneType",
+    "kv_transfer_params": "NoneType",
+    "ec_transfer_params": "NoneType",
+    "metrics": "NoneType"
+   },
+   "usage": {
+    "prompt_tokens": 78,
+    "completion_tokens": 32,
+    "total_tokens": 110,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "neurons": 2.2909069061279297
+   }
+  },
+  {
+   "model": "@cf/openai/gpt-oss-20b",
+   "ok": true,
+   "latency_ms": 734,
+   "result_shape": {
+    "id": "str",
+    "object": "str",
+    "created": "int",
+    "model": "str",
+    "choices": [
+     {
+      "index": "int",
+      "message": {
+       "role": "str",
+       "content": "str",
+       "refusal": "NoneType",
+       "annotations": "NoneType",
+       "audio": "NoneType",
+       "function_call": "NoneType",
+       "reasoning": "str",
+       "reasoning_content": "str"
+      },
+      "logprobs": "NoneType",
+      "finish_reason": "str",
+      "stop_reason": "NoneType",
+      "token_ids": "NoneType",
+      "routed_experts": "NoneType"
+     },
+     "len=1"
+    ],
+    "service_tier": "NoneType",
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int",
+     "prompt_tokens_details": {
+      "cached_tokens": "int"
+     },
+     "neurons": "float"
+    },
+    "prompt_logprobs": "NoneType",
+    "prompt_token_ids": "NoneType",
+    "prompt_text": "NoneType",
+    "kv_transfer_params": "NoneType",
+    "ec_transfer_params": "NoneType",
+    "metrics": "NoneType"
+   },
+   "usage": {
+    "prompt_tokens": 83,
+    "completion_tokens": 90,
+    "total_tokens": 173,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "neurons": 3.963632345199585
+   }
+  },
+  {
+   "model": "@cf/openai/gpt-oss-20b",
+   "ok": true,
+   "latency_ms": 4610,
+   "result_shape": {
+    "id": "str",
+    "object": "str",
+    "created": "int",
+    "model": "str",
+    "choices": [
+     {
+      "index": "int",
+      "message": {
+       "role": "str",
+       "content": "str",
+       "refusal": "NoneType",
+       "annotations": "NoneType",
+       "audio": "NoneType",
+       "function_call": "NoneType",
+       "reasoning": "str",
+       "reasoning_content": "str"
+      },
+      "logprobs": "NoneType",
+      "finish_reason": "str",
+      "stop_reason": "NoneType",
+      "token_ids": "NoneType",
+      "routed_experts": "NoneType"
+     },
+     "len=1"
+    ],
+    "service_tier": "NoneType",
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int",
+     "prompt_tokens_details": {
+      "cached_tokens": "int"
+     },
+     "neurons": "float"
+    },
+    "prompt_logprobs": "NoneType",
+    "prompt_token_ids": "NoneType",
+    "prompt_text": "NoneType",
+    "kv_transfer_params": "NoneType",
+    "ec_transfer_params": "NoneType",
+    "metrics": "NoneType"
+   },
+   "usage": {
+    "prompt_tokens": 587,
+    "completion_tokens": 832,
+    "total_tokens": 1419,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "neurons": 33.36360168457031
+   }
+  },
+  {
+   "model": "@cf/baai/bge-small-en-v1.5",
+   "ok": true,
+   "latency_ms": 187,
+   "result_shape": {
+    "data": [
+     [
+      "float",
+      "len=384"
+     ],
+     "len=1"
+    ],
+    "shape": [
+     "int",
+     "len=2"
+    ],
+    "pooling": "str",
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int"
+    }
+   },
+   "usage": {
+    "prompt_tokens": 9,
+    "completion_tokens": 0,
+    "total_tokens": 9
+   }
+  },
+  {
+   "model": "@cf/openai/gpt-oss-20b",
+   "ok": true,
+   "latency_ms": 551,
+   "result_shape": {
+    "id": "str",
+    "object": "str",
+    "created": "int",
+    "model": "str",
+    "choices": [
+     {
+      "index": "int",
+      "message": {
+       "role": "str",
+       "content": "NoneType",
+       "refusal": "NoneType",
+       "annotations": "NoneType",
+       "audio": "NoneType",
+       "function_call": "NoneType",
+       "tool_calls": "list",
+       "reasoning": "str",
+       "reasoning_content": "str"
+      },
+      "logprobs": "NoneType",
+      "finish_reason": "str",
+      "stop_reason": "int",
+      "token_ids": "NoneType",
+      "routed_experts": "NoneType"
+     },
+     "len=1"
+    ],
+    "service_tier": "NoneType",
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int",
+     "prompt_tokens_details": {
+      "cached_tokens": "int"
+     },
+     "neurons": "float"
+    },
+    "prompt_logprobs": "NoneType",
+    "prompt_token_ids": "NoneType",
+    "prompt_text": "NoneType",
+    "kv_transfer_params": "NoneType",
+    "ec_transfer_params": "NoneType",
+    "metrics": "NoneType"
+   },
+   "usage": {
+    "prompt_tokens": 151,
+    "completion_tokens": 45,
+    "total_tokens": 196,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "neurons": 3.9727234840393066
+   }
+  },
+  {
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "ok": true,
+   "latency_ms": 7290,
+   "result_shape": {
+    "id": "str",
+    "object": "str",
+    "created": "int",
+    "model": "str",
+    "choices": [
+     {
+      "index": "int",
+      "message": {
+       "role": "str",
+       "content": "str"
+      },
+      "finish_reason": "str",
+      "logprobs": "NoneType"
+     },
+     "len=1"
+    ],
+    "usage": {
+     "prompt_tokens": "int",
+     "completion_tokens": "int",
+     "total_tokens": "int",
+     "prompt_tokens_details": {
+      "cached_tokens": "int"
+     },
+     "neurons": "float"
+    }
+   },
+   "usage": {
+    "prompt_tokens": 725,
+    "completion_tokens": 256,
+    "total_tokens": 981,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "neurons": 13.57272720336914
+   }
+  }
+ ],
+ "budget": {
+  "consumed_estimate": 57.18059162330628,
+  "reported": 57.163591623306274,
+  "unknown_kept": 0.017,
+  "calls": [
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "reserved_neurons_estimate": 21.709,
+    "settled": "reported",
+    "input_tokens": 78,
+    "output_tokens": 32,
+    "tokens_source": "reported",
+    "neurons_estimate": 2.2909069061279297,
+    "neurons_source": "reported"
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "reserved_neurons_estimate": 22.782,
+    "settled": "reported",
+    "input_tokens": 83,
+    "output_tokens": 90,
+    "tokens_source": "reported",
+    "neurons_estimate": 3.963632345199585,
+    "neurons_source": "reported"
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "reserved_neurons_estimate": 49.528,
+    "settled": "reported",
+    "input_tokens": 587,
+    "output_tokens": 832,
+    "tokens_source": "reported",
+    "neurons_estimate": 33.36360168457031,
+    "neurons_source": "reported"
+   },
+   {
+    "model": "@cf/baai/bge-small-en-v1.5",
+    "reserved_neurons_estimate": 0.017,
+    "settled": "unknown_kept_full",
+    "input_tokens_estimate": 9,
+    "neurons_estimate": 0.017
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "reserved_neurons_estimate": 27.891,
+    "settled": "reported",
+    "input_tokens": 151,
+    "output_tokens": 45,
+    "tokens_source": "reported",
+    "neurons_estimate": 3.9727234840393066,
+    "neurons_source": "reported"
+   },
+   {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "reserved_neurons_estimate": 31.791,
+    "settled": "reported",
+    "input_tokens": 725,
+    "output_tokens": 256,
+    "tokens_source": "reported",
+    "neurons_estimate": 13.57272720336914,
+    "neurons_source": "reported",
+    "image_tokens": "included in reported prompt_tokens; reservation assumed 1600"
+   }
+  ]
+ }
+}

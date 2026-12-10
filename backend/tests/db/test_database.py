@@ -490,3 +490,22 @@ def test_runtime_role_is_least_privilege(db, users):
                      "'p','DIRECT',now())"]:
             with pytest.raises(errors.InsufficientPrivilege):
                 conn.execute(stmt)
+
+
+def test_postgres_quota_adapter_accepts_float_amounts(db):
+    """Real providers pass float neuron amounts (psycopg binds them as double precision). Hosted activation found
+    reserve_quota(text, numeric, numeric) unresolvable for floats; the adapter must cast explicitly."""
+    import asyncio
+
+    from app.quota import PostgresQuota
+    q = PostgresQuota(f"host={HOST} port={PORT} dbname={db}")
+    key = f"global:float_{uuid.uuid4().hex[:6]}"
+
+    async def go():
+        r1 = await q.reserve(key, 6.946, 8000.0)
+        await q.settle(r1, 3.9727234840393066)
+        r2 = await q.reserve(key, 7996.5, 8000.0)  # 3.973 + 7996.5 > 8000 -> refused
+        await q.record_overage(r1, 0.5)
+        return r1, r2
+    r1, r2 = asyncio.run(go())
+    assert r1 is not None and r2 is None

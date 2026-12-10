@@ -13,6 +13,7 @@ request is unknown the full reservation is kept (no refund).
 Neuron figures are ESTIMATES computed from token counts and the published per-model rates; they are labelled as
 such wherever reported.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -29,6 +30,7 @@ log = logging.getLogger("subletshield.quota")
 NEURONS_PER_M = {
     "@cf/openai/gpt-oss-20b": (18182, 27273),
     "@cf/meta/llama-3.2-11b-vision-instruct": (4410, 61493),
+    "@cf/google/gemma-4-26b-a4b-it": (9091, 27273),
     "@cf/baai/bge-small-en-v1.5": (1841, 0),
 }
 GLOBAL_KEY = "global:workers_ai_neurons"
@@ -99,14 +101,16 @@ class PostgresQuota:
             return await cur.fetchone()
 
     async def reserve(self, key: str, amount: float, limit: float) -> str | None:
-        row = await self._call("select public.reserve_quota(%s, %s, %s)", (key, amount, limit))
+        row = await self._call("select public.reserve_quota(%s, %s::numeric, %s::numeric)", (key, amount, limit))
         return None if row is None or row[0] is None else str(row[0])
 
     async def settle(self, reservation_id: str, actual: float) -> None:
-        await self._call("select public.settle_quota(%s, %s)", (int(reservation_id), actual))
+        await self._call("select public.settle_quota(%s::bigint, %s::numeric)", (int(reservation_id), actual))
 
     async def record_overage(self, reservation_id: str, amount: float) -> None:
-        await self._call("select public.record_quota_overage_for_reservation(%s, %s)", (int(reservation_id), amount))
+        await self._call(
+            "select public.record_quota_overage_for_reservation(%s::bigint, %s::numeric)", (int(reservation_id), amount)
+        )
 
 
 @dataclass
@@ -149,8 +153,16 @@ class AnalysisBudget:
 
 
 class InferenceBudget:
-    def __init__(self, *, enabled: bool, backend: QuotaBackend | None, strict: bool, daily_limit: float,
-                 per_analysis_limit: float, max_concurrency: int):
+    def __init__(
+        self,
+        *,
+        enabled: bool,
+        backend: QuotaBackend | None,
+        strict: bool,
+        daily_limit: float,
+        per_analysis_limit: float,
+        max_concurrency: int,
+    ):
         self.enabled = enabled
         self.backend = backend
         self.strict = strict
@@ -196,8 +208,14 @@ class InferenceBudget:
             async with self._sem:
                 started = True  # from here on a billable request may have been sent
                 result, actual, usage = await call()
-            budget.calls.append({"model": model_id, "reserved_neurons_estimate": estimate,
-                                 "settled": "reported" if actual is not None else "unknown_kept_full", **usage})
+            budget.calls.append(
+                {
+                    "model": model_id,
+                    "reserved_neurons_estimate": estimate,
+                    "settled": "reported" if actual is not None else "unknown_kept_full",
+                    **usage,
+                }
+            )
             return result
         finally:
             if not started:

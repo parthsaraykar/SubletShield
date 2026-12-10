@@ -6,11 +6,15 @@ byte lists) are unchanged. Redaction is pattern-based and imperfect (see app/sec
 """
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from app.security.redaction import redact
 
 _IMAGE_KEYS = frozenset({"image"})  # the only field allowed to carry raw integer arrays (sanitized image bytes)
+# The only string allowed through unredacted: an OpenAI-style image_url data URI (built by the vision provider from
+# sanitize_image output, sent only with consent). Strict: known image MIME, pure base64 alphabet, nothing else.
+_DATA_URI = re.compile(r"data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}")
 
 
 def sanitize_outbound(obj: Any, key: str | None = None) -> Any:
@@ -20,6 +24,8 @@ def sanitize_outbound(obj: Any, key: str | None = None) -> Any:
     if isinstance(obj, bool) or obj is None or isinstance(obj, float):
         return obj
     if isinstance(obj, str):
+        if key == "url" and _DATA_URI.fullmatch(obj):
+            return obj
         return redact(obj).text
     if isinstance(obj, int):
         return "[NUMBER]" if len(str(abs(obj))) >= 7 else obj
