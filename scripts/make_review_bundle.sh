@@ -27,7 +27,8 @@ if find "$OUT" \( -name '.env' -o -name '.env.*' ! -name '.env.example' -o -name
      -o -name '__pycache__' -o -name '*.gguf' -o -name '*.safetensors' -o -name '*.pem' \) | grep -q .; then
   echo "forbidden files present in bundle" >&2; exit 1
 fi
-if grep -rIlE '(sk_live_[0-9a-zA-Z]{10,}|eyJhbGciOi[0-9A-Za-z_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|SUPABASE_SERVICE_ROLE_KEY=[^[:space:]]+|CLOUDFLARE_API_TOKEN=[^[:space:]]+)' "$OUT"; then
+if grep -rIlE '(sk_live_[0-9a-zA-Z]{10,}|eyJhbGciOi[0-9A-Za-z_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|SUPABASE_SERVICE_ROLE_KEY=[^[:space:]]+|CLOUDFLARE_API_TOKEN=[^[:space:]]+)' \
+     --exclude=make_review_bundle.sh "$OUT"; then  # the scanner's own patterns would self-match
   echo "possible secret found in bundle (see files above)" >&2; exit 1
 fi
 
