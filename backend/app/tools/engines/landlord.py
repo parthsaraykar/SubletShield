@@ -148,8 +148,11 @@ async def run(listing: ExtractedListing, prop: PropertyResult, ctx: EngineContex
                    "records. Ask them to explain and confirm with the owner independently.")
     elif steps.owner_confirmed_independently:
         status = CheckStatus.PASSED
-        summary = ("You confirmed this rental through an independent channel, and nothing in public records "
-                   "contradicts the landlord's stated role.")
+        compared = record is not None and record.owner_name is not None
+        summary = ("Based on your statement that you confirmed this rental with the owner or management through "
+                   "contact details you found yourself." +
+                   (" The ownership record we checked does not contradict the landlord's stated role."
+                    if compared else " Ownership records could not be compared."))
     else:
         status = CheckStatus.UNKNOWN
         summary = ("Authorization is not confirmed. " +

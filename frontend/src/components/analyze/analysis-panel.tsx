@@ -219,8 +219,9 @@ export function AnalysisPanel() {
           <CardHeader>
             <CardTitle>Check a listing</CardTitle>
             <CardDescription>
-              Limited preview: today only the conversation check analyses your input. Property records, rent
-              benchmarks and photo search are not connected yet and will show as “Not verified”. Fill in whatever
+              Limited preview: today only the conversation check and your own answers about the landlord are used.
+              Property records, rent benchmarks and photo search are not connected yet and will show as “Not
+              verified”. Fill in whatever
               you have — every field is optional.
             </CardDescription>
           </CardHeader>

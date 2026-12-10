@@ -103,6 +103,18 @@ class AnalysisReport(BaseModel):
     citations: list[Citation]
     input_summary: InputSummary
 
+    def for_storage(self) -> dict:
+        """Serialized form for persistence (saved reports). Removes verbatim conversation excerpts so stored
+        reports never contain the user's pasted messages (review finding M4). Signal codes, severities and
+        guidance remain."""
+        d = self.model_dump(mode="json")
+        for s in d["checks"]["conversation"]["signals"]:
+            s["excerpt"] = None
+        for check in d["checks"].values():
+            for e in check["evidence"]:
+                e["data"].pop("excerpt", None)
+        return d
+
     def all_evidence(self) -> list[EvidenceItem]:
         return [e for c in self.checks.all() for e in c.evidence]
 

@@ -25,25 +25,44 @@ SECURITY_HEADERS = [
 
 class SlidingWindowLimiter:
     """In-memory per-key limiter. Single-process only — adequate for one Render Free instance; a shared
-    store (Postgres quota tables) is required before scaling out."""
+    store (Postgres quota tables) is required before scaling out.
 
-    def __init__(self, limit: int, window_s: float = 60.0):
-        self.limit, self.window = limit, window_s
+    Memory is bounded (review M6): when the key count exceeds `max_keys`, keys whose newest hit is older than
+    the window are evicted; if still over the cap, the least-recently-seen keys are dropped. Eviction runs at
+    most once per `max_keys // 10` new keys, so it is amortised rather than per request."""
+
+    def __init__(self, limit: int, window_s: float = 60.0, max_keys: int = 50_000):
+        self.limit, self.window, self.max_keys = limit, window_s, max_keys
         self._hits: dict[str, deque[float]] = {}
         self._lock = Lock()
+        self._new_since_prune = 0
+
+    def _prune(self, now: float) -> None:
+        self._hits = {k: q for k, q in self._hits.items() if q and now - q[-1] < self.window}
+        if len(self._hits) > self.max_keys:
+            keep = sorted(self._hits.items(), key=lambda kv: kv[1][-1], reverse=True)[: self.max_keys]
+            self._hits = dict(keep)
+        self._new_since_prune = 0
 
     def allow(self, key: str, now: float | None = None) -> bool:
         now = time.monotonic() if now is None else now
         with self._lock:
-            q = self._hits.setdefault(key, deque())
+            q = self._hits.get(key)
+            if q is None:
+                q = self._hits[key] = deque()
+                self._new_since_prune += 1
+                if len(self._hits) > self.max_keys and self._new_since_prune >= max(1, self.max_keys // 10):
+                    self._prune(now)
+                    q = self._hits.setdefault(key, deque())
             while q and now - q[0] >= self.window:
                 q.popleft()
             if len(q) >= self.limit:
                 return False
             q.append(now)
-            if len(self._hits) > 50_000:  # bound memory
-                self._hits = {k: v for k, v in self._hits.items() if v}
             return True
+
+    def __len__(self) -> int:
+        return len(self._hits)
 
 
 class SecurityMiddleware:
@@ -57,9 +76,11 @@ class SecurityMiddleware:
 
     def _client_key(self, scope: Scope) -> str:
         if self.trust_xff:
+            # Use the RIGHTMOST address: it was appended by the trusted proxy (e.g. Render). The leftmost entries
+            # are client-controlled and trivially spoofable (review M6).
             for k, v in scope.get("headers", []):
                 if k == b"x-forwarded-for":
-                    return v.decode("latin-1").split(",")[0].strip()
+                    return v.decode("latin-1").split(",")[-1].strip() or "unknown"
         client = scope.get("client")
         return client[0] if client else "unknown"
 

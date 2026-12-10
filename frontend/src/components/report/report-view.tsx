@@ -106,7 +106,10 @@ function CheckCard({ check, citations }: { check: AnyCheck; citations: Map<strin
                       {e.is_fixture ? " · demo data" : ""}
                     </span>
                     <br />
-                    {e.summary}{" "}
+                    {e.summary}
+                    {typeof e.data?.excerpt === "string" && (
+                      <q className="mt-1 block text-muted-foreground italic">{e.data.excerpt}</q>
+                    )}{" "}
                     <span className="text-muted-foreground">— {c?.url ? <a className="underline" href={c.url} target="_blank" rel="noreferrer noopener">{e.source_name}</a> : e.source_name}</span>
                   </li>
                 );
@@ -168,8 +171,9 @@ export function ReportView({ report }: { report: AnalysisReport }) {
         <div role="note" className="rounded-lg border bg-muted/50 px-4 py-3 text-sm" data-testid="preview-banner">
           <p className="font-semibold">Limited preview</p>
           <p>
-            Public-record, rent and photo checks are not connected yet, so they show as “Not verified”. Only the
-            conversation check runs on your input today.
+            Public-record, rent and photo checks are not connected yet, so they show as “Not verified”. Today only
+            the conversation check and your own answers about the landlord are used — a landlord result marked
+            passed is based on your statement, not on records.
           </p>
         </div>
       )}

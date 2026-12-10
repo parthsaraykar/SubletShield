@@ -1,0 +1,34 @@
+[WebServer] INFO:     Started server process [12573]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8765 (Press CTRL+C to quit)
+[WebServer] 2026-12-10 11:47:13,663 INFO subletshield.access GET /health 200 16ms rid=e323b1bafcbc4644
+
+Running 10 tests using 1 worker
+
+  ✓   1 [desktop-chromium] › e2e/app.spec.ts:17:1 › landing page shows branding, five checks and disclaimers @mobile (1.3s)
+[WebServer] 2026-12-10 11:47:31,058 INFO subletshield.access GET /api/v1/demo-scenarios 200 42ms rid=0b7c3b1dedd94be6
+[WebServer] 2026-12-10 11:47:31,556 INFO subletshield.access POST /api/v1/analyses 200 33ms rid=3c080636ca344855
+  ✓   2 [desktop-chromium] › e2e/app.spec.ts:28:1 › high-risk demo renders the backend's report with demonstration labels @mobile (2.1s)
+[WebServer] 2026-12-10 11:47:33,222 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=5432b5da2b484efb
+[WebServer] 2026-12-10 11:47:33,487 INFO subletshield.access POST /api/v1/analyses 200 3ms rid=3b73e9f9311d49b5
+  ✓   3 [desktop-chromium] › e2e/app.spec.ts:44:1 › ambiguous demo shows unknown checks as 'Not verified' and caution (1.5s)
+[WebServer] 2026-12-10 11:47:34,802 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=cc1e5b2f8d1b4110
+[WebServer] 2026-12-10 11:47:35,141 INFO subletshield.access POST /api/v1/analyses 200 37ms rid=bbda9284378e46da
+  ✓   4 [desktop-chromium] › e2e/app.spec.ts:54:1 › low-risk demo passes checks without implying a guarantee (1.6s)
+[WebServer] 2026-12-10 11:47:36,301 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=f43885586ac641d6
+[WebServer] 2026-12-10 11:47:36,752 INFO subletshield.access POST /api/v1/analyses 200 4ms rid=1d897633486148a3
+  ✓   5 [desktop-chromium] › e2e/app.spec.ts:64:1 › limited-preview listing check runs the live path with no demo data (1.8s)
+[WebServer] 2026-12-10 11:47:38,189 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=e44271a1d0fd4efc
+[WebServer] 2026-12-10 11:47:38,582 INFO subletshield.access POST /api/v1/analyses 422 13ms rid=9624adb369d84aec
+  ✓   6 [desktop-chromium] › e2e/app.spec.ts:83:1 › backend validation errors are shown with field details (847ms)
+[WebServer] 2026-12-10 11:47:39,023 INFO subletshield.access GET /api/v1/demo-scenarios 200 2ms rid=9f0e617ac83c45e0
+  ✓   7 [desktop-chromium] › e2e/app.spec.ts:93:1 › client-side check: empty listing is not sent (797ms)
+[WebServer] 2026-12-10 11:47:39,747 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=eb6a5abfd5564750
+  ✓   8 [desktop-chromium] › e2e/app.spec.ts:101:1 › network failure shows a recoverable error (530ms)
+  ✓   9 [mobile-chromium] › e2e/app.spec.ts:17:1 › landing page shows branding, five checks and disclaimers @mobile (1.4s)
+[WebServer] 2026-12-10 11:47:42,955 INFO subletshield.access GET /api/v1/demo-scenarios 200 1ms rid=a3741ae83c794c72
+[WebServer] 2026-12-10 11:47:43,281 INFO subletshield.access POST /api/v1/analyses 200 18ms rid=e71e14ca260342b3
+  ✓  10 [mobile-chromium] › e2e/app.spec.ts:28:1 › high-risk demo renders the backend's report with demonstration labels @mobile (2.8s)
+
+  10 passed (36.0s)

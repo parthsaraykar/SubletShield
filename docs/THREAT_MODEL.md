@@ -1,0 +1,39 @@
+# Threat Model (Phase 1, pre-deployment)
+
+Scope: browser → static frontend → FastAPI backend → (future) Supabase, Workers AI, public data APIs.
+Method: STRIDE per trust boundary (see `ARCHITECTURE.md` §6). Status: **M** mitigated in code and tested,
+**P** partially mitigated, **O** open (planned). Re-review before any public deployment.
+
+## Assets
+Users' pasted conversations and listing details (may contain PII); saved reports; research data; secrets
+(service-role key, Cloudflare token); free-tier quota (availability = money); integrity of verdicts (a false
+"checks passed" can cost a student their deposit); reputation of named people in reports.
+
+## Threats and mitigations
+
+| ID | Threat | Mitigation | Status | Evidence |
+|---|---|---|---|---|
+| T-FR1 | **False reassurance**: missing/failed evidence presented as passed | Schema invariants I1–I6; UNKNOWN on every failure; CHECKS_PASSED needs all critical checks PASSED; report-level re-validation | M | `test_schemas.py`, 2,000-combination test, `test_failed_tools_never_pass` |
+| T-FR2 | Owner impersonation via names copied from public records | Name match evidences only `ROLE_CONSISTENT_WITH_RECORDS`; landlord PASS requires independent confirmation | M | `test_owner_impersonation_name_match_not_trusted` |
+| T-FX | Fixture data leaking into real results / fictional records attached to real addresses | Per-request `demo_scenario`; scenario supplies inputs; request with both → 422; fixture sources refuse foreign addresses; LIVE validator rejects `is_fixture` | M | `test_scenarios_and_isolation.py`, `test_demo_plus_listing_rejected_with_envelope` |
+| T-INJ | Prompt injection in pasted messages / screenshots / retrieved docs | Phase 1: no LLM; text only pattern-matched. Phase 2: delimit untrusted content, no tool execution from content, output schema validation, LLM cannot change verdict | M (P1) / O (P2) | `test_prompt_injection_text_is_treated_as_data` |
+| T-SSRF | Listing URL used to reach internal services | Phase 1 never fetches; syntactic validation rejects non-http(s), credentials, non-default ports, localhost/internal names, private/reserved IP literals incl. IPv4-mapped IPv6 and numeric forms | P | `test_unsafe_urls_rejected` (25 cases). **Open:** DNS-resolution and per-redirect checks required before any fetcher exists |
+| T-DOS1 | Large bodies / slowloris-style chunked bodies | 64 KiB limit on declared and chunked bodies | M | `test_body_size_limit_declared_and_chunked` |
+| T-DOS2 | Request flooding / quota drain | Per-IP sliding window on analyses; atomic daily quotas in DB | P | `test_rate_limit…`; in-memory limiter is single-instance and IP-based (shared NATs, spoofable `X-Forwarded-For` unless `trust_forwarded_for` is enabled only behind Render's proxy) |
+| T-ID | Cross-user data access | RLS owner policies; child access via parent ownership; column-limited updates; composite FK | M (local) | 26 DB tests incl. anon/cross-user/child-table; **hosted verification open** |
+| T-PRIV1 | Sensitive data in logs | Access log records method, path, status, duration, request id only; validation errors list field names, not values | M | `test_validation_errors_do_not_echo_values`; e2e server logs |
+| T-PRIV2 | Over-retention of private conversations | Anonymous analyses not stored; saved reports require consent (DB CHECK); `input_summary` excludes messages; 90-day expiry | M (schema) | DB constraint tests |
+| T-PRIV3 | PII sent to AI provider | Redaction before inference; provider states no training on customer content | O | Phase 2 |
+| T-PRIV4 | Image metadata (GPS/EXIF) | Re-encode images before storage/inference; magic-byte validation | P | `uploads.py` (contract only) |
+| T-SEC1 | Secret exposure | No secrets in Phase 1; `.env*` ignored (`.env.example` allowed, verified); service role never in frontend (static build only reads `NEXT_PUBLIC_API_BASE_URL`) | M | `git check-ignore`; build inspection |
+| T-XSS | Rendering attacker-controlled text (excerpts, titles) | React escapes text; no `dangerouslySetInnerHTML`; external links `rel="noreferrer noopener"`; API returns strict CSP `default-src 'none'` | M | code review |
+| T-CORS | Third-party sites calling the API with user context | Explicit origin allow-list, no credentials, GET/POST only | M | `test_cors_allow_list` |
+| T-DEF | Defamation: report reads as accusation against a named person | Verdict text framed as risk assessment; explicit "not an accusation" copy; owner names only for the queried parcel | P | content tests in `test_scenario_expected_outcome` |
+| T-SUP | Malicious dependency | Lockfiles committed (`uv.lock`, `package-lock.json`); reviewed new package `cn` (shadcn-maintained, no deps, no install scripts); no packages with install scripts found (`npm query`) | P | M05 log; CI dependency audit open |
+| T-ERR | Information disclosure via errors | Generic 500 handler; sanitized provider messages; no stack traces | M | `test_property_source_failures_become_unknown` |
+
+## Residual risks requiring owner decisions
+1. Public beta abuse: IP rate limits are weak against distributed abuse; consider Cloudflare Turnstile (free) in
+   Phase 2.
+2. Hosted Supabase configuration must be verified with real JWTs before storing any user data.
+3. Legal review of report language before public launch (named landlords).

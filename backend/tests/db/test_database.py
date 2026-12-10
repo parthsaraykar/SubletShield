@@ -160,20 +160,17 @@ def test_anon_reads_public_reference_data_but_cannot_write(db):
 
 # ---- authenticated: own vs cross-user ------------------------------------------------------------------
 
-def test_owner_crud_and_cross_user_isolation(db, users):
+def test_owner_read_delete_and_cross_user_isolation(db, users):
     a, b = users
-    with as_role(db, "authenticated", a) as ca, as_role(db, "authenticated", b) as cb:
-        aid = _insert_analysis(ca, a)
+    with as_role(db, "service_role") as svc, as_role(db, "authenticated", a) as ca, \
+            as_role(db, "authenticated", b) as cb:
+        aid = _insert_analysis(svc, a)  # reports are written by the backend (service role)
         assert ca.execute("select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 1
         # B cannot see, update or delete A's analysis
         assert cb.execute("select count(*) from public.analyses where id=%s", (aid,)).fetchone()[0] == 0
-        assert cb.execute("update public.analyses set research_use_consent=true where id=%s", (aid,)).rowcount == 0
+        assert cb.execute("update public.analyses set research_use_consent=false where id=%s", (aid,)).rowcount == 0
         assert cb.execute("delete from public.analyses where id=%s", (aid,)).rowcount == 0
-        # B cannot create an analysis owned by A
-        with pytest.raises(errors.InsufficientPrivilege):  # RLS WITH CHECK violation
-            _insert_analysis(cb, a)
         # Only the consent column is updatable, and only by the owner
-        assert ca.execute("update public.analyses set research_use_consent=true where id=%s", (aid,)).rowcount == 1
         with pytest.raises(errors.InsufficientPrivilege):
             ca.execute("update public.analyses set verdict='CHECKS_PASSED' where id=%s", (aid,))
         # B cannot read or edit A's profile
@@ -183,33 +180,88 @@ def test_owner_crud_and_cross_user_isolation(db, users):
         assert ca.execute("delete from public.analyses where id=%s", (aid,)).rowcount == 1
 
 
+def test_clients_cannot_write_reports_results_or_evidence(db, users):
+    """Review M5: clients must not forge verdicts, evidence or retention dates — even for their own rows."""
+    a, _ = users
+    with as_role(db, "service_role") as svc, as_role(db, "authenticated", a) as ca:
+        aid = _insert_analysis(svc, a)
+        vr = _insert_result(svc, aid)
+        with pytest.raises(errors.InsufficientPrivilege):
+            _insert_analysis(ca, a)
+        with pytest.raises(errors.InsufficientPrivilege):
+            _insert_result(ca, aid, "RENT")
+        with pytest.raises(errors.InsufficientPrivilege):
+            _insert_evidence(ca, aid, vr, "e-forged")
+        with pytest.raises(errors.InsufficientPrivilege):
+            ca.execute("update public.analyses set expires_at='9999-01-01' where id=%s", (aid,))
+
+
+def test_research_consent_requires_profile_consent(db, users):
+    a, _ = users
+    with as_role(db, "service_role") as svc, as_role(db, "authenticated", a) as ca:
+        aid = _insert_analysis(svc, a)
+        with pytest.raises(errors.InsufficientPrivilege):  # RLS WITH CHECK
+            ca.execute("update public.analyses set research_use_consent=true where id=%s", (aid,))
+        ca.execute("update public.profiles set research_consent=true, research_consent_at=now() where id=%s", (a,))
+        assert ca.execute("update public.analyses set research_use_consent=true where id=%s", (aid,)).rowcount == 1
+        ca.execute("update public.profiles set research_consent=false, research_consent_at=null where id=%s", (a,))
+
+
 def test_child_tables_follow_parent_ownership(db, users):
     a, b = users
-    with as_role(db, "authenticated", a) as ca, as_role(db, "authenticated", b) as cb:
-        aid = _insert_analysis(ca, a)
-        vr = _insert_result(ca, aid)
-        _insert_evidence(ca, aid, vr)
+    with as_role(db, "service_role") as svc, as_role(db, "authenticated", a) as ca, \
+            as_role(db, "authenticated", b) as cb:
+        aid = _insert_analysis(svc, a)
+        vr = _insert_result(svc, aid)
+        _insert_evidence(svc, aid, vr)
         assert ca.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 1
-        # B sees nothing and cannot attach rows to A's analysis
+        assert ca.execute("select count(*) from public.verification_results where analysis_id=%s",
+                          (aid,)).fetchone()[0] == 1
+        # B sees nothing and cannot delete A's rows
         assert cb.execute("select count(*) from public.verification_results where analysis_id=%s", (aid,)).fetchone()[0] == 0
         assert cb.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 0
-        with pytest.raises(errors.InsufficientPrivilege):
-            _insert_result(cb, aid, "RENT")
-        with pytest.raises(errors.InsufficientPrivilege):
-            _insert_evidence(cb, aid, vr, "e-2")
         assert cb.execute("delete from public.evidence where analysis_id=%s", (aid,)).rowcount == 0
+        assert cb.execute("delete from public.verification_results where analysis_id=%s", (aid,)).rowcount == 0
         # cascading delete by owner
         ca.execute("delete from public.analyses where id=%s", (aid,))
-        assert ca.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 0
+        assert svc.execute("select count(*) from public.evidence where analysis_id=%s", (aid,)).fetchone()[0] == 0
 
 
 def test_evidence_cannot_point_to_another_analysis_result(db, users):
     a, _ = users
-    with as_role(db, "authenticated", a) as ca:
-        a1, a2 = _insert_analysis(ca, a), _insert_analysis(ca, a)
-        vr2 = _insert_result(ca, a2)
+    with as_role(db, "service_role") as svc:
+        a1, a2 = _insert_analysis(svc, a), _insert_analysis(svc, a)
+        vr2 = _insert_result(svc, a2)
         with pytest.raises(errors.ForeignKeyViolation):
-            _insert_evidence(ca, a1, vr2)
+            _insert_evidence(svc, a1, vr2)
+
+
+def test_client_privileges_match_allowlist(db):
+    """Guards against Supabase's permissive default privileges leaking into this or future migrations."""
+    allowed = {
+        ("anon", "rent_benchmarks", "SELECT"), ("anon", "knowledge_documents", "SELECT"),
+        ("anon", "knowledge_chunks", "SELECT"),
+        ("authenticated", "rent_benchmarks", "SELECT"), ("authenticated", "knowledge_documents", "SELECT"),
+        ("authenticated", "knowledge_chunks", "SELECT"),
+        ("authenticated", "profiles", "SELECT"), ("authenticated", "profiles", "INSERT"),
+        ("authenticated", "analyses", "SELECT"), ("authenticated", "analyses", "DELETE"),
+        ("authenticated", "verification_results", "SELECT"), ("authenticated", "verification_results", "DELETE"),
+        ("authenticated", "evidence", "SELECT"), ("authenticated", "evidence", "DELETE"),
+        ("authenticated", "user_feedback", "SELECT"), ("authenticated", "user_feedback", "INSERT"),
+    }
+    with _admin(db) as c:
+        table_grants = set(c.execute(
+            "select grantee, table_name, privilege_type from information_schema.role_table_grants "
+            "where table_schema='public' and grantee in ('anon','authenticated')").fetchall())
+        column_updates = set(c.execute(
+            "select grantee, table_name, column_name from information_schema.column_privileges "
+            "where table_schema='public' and grantee in ('anon','authenticated') and privilege_type='UPDATE'"
+        ).fetchall())
+    assert table_grants == allowed
+    assert column_updates == {("authenticated", "profiles", "display_name"),
+                              ("authenticated", "profiles", "research_consent"),
+                              ("authenticated", "profiles", "research_consent_at"),
+                              ("authenticated", "analyses", "research_use_consent")}
 
 
 def test_authenticated_without_subject_sees_nothing(db, users):
@@ -232,6 +284,7 @@ def test_authenticated_cannot_touch_internal_tables_or_functions(db, users):
 
 @pytest.mark.parametrize("cols,vals,err", [
     ("verdict", "'SAFE'", errors.CheckViolation),
+    ("expires_at", "now() + interval '400 days'", errors.CheckViolation),
     ("saved_with_consent", "false", errors.CheckViolation),
     ("mode", "'FIXTURE'", errors.CheckViolation),  # fixture without demo_scenario
 ])

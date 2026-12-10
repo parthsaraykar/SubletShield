@@ -120,6 +120,8 @@ class FixtureRentSource(_FixtureBase):
 
     async def benchmark(self, zip_code: str, rental_type: RentalType, bedrooms: int | None
                         ) -> tuple[RentBenchmark | None, Citation | None]:
+        if self._addr is None or zip_code != self._addr.zip_code:
+            raise SourceFailed("fixture rent source queried outside its scenario")
         o = self.scenario.rent_benchmark
         if o.outcome not in ("FOUND", "NONE"):
             await _fail(o.outcome)

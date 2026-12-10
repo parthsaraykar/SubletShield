@@ -12,6 +12,7 @@ validated address, and re-validate on every redirect hop (see docs/THREAT_MODEL.
 from __future__ import annotations
 
 import ipaddress
+import re
 from urllib.parse import urlsplit
 
 ALLOWED_SCHEMES = frozenset({"http", "https"})
@@ -64,6 +65,13 @@ def validate_listing_url(url: str) -> str:
     host = (parts.hostname or "").rstrip(".").lower()
     if not host:
         raise UnsafeURLError("URL has no host.")
+    # Only plain ASCII hostnames / IP literals. Rejects IDNA tricks such as full-width dots
+    # ("127\uff0e0.0.1" -> 127.0.0.1 after IDNA), homoglyph domains and percent-encoded hosts (review M1).
+    if ":" in host:
+        if not re.fullmatch(r"[0-9a-f:.]+", host):
+            raise UnsafeURLError("Invalid IPv6 host.")
+    elif not re.fullmatch(r"[a-z0-9.-]+", host) or ".." in host:
+        raise UnsafeURLError("Only plain ASCII hostnames are accepted.")
     if host in _BLOCKED_HOSTS or host.endswith(_BLOCKED_HOST_SUFFIXES):
         raise UnsafeURLError("Internal hostnames are not accepted.")
     ip = _parse_ip_literal(host)

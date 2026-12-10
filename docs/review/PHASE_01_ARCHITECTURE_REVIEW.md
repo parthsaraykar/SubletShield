@@ -1,0 +1,18 @@
+# Phase 1 — Independent Architecture Review (recorded 2026-12-10)
+
+Reviewer: ChatGPT (independent), via the project owner. Input: the Phase 1 plan
+(`~/.claude/plans/git-init-snoopy-pizza.md` at the time; its content is summarized in docs/ARCHITECTURE.md and
+docs/DECISION_LOG.md). **Verdict: APPROVED WITH CORRECTIONS.** A second message approved the revised plan.
+
+| # | Mandatory correction (summary) | How it was addressed | Evidence |
+|---|---|---|---|
+| 1 | CHECKS_PASSED must not rest on an aggregate completeness threshold; critical vs optional checks; separate availability, relevance, quality, status, severity, applicability; UNKNOWN ≠ NOT_APPLICABLE; careful completeness denominator; name match ≠ identity/authorization; PASSED needs relevant evidence for its own claim; tests | Separate fields in schemas; criticality policy (D-07); rule CA-4 independent of CA-5; invariants I1–I6; landlord primary claim = independent confirmation (D-06); denominator = applicable checks, NOT_APPLICABLE only by declaration (D-08) | `test_schemas.py`, `test_risk_engine.py` (incl. `test_high_completeness_cannot_compensate_for_unverified_authorization`, 2,000 combinations), `test_engines.py` |
+| 2 | Fixtures explicitly selected; no fictional record on a real address; scenario inputs auto-populated; no fixture evidence in live; unmistakable labels; live fails closed; no incomplete live CHECKS_PASSED | Per-request `demo_scenario` (D-09); request with both → 422; fixture sources refuse foreign addresses; report validator; DEMONSTRATION banner in UI, notice in API, "DEMO-" in download filename | `test_scenarios_and_isolation.py`, `test_api.py`, e2e |
+| 3 | DB: real non-superuser roles; no RLS bypass; SELECT/INSERT/UPDATE/DELETE; anon; cross-user; child tables; internal tables server-only; GRANT/REVOKE; function privileges; search_path; concurrent quota; class-appropriate policies; isolated uniquely named test DB; shim ≠ hosted Supabase | Authenticator + SET ROLE pattern; three access classes; explicit grants; SECURITY INVOKER + `search_path=''`; unique `subletshield_test_<hex>` with prefix check before DROP; only self-created roles dropped; documented hosted gap | `backend/tests/db/test_database.py` (26 tests) + 2 mutation checks; `DATABASE_DESIGN.md` §7 |
+| 4 | Exact vector search; defer HNSW | No ANN index; test asserts absence | D-12, `test_exact_vector_search_without_ann_index` |
+| 5 | Static export; Playwright against served `out/` + FastAPI; configurable backend URL; errors/unknown/demo labels displayed; `.env.example` not ignored | `serve out` + uvicorn in Playwright `webServer`; `NEXT_PUBLIC_API_BASE_URL`; e2e covers each; `git check-ignore` verified | `frontend/playwright.config.ts`, `e2e/app.spec.ts` |
+| 6 | Resource limits; no models; Chromium only; disk before/after; no deletions | No models/ML libs; Chromium only; disk recorded M01 and M09; nothing of the owner's deleted (npm cache left untouched, D-17) | progress report |
+| 7 | Preserve probe outputs with IDs, URLs, timestamps, update dates, schema, licence, samples, limitations; metadata vs record queries; RentSmart only for conditions; ZORI not a bedroom comparable; HUD files as fallback; no credential requests | `data/manifests/probes/*.json`; `DATA_SOURCE_FEASIBILITY.md` | M02 |
+| 8 | Research integrity: separate test categories; no accuracy claims | Category vocabulary in progress report and EVALUATION_PLAN §2 | `research/*` |
+| 9 | Continuous documentation | MASTER_PROGRESS_REPORT updated per milestone; this file | — |
+| 10 | Completion requirements incl. sanitized ZIP bundle | `scripts/make_review_bundle.sh` | M10 |

@@ -46,3 +46,21 @@ def test_image_validation_by_magic_bytes():
         validate_image(b"\xff\xd8\xff" + b"0" * (5 * 1024 * 1024))
     with pytest.raises(UploadRejected):
         validate_image_batch([b"\xff\xd8\xff"] * 7)
+
+
+def test_rate_limiter_memory_is_bounded():
+    """Review M6: many distinct keys must not grow memory without bound."""
+    lim = SlidingWindowLimiter(limit=5, window_s=60, max_keys=100)
+    for i in range(1000):
+        lim.allow(f"k{i}", now=float(i))  # each key seen once
+    assert len(lim) <= 200  # pruned well below 1000 (cap + amortisation slack)
+
+
+def test_forwarded_for_uses_rightmost_address():
+    from app.security.middleware import SecurityMiddleware
+    mw = SecurityMiddleware(None, max_body_bytes=1, limiter=SlidingWindowLimiter(1), rate_limited_paths=(),
+                            trust_forwarded_for=True)
+    scope = {"headers": [(b"x-forwarded-for", b"1.2.3.4, 9.9.9.9")], "client": ("10.0.0.1", 1)}
+    assert mw._client_key(scope) == "9.9.9.9"
+    mw.trust_xff = False
+    assert mw._client_key(scope) == "10.0.0.1"

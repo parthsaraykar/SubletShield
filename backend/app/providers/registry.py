@@ -12,6 +12,7 @@ from app.providers.fixtures import (
 )
 from app.providers.live import UnconfiguredImageSource, UnconfiguredPropertySource, UnconfiguredRentSource
 from app.schemas.enums import AnalysisMode
+from app.tools.engines import conversation
 
 
 def live_providers() -> ProviderSet:
@@ -30,6 +31,6 @@ def provider_status() -> dict[str, str]:
         "property_records": live.property_source.name,
         "rent_benchmarks": live.rent_source.name,
         "image_search": live.image_source.name,
-        "conversation_analysis": "deterministic-rules-v1 (local, no external calls)",
+        "conversation_analysis": f"{conversation.ANALYZER} (local, no external calls)",
         "ai_models": "not configured (Phase 2: Cloudflare Workers AI)",
     }

@@ -1,0 +1,16 @@
+# API smoke test 2026-12-10T16:48:01Z
+GET /health
+{"status":"ok"}
+GET /ready
+{"status":"ready","version":"0.1.0-phase1","ruleset_version":"2026.12-p1.0","demo_scenarios_enabled":true,"providers":{"property_records":"live:property-records (not configured)","rent_benchmarks":"live:rent-benchmarks (not configured)","image_search":"live:image-search (not configured)","conversation_analysis":"deterministic-rules-v1 (local, no external calls)","ai_models":"not configured (Phase 2: Cloudflare Workers AI)"}}
+POST demo low_risk_verified
+FIXTURE CHECKS_PASSED {'property': 'PASSED', 'landlord': 'PASSED', 'rent': 'PASSED', 'image': 'PASSED', 'conversation': 'PASSED'} ['CP-1']
+POST demo high_risk_payment_scam
+FIXTURE LIKELY_SCAM {'property': 'PASSED', 'landlord': 'WARNING', 'rent': 'HIGH_RISK', 'image': 'HIGH_RISK', 'conversation': 'HIGH_RISK'} ['LS-1', 'LS-2', 'LS-3', 'CA-1', 'CA-2', 'CA-3', 'CA-4']
+POST demo ambiguous_incomplete
+FIXTURE CAUTION {'property': 'PASSED', 'landlord': 'UNKNOWN', 'rent': 'UNKNOWN', 'image': 'UNKNOWN', 'conversation': 'WARNING'} ['CA-2', 'CA-3', 'CA-4', 'CA-5']
+POST live listing
+LIVE LIKELY_SCAM {'property': 'UNKNOWN', 'landlord': 'UNKNOWN', 'rent': 'UNKNOWN', 'image': 'UNKNOWN', 'conversation': 'HIGH_RISK'}
+POST both (expect 422)
+{"error":{"code":"validation_error","message":"Some fields are invalid.","request_id":"61fdf11b91064668","fields":[{"field":"","message":"Value error, Provide either demo_scenario or listing, not both. Demonstration scenarios use their own pre-defined inputs."}]}} HTTP 422
+(note added afterwards: the "deterministic-rules-v1" label above was stale — the analyzer was already v2; the label is now derived from the code constant. Output above is unedited.)

@@ -26,9 +26,21 @@ GENERAL_LIMITATIONS = [
 
 def explanation(verdict: RiskVerdict, fired: list[FiredRule], checks: Checks) -> str:
     if verdict == RiskVerdict.CHECKS_PASSED:
-        return ("The checks that could be run did not find warning signs: the property appears in public records, "
-                "the landlord's authorization was confirmed through an independent channel, and the conversation "
-                "showed no known scam patterns. This is not a guarantee — keep following the safety steps below.")
+        found: list[str] = []
+        if checks.property.status == CheckStatus.PASSED:
+            found.append("the address matches a public property record")
+        if checks.landlord.status == CheckStatus.PASSED:
+            found.append("you reported confirming the rental with the owner or management independently")
+        conv = checks.conversation.status
+        if conv == CheckStatus.PASSED:
+            found.append("the messages you provided showed no known scam patterns")
+        elif conv == CheckStatus.NOT_APPLICABLE:
+            found.append("there is no conversation to check yet because you have not contacted the landlord")
+        text = "The checks that could be run did not find warning signs: " + "; ".join(found) + "."
+        not_checked = [c.title.lower() for c in checks.all() if c.status == CheckStatus.UNKNOWN]
+        if not_checked:
+            text += " Not checked: " + ", ".join(not_checked) + "."
+        return text + " This is not a guarantee — keep following the safety steps below."
     reasons = [f.description for f in fired if f.effect == verdict]
     concerns = [f"{c.title}: {c.summary}" for c in checks.all()
                 if c.status in (CheckStatus.HIGH_RISK, CheckStatus.WARNING)]

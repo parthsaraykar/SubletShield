@@ -21,6 +21,7 @@ from app.schemas.enums import (
 )
 from app.schemas.evidence import RiskIndicator
 from app.schemas.listing import ExtractedListing
+from app.tools.address import normalize_address, same_location
 from app.tools.engines.common import EngineContext, EvidenceBuilder, availability_for_error
 
 TITLE = "Property verification"
@@ -65,6 +66,15 @@ async def run(listing: ExtractedListing, source: PropertyRecordsSource, ctx: Eng
             limitations=["Address matching is best-effort; unusual formats may fail to match."])
 
     rec = lookup.record
+    # Cross-check: the returned record must be the same building (same number + street, ZIP if both known).
+    # A mismatched record is treated as "not verified", never as a pass (review LOW finding).
+    if not same_location(normalize_address(rec.address, rec.zip_code), addr):
+        return PropertyResult(
+            status=CheckStatus.UNKNOWN, availability=EvidenceAvailability.SOURCE_NO_MATCH, title=TITLE,
+            summary="The records search returned a property that does not exactly match this address, so the "
+                    "address could not be verified.",
+            missing_information=["An exact match for this address in public property records"],
+            limitations=["Address matching is best-effort; unusual formats may fail to match."])
     ev.add(ClaimType.PROPERTY_EXISTS, EvidenceStance.SUPPORTS, EvidenceRelevance.DIRECT,
            EvidenceQuality.OFFICIAL_RECORD,
            f"Public record found: parcel {rec.parcel_id}, {rec.address} ({rec.land_use or 'use not listed'}).",
@@ -97,4 +107,6 @@ async def run(listing: ExtractedListing, source: PropertyRecordsSource, ctx: Eng
     return PropertyResult(
         status=status, availability=EvidenceAvailability.AVAILABLE, title=TITLE, summary=summary,
         evidence=ev.items, indicators=indicators, matched_record=rec, housing_issues=list(lookup.housing_issues),
-        limitations=[_REAL_ADDRESS_LIMITATION])
+        limitations=[_REAL_ADDRESS_LIMITATION] + ([] if addr.parse_complete else
+                                                  ["No ZIP code was given, so a same-named street elsewhere in "
+                                                   "Boston cannot be ruled out."]))

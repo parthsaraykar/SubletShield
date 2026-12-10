@@ -219,9 +219,12 @@ async def conv(text=None, **kw):
 
 
 async def test_conversation_negation_is_respected():
+    # Negated mentions do not raise HIGH signals. Since review finding C1 they are also never silently
+    # dropped: the check becomes UNKNOWN (not PASSED) with an UNCLEAR_PAYMENT_MENTION note.
     r = await conv("We never accept gift cards or crypto. You can tour the apartment on Saturday and sign the "
                    "lease at our office.")
-    assert r.status == CheckStatus.PASSED, [s.code for s in r.signals]
+    assert r.status == CheckStatus.UNKNOWN, [s.code for s in r.signals]
+    assert not any(s.severity.value == "HIGH" for s in r.signals)
 
 
 async def test_conversation_context_combination_rule():
@@ -260,4 +263,8 @@ async def test_structured_payment_requests():
     assert r2.status == CheckStatus.WARNING
     r3 = await conv(None, payment_requests=[{"method": "VENMO", "purpose": "FIRST_MONTH",
                                              "requested_before_viewing": False}])
-    assert r3.status == CheckStatus.PASSED
+    assert r3.status == CheckStatus.UNKNOWN  # no conversation text => never PASSED (review finding H1)
+    r4 = await conv("Great meeting you at the apartment. I'll send the lease to review; first month by Venmo after "
+                    "we both sign.", payment_requests=[{"method": "VENMO", "purpose": "FIRST_MONTH",
+                                                        "requested_before_viewing": False}])
+    assert r4.status == CheckStatus.PASSED
