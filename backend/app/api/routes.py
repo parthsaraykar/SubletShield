@@ -1,4 +1,5 @@
 """HTTP routes: health, readiness, demo scenario listing and analysis creation."""
+
 from __future__ import annotations
 
 import asyncio
@@ -7,11 +8,18 @@ from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from app.agents.assistant import AssistantAnswer, AssistantRequest, answer_question
 from app.agents.pipeline import run_analysis
 from app.config import APP_VERSION, get_settings
 from app.extraction import ExtractionDraft, extract_from_images
 from app.providers.fixtures import load_scenarios
-from app.providers.registry import fixture_providers, live_providers, provider_status, vision_provider
+from app.providers.registry import (
+    assistant_providers,
+    fixture_providers,
+    live_providers,
+    provider_status,
+    vision_provider,
+)
 from app.risk.engine import RULESET_VERSION
 from app.schemas.report import (
     AnalysisReport,
@@ -27,9 +35,15 @@ router = APIRouter()
 # Explicit descriptions: FastAPI otherwise uses http.HTTPStatus phrases, which differ between Python versions
 # (e.g. 413 "Request Entity Too Large" vs "Content Too Large"; 422 "Unprocessable Entity" vs "Unprocessable
 # Content"), making the committed OpenAPI file runtime-dependent (external review finding).
-_ERROR_DESCRIPTIONS = {400: "Bad request", 404: "Unknown demo scenario or path", 413: "Request body too large",
-                       422: "Validation error", 429: "Rate limited", 500: "Internal error",
-                       504: "Analysis deadline exceeded"}
+_ERROR_DESCRIPTIONS = {
+    400: "Bad request",
+    404: "Unknown demo scenario or path",
+    413: "Request body too large",
+    422: "Validation error",
+    429: "Rate limited",
+    500: "Internal error",
+    504: "Analysis deadline exceeded",
+}
 _ERRORS = {code: {"model": ErrorResponse, "description": d} for code, d in _ERROR_DESCRIPTIONS.items()}
 
 
@@ -49,16 +63,24 @@ async def ready() -> ReadyResponse:
         load_scenarios()
     except Exception:  # noqa: BLE001
         status = "degraded"
-    return ReadyResponse(status=status, version=APP_VERSION, ruleset_version=RULESET_VERSION,
-                         demo_scenarios_enabled=settings.demo_scenarios_enabled, providers=provider_status())
+    return ReadyResponse(
+        status=status,
+        version=APP_VERSION,
+        ruleset_version=RULESET_VERSION,
+        demo_scenarios_enabled=settings.demo_scenarios_enabled,
+        providers=provider_status(),
+    )
 
 
 @router.get("/api/v1/demo-scenarios", response_model=list[DemoScenarioInfo], tags=["analyses"])
 async def demo_scenarios() -> list[DemoScenarioInfo]:
     if not get_settings().demo_scenarios_enabled:
         return []
-    return [DemoScenarioInfo(id=s.id, title=s.title, description=s.description)
-            for s in load_scenarios().values() if s.ui_visible]
+    return [
+        DemoScenarioInfo(id=s.id, title=s.title, description=s.description)
+        for s in load_scenarios().values()
+        if s.ui_visible
+    ]
 
 
 @router.post("/api/v1/analyses", response_model=AnalysisReport, responses=_ERRORS, tags=["analyses"])
@@ -70,29 +92,51 @@ async def create_analysis(body: AnalysisRequest, request: Request) -> AnalysisRe
     if body.demo_scenario is not None:
         scenario = load_scenarios().get(body.demo_scenario) if settings.demo_scenarios_enabled else None
         if scenario is None:
-            return JSONResponse(status_code=404, content={"error": {
-                "code": "unknown_demo_scenario", "message": "That demonstration scenario does not exist.",
-                "request_id": rid}})
-        return await run_analysis(scenario.input, fixture_providers(scenario), demo_scenario=scenario.id,
-                                  engine_timeout_s=settings.engine_timeout_s)
+            return JSONResponse(
+                status_code=404,
+                content={
+                    "error": {
+                        "code": "unknown_demo_scenario",
+                        "message": "That demonstration scenario does not exist.",
+                        "request_id": rid,
+                    }
+                },
+            )
+        return await run_analysis(
+            scenario.input,
+            fixture_providers(scenario),
+            demo_scenario=scenario.id,
+            engine_timeout_s=settings.engine_timeout_s,
+        )
     assert body.listing is not None
     providers = live_providers(consent=body.listing.consent_external_ai)
     try:  # overall deadline: a timed-out request returns an error, never a partial report
-        return await asyncio.wait_for(run_analysis(body.listing, providers, demo_scenario=None,
-                                                   engine_timeout_s=settings.engine_timeout_s),
-                                      timeout=settings.analysis_deadline_s)
+        return await asyncio.wait_for(
+            run_analysis(body.listing, providers, demo_scenario=None, engine_timeout_s=settings.engine_timeout_s),
+            timeout=settings.analysis_deadline_s,
+        )
     except TimeoutError:
-        return JSONResponse(status_code=504, content={"error": {
-            "code": "analysis_timeout", "request_id": rid,
-            "message": "The analysis took too long and was stopped. No partial result is shown; please try again."}})
-
+        return JSONResponse(
+            status_code=504,
+            content={
+                "error": {
+                    "code": "analysis_timeout",
+                    "request_id": rid,
+                    "message": "The analysis took too long and was stopped. "
+                    "No partial result is shown; please try again.",
+                }
+            },
+        )
 
 
 @router.post("/api/v1/extractions", response_model=ExtractionDraft, responses=_ERRORS, tags=["analyses"])
 async def create_extraction(
     request: Request,
-    consent_external_ai: bool = Form(False, description="Explicit consent to send the images to Cloudflare Workers "
-                                                        "AI for reading. Without it nothing is sent to a model."),
+    consent_external_ai: bool = Form(
+        False,
+        description="Explicit consent to send the images to Cloudflare Workers "
+        "AI for reading. Without it nothing is sent to a model.",
+    ),
     listing_screenshots: list[UploadFile] = File(default_factory=list),
     chat_screenshots: list[UploadFile] = File(default_factory=list),
     photos: list[UploadFile] = File(default_factory=list),
@@ -105,9 +149,16 @@ async def create_extraction(
     groups = [("listing_screenshot", listing_screenshots), ("chat_screenshot", chat_screenshots), ("photo", photos)]
     total = sum(len(g) for _, g in groups)
     if total == 0 or total > settings.max_images_per_analysis:
-        return JSONResponse(status_code=422, content={"error": {
-            "code": "validation_error", "request_id": rid,
-            "message": f"Upload between 1 and {settings.max_images_per_analysis} images."}})
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "validation_error",
+                    "request_id": rid,
+                    "message": f"Upload between 1 and {settings.max_images_per_analysis} images.",
+                }
+            },
+        )
     accepted, rejected = [], []
     for kind, files in groups:
         for i, f in enumerate(files, start=1):
@@ -116,5 +167,32 @@ async def create_extraction(
                 accepted.append((kind, await run_in_threadpool(sanitize_image, data)))
             except UploadRejected as e:
                 rejected.append(f"{kind} {i}: {e}")
-    return await extract_from_images(accepted, vision_provider() if consent_external_ai else None,
-                                     consent_external_ai, rejected)
+    return await extract_from_images(
+        accepted, vision_provider() if consent_external_ai else None, consent_external_ai, rejected
+    )
+
+
+@router.post("/api/v1/assistant", response_model=AssistantAnswer, responses=_ERRORS, tags=["assistant"])
+async def ask_assistant(body: AssistantRequest, request: Request) -> AssistantAnswer | JSONResponse:
+    """Open-ended rental-safety question. Supervisor Agent routes (native tool calling); Rental Guidance Agent answers
+    from retrieved authoritative passages with validated citations. Without `consent_external_ai` nothing is sent to
+    a model: deterministic routing and cited excerpts only. Never changes a report's verdict."""
+    settings = get_settings()
+    rid = request.scope.get("state", {}).get("request_id")
+    tools, text, retr, _budget = assistant_providers(body.consent_external_ai)
+    try:
+        return await asyncio.wait_for(
+            answer_question(body, tool_provider=tools, text_provider=text, retriever=retr),
+            timeout=settings.analysis_deadline_s,
+        )
+    except TimeoutError:
+        return JSONResponse(
+            status_code=504,
+            content={
+                "error": {
+                    "code": "assistant_timeout",
+                    "request_id": rid,
+                    "message": "The assistant took too long. Please try again.",
+                }
+            },
+        )

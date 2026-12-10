@@ -52,6 +52,7 @@ OUR_FUNCTIONS = {
     "match_knowledge_chunks",
     "match_knowledge_chunks_v2",
     "search_knowledge_chunks_text",
+    "search_knowledge_chunks_any",
     "record_quota_overage",
     "record_quota_overage_for_reservation",
 }

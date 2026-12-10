@@ -1,6 +1,6 @@
 {
  "version": "kb-v1",
- "built_at": "2026-12-10T17:42:27+00:00",
+ "built_at": "2026-12-10T19:12:57+00:00",
  "chunking": "section-aware (new chunk per heading), paragraph-aware, max 900 chars",
  "embedding": {
   "model": "@cf/baai/bge-small-en-v1.5",
@@ -17,7 +17,7 @@
    "ingestion_method": "authored_summary",
    "usage_restrictions": "SubletShield-authored text; quoted fragments are from a U.S. federal government work and were verified verbatim via WebFetch on 2026-12-10 (automated fetching of the page itself returns HTTP 403/404).",
    "status": "INGESTED",
-   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "retrieved_at": "2026-12-10T19:12:57+00:00",
    "content_sha256": "5e6cb1db6ab50b305e10d3577e436a8a3d25b08d20a7316d9e363a42fb2b47ac",
    "chunks": [
     {
@@ -71,7 +71,7 @@
    "ingestion_method": "automated",
    "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users.",
    "status": "INGESTED",
-   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "retrieved_at": "2026-12-10T19:12:57+00:00",
    "content_sha256": "643e7810861e5ff3489bbec00a02c0587c488a791561723204bb99295d791e2b",
    "chunks": [
     {
@@ -135,7 +135,7 @@
    "ingestion_method": "automated",
    "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only.",
    "status": "INGESTED",
-   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "retrieved_at": "2026-12-10T19:12:57+00:00",
    "content_sha256": "28350c146787e3d6a73bd239908735f81f29f1baacc7c5f5d346fd8648dc745c",
    "chunks": [
     {
@@ -164,7 +164,7 @@
    "ingestion_method": "automated",
    "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only.",
    "status": "INGESTED",
-   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "retrieved_at": "2026-12-10T19:12:57+00:00",
    "content_sha256": "804492c65c3dd9f8db3483858dec8e104fca4b175bc60bee242fc23d4a686c5b",
    "chunks": [
     {

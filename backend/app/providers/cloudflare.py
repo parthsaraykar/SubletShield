@@ -204,6 +204,13 @@ class CloudflareEmbeddingProvider:
                 raise SourceFailed("unexpected embedding shape")
             if result.get("pooling") not in (None, self.pooling):
                 raise SourceFailed("unexpected pooling")
+            u = result.get("usage") if isinstance(result.get("usage"), dict) else {}
+            tin = u.get("prompt_tokens")
+            if isinstance(tin, int) and not isinstance(tin, bool) and tin >= 0:
+                actual = estimate_neurons(self.model_id, tin, 0)  # bge reports tokens, not neurons
+                rec = {"input_tokens": tin, "tokens_source": "reported", "neurons_estimate": actual,
+                       "neurons_source": "computed_from_reported_tokens"}
+                return [[float(x) for x in v] for v in data], actual, rec
             return [[float(x) for x in v] for v in data], None, {"input_tokens_estimate": sum(map(_tokens, texts)),
                                                                   "neurons_estimate": est}
 

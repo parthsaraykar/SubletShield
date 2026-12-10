@@ -115,8 +115,9 @@ def default_retriever() -> KeywordRetriever:
     return KeywordRetriever(chunks, docs, complete=False)
 
 
-def rrf(lists: list[list[Passage]], k: int = 60, top: int = 3) -> list[Passage]:
-    """Reciprocal Rank Fusion of several ranked lists (keyword + vector)."""
+def rrf(lists: list[list[Passage]], k: int = 60, top: int = 3, per_source: int | None = None) -> list[Passage]:
+    """Reciprocal Rank Fusion of several ranked lists (keyword + vector). `per_source` caps chunks per document so
+    one long source cannot crowd out the others (activation finding)."""
     scores: dict[tuple[str, int], float] = {}
     best: dict[tuple[str, int], Passage] = {}
     for lst in lists:
@@ -124,7 +125,14 @@ def rrf(lists: list[list[Passage]], k: int = 60, top: int = 3) -> list[Passage]:
             key = (p.source_key, p.chunk_index)
             scores[key] = scores.get(key, 0) + 1 / (k + rank + 1)
             best.setdefault(key, p)
-    ranked = sorted(scores, key=scores.get, reverse=True)[:top]
+    ranked, seen = [], {}
+    for key in sorted(scores, key=scores.get, reverse=True):
+        if per_source is not None and seen.get(key[0], 0) >= per_source:
+            continue
+        seen[key[0]] = seen.get(key[0], 0) + 1
+        ranked.append(key)
+        if len(ranked) == top:
+            break
     return [Passage(**{**best[key].__dict__, "score": round(scores[key], 4), "method": "HYBRID_RRF"}) for key in ranked]
 
 
@@ -223,10 +231,13 @@ class PgHybridRetriever:
     name = "postgres-hybrid"
     complete = True
 
+    # BGE v1.5 short-query -> passage retrieval instruction (model card); applied to queries only, never passages.
+    QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+
     def __init__(self, database_url: str, embedder=None, model: str = "@cf/baai/bge-small-en-v1.5",
-                 pooling: str = "mean", fallback=None):
+                 pooling: str = "mean", fallback=None, per_source: int | None = 2):
         self.url, self.embedder, self.model, self.pooling = database_url, embedder, model, pooling
-        self.fallback = fallback
+        self.fallback, self.per_source = fallback, per_source
         self.notes: list[str] = []
 
     async def search(self, query: str, k: int = 3) -> list[Passage]:
@@ -242,33 +253,37 @@ class PgHybridRetriever:
         import psycopg
 
         async with await psycopg.AsyncConnection.connect(self.url, autocommit=True, connect_timeout=3) as conn:
-            meta = "select d.source_key, c.chunk_index, d.title, d.publisher, d.url from public.knowledge_chunks c " \
-                   "join public.knowledge_documents d on d.id = c.document_id where c.id = %s"
             kw_rows = await (await conn.execute(
-                "select chunk_id, content, rank from public.search_knowledge_chunks_text(%s, %s)", (query, k * 2)
+                "select chunk_id, content, rank from public.search_knowledge_chunks_any(%s, %s)", (query, k * 3)
             )).fetchall()
-            lists = [[await self._passage(conn, meta, cid, text, float(score), "KEYWORD_FTS")
-                      for cid, text, score in kw_rows]]
-            vec = None
+            vec, v_rows = None, []
             if self.embedder is not None:
-                try:
-                    vec = (await self.embedder.embed([query]))[0]  # signal-derived query only, no user text
+                try:  # with consent only (registry); the query may be the user's (redacted) question
+                    vec = (await self.embedder.embed([self.QUERY_PREFIX + query]))[0]
                 except Exception as e:  # noqa: BLE001 — quota exhausted / provider failure
                     self.notes.append(f"query embedding unavailable ({type(e).__name__}); keyword-only retrieval")
             if vec is not None:
                 v_rows = await (await conn.execute(
                     "select chunk_id, content, distance from public.match_knowledge_chunks_v2(%s::extensions.vector, "
-                    "%s, %s, %s)", (str(vec), self.model, self.pooling, k * 2))).fetchall()
-                vlist = [await self._passage(conn, meta, cid, text, 1 - float(d), "VECTOR")
-                         for cid, text, d in v_rows]
-                if not vlist:
+                    "%s, %s, %s)", (str(vec), self.model, self.pooling, k * 3))).fetchall()
+                if not v_rows:
                     self.notes.append("no stored vectors for this embedding model; keyword-only retrieval")
-                lists.append(vlist)
-        if len(lists) == 1 or not lists[1]:
-            return lists[0][:k]
-        return rrf(lists, top=k)
+            ids = list({r[0] for r in kw_rows} | {r[0] for r in v_rows})
+            meta = {r[0]: r[1:] for r in await (await conn.execute(
+                "select c.id, d.source_key, c.chunk_index, d.title, d.publisher, d.url from public.knowledge_chunks c "
+                "join public.knowledge_documents d on d.id = c.document_id where c.id = any(%s)", (ids,))).fetchall()}
 
-    @staticmethod
-    async def _passage(conn, meta, cid, text, score, method) -> Passage:
-        sk, idx, title, pub, url = await (await conn.execute(meta, (cid,))).fetchone()
-        return Passage(sk, idx, title, pub, url, text, round(score, 4), method)
+        def passage(cid, text, score, method):
+            sk, idx, title, pub, url = meta[cid]
+            return Passage(sk, idx, title, pub, url, text, round(score, 4), method)
+
+        kw = [passage(cid, text, float(r), "KEYWORD_FTS") for cid, text, r in kw_rows]
+        vl = [passage(cid, text, 1 - float(d), "VECTOR") for cid, text, d in v_rows]
+        if not vl:  # keyword-only: keep the FTS label and ranking, apply only the per-source cap
+            out, seen = [], {}
+            for p in kw:
+                if self.per_source is None or seen.get(p.source_key, 0) < self.per_source:
+                    seen[p.source_key] = seen.get(p.source_key, 0) + 1
+                    out.append(p)
+            return out[:k]
+        return rrf([kw, vl] if kw else [vl], top=k, per_source=self.per_source)

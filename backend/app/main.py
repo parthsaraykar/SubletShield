@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
     api = create_fastapi(settings)
     secured = SecurityMiddleware(api, max_body_bytes=settings.max_body_bytes,
                                  limiter=SlidingWindowLimiter(settings.rate_limit_per_minute),
-                                 rate_limited_paths=("/api/v1/analyses", "/api/v1/extractions"),
+                                 rate_limited_paths=("/api/v1/analyses", "/api/v1/extractions", "/api/v1/assistant"),
                                  trust_forwarded_for=settings.trust_forwarded_for,
                                  path_body_limits={"/api/v1/extractions":
                                                    settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000})

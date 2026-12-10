@@ -1,6 +1,66 @@
 {
   "components": {
     "schemas": {
+      "AgentStep": {
+        "additionalProperties": false,
+        "description": "Observable agent execution evidence. Never contains the user's text or model reasoning.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "agent": {
+            "enum": [
+              "supervisor",
+              "rental_guidance",
+              "retriever"
+            ],
+            "title": "Agent",
+            "type": "string"
+          },
+          "detail": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Detail",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "number"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "status": {
+            "enum": [
+              "COMPLETED",
+              "FALLBACK",
+              "FAILED",
+              "SKIPPED"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "agent",
+          "model",
+          "action",
+          "status",
+          "duration_ms",
+          "detail"
+        ],
+        "title": "AgentStep",
+        "type": "object"
+      },
       "AnalysisMode": {
         "enum": [
           "FIXTURE",
@@ -207,6 +267,157 @@
         ],
         "title": "AnalysisStepStatus",
         "type": "string"
+      },
+      "AssistantAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "agents_trace": {
+            "items": {
+              "$ref": "#/components/schemas/AgentStep"
+            },
+            "title": "Agents Trace",
+            "type": "array"
+          },
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "answer_mode": {
+            "enum": [
+              "GENERATED_GROUNDED",
+              "EXCERPTS_ONLY",
+              "OUT_OF_SCOPE",
+              "NEEDS_REPORT"
+            ],
+            "title": "Answer Mode",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/AssistantCitation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "disclaimer": {
+            "default": "General consumer-safety guidance from the cited sources, not legal advice. It is not evidence about any specific landlord or listing, and it never changes your report's verdict.",
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "follow_up_questions": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Follow Up Questions",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "route": {
+            "enum": [
+              "answer_rental_question",
+              "explain_my_report",
+              "out_of_scope"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "GENERAL_GUIDANCE",
+              "ABOUT_YOUR_REPORT",
+              "NONE"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "route",
+          "answer_mode",
+          "scope",
+          "answer",
+          "citations",
+          "follow_up_questions",
+          "limitations",
+          "agents_trace",
+          "disclaimer"
+        ],
+        "title": "AssistantAnswer",
+        "type": "object"
+      },
+      "AssistantCitation": {
+        "additionalProperties": false,
+        "properties": {
+          "excerpt": {
+            "maxLength": 600,
+            "title": "Excerpt",
+            "type": "string"
+          },
+          "n": {
+            "title": "N",
+            "type": "integer"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "n",
+          "title",
+          "publisher",
+          "url",
+          "excerpt"
+        ],
+        "title": "AssistantCitation",
+        "type": "object"
+      },
+      "AssistantRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "consent_external_ai": {
+            "default": false,
+            "description": "Consent to send the (redacted) question to Cloudflare Workers AI.",
+            "title": "Consent External Ai",
+            "type": "boolean"
+          },
+          "question": {
+            "maxLength": 800,
+            "minLength": 3,
+            "title": "Question",
+            "type": "string"
+          },
+          "report_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "AssistantRequest",
+        "type": "object"
       },
       "AttributionConfidence": {
         "enum": [
@@ -2658,6 +2869,67 @@
         "title": "RentalType",
         "type": "string"
       },
+      "ReportContext": {
+        "additionalProperties": false,
+        "description": "A compact copy of the user's own report, sent back by the browser (reports are not stored server-side).\nUntrusted: used only to explain, never to decide.",
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/ReportContextCheck"
+            },
+            "maxItems": 5,
+            "title": "Checks",
+            "type": "array"
+          },
+          "fired_rules": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Fired Rules",
+            "type": "array"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/RiskVerdict"
+          }
+        },
+        "required": [
+          "verdict"
+        ],
+        "title": "ReportContext",
+        "type": "object"
+      },
+      "ReportContextCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "property",
+              "landlord",
+              "rent",
+              "image",
+              "conversation"
+            ],
+            "title": "Check",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckStatus"
+          },
+          "summary": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check",
+          "status"
+        ],
+        "title": "ReportContextCheck",
+        "type": "object"
+      },
       "RiskIndicator": {
         "additionalProperties": false,
         "description": "A specific warning sign found by a check. `direct_scam_indicator` marks behaviours that\nauthoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests).",
@@ -2954,6 +3226,108 @@
         "summary": "Create Analysis",
         "tags": [
           "analyses"
+        ]
+      }
+    },
+    "/api/v1/assistant": {
+      "post": {
+        "description": "Open-ended rental-safety question. Supervisor Agent routes (native tool calling); Rental Guidance Agent answers\nfrom retrieved authoritative passages with validated citations. Without `consent_external_ai` nothing is sent to\na model: deterministic routing and cited excerpts only. Never changes a report's verdict.",
+        "operationId": "ask_assistant_api_v1_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unknown demo scenario or path"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Rate limited"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Analysis deadline exceeded"
+          }
+        },
+        "summary": "Ask Assistant",
+        "tags": [
+          "assistant"
         ]
       }
     },

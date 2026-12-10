@@ -325,12 +325,14 @@ def test_function_hardening(db):
     by = {r[0]: r for r in rows}
     assert set(by) == {"reserve_quota", "settle_quota", "purge_expired_analyses", "match_knowledge_chunks",
                        "match_knowledge_chunks_v2", "search_knowledge_chunks_text", "record_quota_overage",
-                       "record_quota_overage_for_reservation"}
+                       "record_quota_overage_for_reservation", "search_knowledge_chunks_any"}
     for name, (_, config, secdef, anon, auth_, svc) in by.items():
         assert config == ['search_path=""'], (name, config)
         assert secdef is False  # no SECURITY DEFINER functions
         assert svc is True
-        if name.startswith(("match_knowledge_chunks", "search_knowledge")):
+        if name == "search_knowledge_chunks_any":  # server runtime role only (migration 0007)
+            assert not anon and not auth_
+        elif name.startswith(("match_knowledge_chunks", "search_knowledge")):
             assert anon and auth_
         else:
             assert not anon and not auth_, name

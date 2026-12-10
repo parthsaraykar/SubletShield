@@ -25,6 +25,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Assistant
+         * @description Open-ended rental-safety question. Supervisor Agent routes (native tool calling); Rental Guidance Agent answers
+         *     from retrieved authoritative passages with validated citations. Without `consent_external_ai` nothing is sent to
+         *     a model: deterministic routing and cited excerpts only. Never changes a report's verdict.
+         */
+        post: operations["ask_assistant_api_v1_assistant_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/demo-scenarios": {
         parameters: {
             query?: never;
@@ -110,6 +132,33 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * AgentStep
+         * @description Observable agent execution evidence. Never contains the user's text or model reasoning.
+         */
+        AgentStep: {
+            /** Action */
+            action: string;
+            /**
+             * Agent
+             * @enum {string}
+             */
+            agent: "supervisor" | "rental_guidance" | "retriever";
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Model */
+            model: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "COMPLETED" | "FALLBACK" | "FAILED" | "SKIPPED";
+        };
+        /**
          * AnalysisMode
          * @enum {string}
          */
@@ -178,6 +227,64 @@ export interface components {
          * @enum {string}
          */
         AnalysisStepStatus: "COMPLETED" | "NOT_CONFIGURED" | "QUOTA_EXHAUSTED" | "FAILED" | "NOT_REQUESTED" | "SKIPPED";
+        /** AssistantAnswer */
+        AssistantAnswer: {
+            /** Agents Trace */
+            agents_trace: components["schemas"]["AgentStep"][];
+            /** Answer */
+            answer: string;
+            /**
+             * Answer Mode
+             * @enum {string}
+             */
+            answer_mode: "GENERATED_GROUNDED" | "EXCERPTS_ONLY" | "OUT_OF_SCOPE" | "NEEDS_REPORT";
+            /** Citations */
+            citations: components["schemas"]["AssistantCitation"][];
+            /**
+             * Disclaimer
+             * @default General consumer-safety guidance from the cited sources, not legal advice. It is not evidence about any specific landlord or listing, and it never changes your report's verdict.
+             */
+            disclaimer: string;
+            /** Follow Up Questions */
+            follow_up_questions: string[];
+            /** Limitations */
+            limitations: string[];
+            /**
+             * Route
+             * @enum {string}
+             */
+            route: "answer_rental_question" | "explain_my_report" | "out_of_scope";
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "GENERAL_GUIDANCE" | "ABOUT_YOUR_REPORT" | "NONE";
+        };
+        /** AssistantCitation */
+        AssistantCitation: {
+            /** Excerpt */
+            excerpt: string;
+            /** N */
+            n: number;
+            /** Publisher */
+            publisher: string;
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+        };
+        /** AssistantRequest */
+        AssistantRequest: {
+            /**
+             * Consent External Ai
+             * @description Consent to send the (redacted) question to Cloudflare Workers AI.
+             * @default false
+             */
+            consent_external_ai: boolean;
+            /** Question */
+            question: string;
+            report_context?: components["schemas"]["ReportContext"] | null;
+        };
         /**
          * AttributionConfidence
          * @enum {string}
@@ -1055,6 +1162,32 @@ export interface components {
          */
         RentalType: "ENTIRE_UNIT" | "PRIVATE_ROOM" | "SHARED_ROOM" | "SHORT_TERM_SUBLET" | "UNSPECIFIED";
         /**
+         * ReportContext
+         * @description A compact copy of the user's own report, sent back by the browser (reports are not stored server-side).
+         *     Untrusted: used only to explain, never to decide.
+         */
+        ReportContext: {
+            /** Checks */
+            checks?: components["schemas"]["ReportContextCheck"][];
+            /** Fired Rules */
+            fired_rules?: string[];
+            verdict: components["schemas"]["RiskVerdict"];
+        };
+        /** ReportContextCheck */
+        ReportContextCheck: {
+            /**
+             * Check
+             * @enum {string}
+             */
+            check: "property" | "landlord" | "rent" | "image" | "conversation";
+            status: components["schemas"]["CheckStatus"];
+            /**
+             * Summary
+             * @default
+             */
+            summary: string;
+        };
+        /**
          * RiskIndicator
          * @description A specific warning sign found by a check. `direct_scam_indicator` marks behaviours that
          *     authoritative guidance treats as hallmarks of rental scams (e.g. gift-card payment requests).
@@ -1175,6 +1308,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisReport"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unknown demo scenario or path */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Analysis deadline exceeded */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    ask_assistant_api_v1_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantAnswer"];
                 };
             };
             /** @description Bad request */

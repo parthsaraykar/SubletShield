@@ -7,6 +7,7 @@
   on application shutdown (`aclose_all`).
 * Guidance retrieval: Postgres hybrid (FTS + pgvector) when a database is configured, else local BM25.
 """
+
 from __future__ import annotations
 
 import httpx
@@ -18,6 +19,7 @@ from app.providers.cloudflare import (
     CloudflareClient,
     CloudflareEmbeddingProvider,
     CloudflareTextGenerationProvider,
+    CloudflareToolCallingProvider,
     CloudflareVisionProvider,
 )
 from app.providers.contextual import ModelContextualAnalyzer
@@ -79,10 +81,14 @@ def inference_budget() -> InferenceBudget:
             backend = PostgresQuota(s.database_url.get_secret_value())
         elif not s.quota_strict:
             backend = InMemoryQuota()
-        _BUDGET = InferenceBudget(enabled=s.ai_enabled, backend=backend, strict=s.quota_strict,
-                                  daily_limit=s.ai_daily_neuron_limit,
-                                  per_analysis_limit=s.ai_per_analysis_neuron_limit,
-                                  max_concurrency=s.ai_max_concurrency)
+        _BUDGET = InferenceBudget(
+            enabled=s.ai_enabled,
+            backend=backend,
+            strict=s.quota_strict,
+            daily_limit=s.ai_daily_neuron_limit,
+            per_analysis_limit=s.ai_per_analysis_neuron_limit,
+            max_concurrency=s.ai_max_concurrency,
+        )
     return _BUDGET
 
 
@@ -93,8 +99,13 @@ def cloudflare_client() -> CloudflareClient | None:
         return None
     if _CF is None:
         # retries=0: every potentially billable inference attempt must be covered by its own reservation.
-        http = AllowListedClient(timeout_s=s.ai_stage_timeout_s, retries=0, max_concurrency=s.ai_max_concurrency,
-                                 transport=_CF_TRANSPORT, retry_on_429=False)
+        http = AllowListedClient(
+            timeout_s=s.ai_stage_timeout_s,
+            retries=0,
+            max_concurrency=s.ai_max_concurrency,
+            transport=_CF_TRANSPORT,
+            retry_on_429=False,
+        )
         _CF = CloudflareClient(s.cloudflare_account_id, s.cloudflare_api_token.get_secret_value(), http)
     return _CF
 
@@ -136,18 +147,45 @@ def live_providers(analysis_budget: AnalysisBudget | None = None, *, consent: bo
         text = CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget)
         analyzer = ModelContextualAnalyzer(text)
     explain_text = text if settings.explanation_mode != "template" else None
-    return ProviderSet(mode=AnalysisMode.LIVE, property_source=prop, rent_source=rent,
-                       image_source=UnconfiguredImageSource(), auth_source=UnconfiguredAuthorizationSource(),
-                       conversation_analyzer=analyzer, text_provider=explain_text,
-                       retriever=retriever(analysis_budget, consent), analysis_budget=analysis_budget,
-                       explanation_mode=settings.explanation_mode)
+    return ProviderSet(
+        mode=AnalysisMode.LIVE,
+        property_source=prop,
+        rent_source=rent,
+        image_source=UnconfiguredImageSource(),
+        auth_source=UnconfiguredAuthorizationSource(),
+        conversation_analyzer=analyzer,
+        text_provider=explain_text,
+        retriever=retriever(analysis_budget, consent),
+        analysis_budget=analysis_budget,
+        explanation_mode=settings.explanation_mode,
+    )
+
+
+def assistant_providers(consent: bool):
+    """(tool_provider, text_provider, retriever, analysis_budget) for the rental assistant. Without consent, or when AI
+    is unconfigured, no model receives the question (deterministic routing + excerpts; FTS stays in our database)."""
+    budget = inference_budget().new_analysis()
+    client = cloudflare_client() if consent else None
+    if client is None:
+        return None, None, retriever(budget, consent=False), budget
+    return (
+        CloudflareToolCallingProvider(client, inference_budget(), budget),
+        CloudflareTextGenerationProvider(client, inference_budget(), budget),
+        retriever(budget, consent=True),
+        budget,
+    )
 
 
 def fixture_providers(scenario: FixtureScenario) -> ProviderSet:
-    return ProviderSet(mode=AnalysisMode.FIXTURE, property_source=FixturePropertySource(scenario),
-                       rent_source=FixtureRentSource(scenario), image_source=FixtureImageSource(scenario),
-                       auth_source=FixtureAuthorizationSource(scenario),
-                       conversation_analyzer=FixtureConversationAnalyzer(scenario), retriever=LocalRetriever())
+    return ProviderSet(
+        mode=AnalysisMode.FIXTURE,
+        property_source=FixturePropertySource(scenario),
+        rent_source=FixtureRentSource(scenario),
+        image_source=FixtureImageSource(scenario),
+        auth_source=FixtureAuthorizationSource(scenario),
+        conversation_analyzer=FixtureConversationAnalyzer(scenario),
+        retriever=LocalRetriever(),
+    )
 
 
 def provider_status() -> dict[str, str]:
@@ -159,9 +197,15 @@ def provider_status() -> dict[str, str]:
         "image_search": UnconfiguredImageSource.name,
         "conversation_analysis": f"{conversation.ANALYZER} (local, no external calls)",
         "ai_models": ai_status(),
-        "guidance_retrieval": (("postgres FTS + pgvector (vectors used when embeddings exist)"
-                                if s.ai_enabled else "postgres FTS (no embeddings: AI disabled)")
-                               if s.database_url and s.retrieval_mode != "local" else "local BM25"),
+        "guidance_retrieval": (
+            (
+                "postgres FTS + pgvector (vectors used when embeddings exist)"
+                if s.ai_enabled
+                else "postgres FTS (no embeddings: AI disabled)"
+            )
+            if s.database_url and s.retrieval_mode != "local"
+            else "local BM25"
+        ),
         "explanations": s.explanation_mode,
     }
 

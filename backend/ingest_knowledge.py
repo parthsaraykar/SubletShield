@@ -180,15 +180,25 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sources", type=Path, default=KB / "sources.json")
     ap.add_argument("--database-url", default=None)
     ap.add_argument("--embed", action="store_true")
+    ap.add_argument("--load-db", action="store_true", help="load into SUBLETSHIELD_ADMIN_DATABASE_URL (never printed)")
     a = ap.parse_args(argv)
     manifest, chunks = asyncio.run(build(a.sources))
     (KB / f"manifest_{manifest['version']}.json").write_text(json.dumps(manifest, indent=1) + "\n")
     (CACHE / f"chunks_{manifest['version']}.json").write_text(json.dumps(chunks, indent=1) + "\n")
     for d in manifest["documents"]:
         print(f"{d['status']:9} {d['source_key']}: {len(d.get('chunks', []))} chunks {d.get('error', '')}")
-    if a.database_url:
+    url = a.database_url
+    if a.load_db and not url:
+        from app.config import get_settings
+
+        secret = get_settings().admin_database_url
+        if secret is None:
+            print("--load-db needs SUBLETSHIELD_ADMIN_DATABASE_URL", file=sys.stderr)
+            return 3
+        url = secret.get_secret_value()
+    if url:
         emb = asyncio.run(embed_chunks(chunks)) if a.embed else None
-        load_database(manifest, chunks, a.database_url, emb)
+        load_database(manifest, chunks, url, emb)
     return 0
 
 
