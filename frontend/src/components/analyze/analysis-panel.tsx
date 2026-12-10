@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, api, type AnalysisReport, type DemoScenarioInfo, type ListingInput, type ReadyResponse } from "@/lib/api";
 import { ListingForm } from "@/components/analyze/listing-form";
 import { ReportView } from "@/components/report/report-view";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,9 +106,10 @@ export function AnalysisPanel() {
           <CardHeader>
             <CardTitle>Check a listing</CardTitle>
             <CardDescription>
-              Limited preview: Boston property records and the conversation rules run on your input. Rent benchmarks,
-              photo search and AI analysis run only if this server has them configured (see below). Anything that
-              cannot be checked is shown as “Not verified”, never as passed.
+              Real checks on your input: City of Boston property and housing-condition records, HUD FY2027 rent
+              benchmarks, conversation warning-sign rules and — only if you consent — AI reading of screenshots and
+              messages. Photo reverse-search is not available. Anything that cannot be checked is shown as
+              “Not verified”, never as passed.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -134,7 +136,10 @@ export function AnalysisPanel() {
           </AlertDescription>
         </Alert>
       )}
-      <div ref={resultRef}>{report && <ReportView report={report} />}</div>
+      <div ref={resultRef} className="space-y-8">
+        {report && <ReportView report={report} />}
+        {report && <AssistantPanel report={report} />}
+      </div>
     </div>
   );
 }

@@ -41,6 +41,10 @@ from app.security.outbound import sanitize_outbound
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 TEXT_MODEL = "@cf/openai/gpt-oss-20b"
 VISION_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# Model routing (decision D-42, measured 2026-12-10 on dev chats): contextual conversation analysis -> Gemma 4 with
+# thinking disabled (gpt-oss-20b exhausted its token budget on reasoning and truncated on 2/4 chats; Gemma was 2-5x
+# faster and 4-8x cheaper). gpt-oss-20b keeps supervisor tool calling and grounded guidance answers.
+CONTEXTUAL_MODEL = VISION_MODEL
 REASONING_HEADROOM = 768  # extra completion tokens for gpt-oss's (non-disableable) low-effort reasoning
 EMBED_MODEL = "@cf/baai/bge-small-en-v1.5"
 EMBED_DIMS = 384
@@ -128,17 +132,29 @@ def _usage(result: dict, model: str, prompt: str, completion: str) -> tuple[Mode
 
 
 class CloudflareTextGenerationProvider:
+    """Text generation. Default gpt-oss-20b (reasoning model: `reasoning_headroom` extra tokens are reserved for its
+    non-disableable reasoning). With model_id=VISION_MODEL (Gemma 4) it runs text-only with thinking disabled."""
+
     model_id = TEXT_MODEL
 
-    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget):
+    def __init__(self, client: CloudflareClient, budget: InferenceBudget, analysis: AnalysisBudget,
+                 model_id: str | None = None, reasoning_headroom: int = REASONING_HEADROOM):
         self.client, self.budget, self.analysis = client, budget, analysis
+        if model_id is not None:
+            self.model_id = model_id
+        self.reasoning_headroom = reasoning_headroom
 
     async def generate(self, system: str, user: str, *, max_tokens: int,
                        json_schema: dict | None = None) -> TextGeneration:
-        total = max_tokens + REASONING_HEADROOM
-        payload: dict[str, Any] = {"messages": [{"role": "system", "content": system},
-                                                {"role": "user", "content": user}],
-                                   "max_tokens": total, "temperature": 0, "reasoning": {"effort": "low"}}
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        if self.model_id == TEXT_MODEL:
+            total = max_tokens + self.reasoning_headroom
+            payload: dict[str, Any] = {"messages": messages, "max_tokens": total, "temperature": 0,
+                                       "reasoning": {"effort": "low"}}
+        else:  # Gemma 4: no reasoning tokens when thinking is disabled
+            total = max_tokens
+            payload = {"messages": messages, "max_completion_tokens": total, "max_tokens": total, "temperature": 0,
+                       "chat_template_kwargs": {"enable_thinking": False}}
         if json_schema is not None:
             payload["response_format"] = {"type": "json_schema", "json_schema": json_schema}
         est = estimate_neurons(self.model_id, _tokens(system + user), total)

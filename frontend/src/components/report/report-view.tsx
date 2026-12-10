@@ -168,6 +168,24 @@ function CheckCard({ check, citations }: { check: AnyCheck; citations: Map<strin
   );
 }
 
+/** Who performs each LangGraph node. AI agents use models only with consent; everything else is deterministic. */
+const ACTOR: Record<string, string> = {
+  validate_submission: "deterministic",
+  extract: "extraction",
+  validate_extraction: "deterministic",
+  plan_investigation: "orchestrator",
+  check_property: "property tools",
+  check_landlord: "property tools",
+  check_rent: "property tools",
+  check_image: "deterministic",
+  check_conversation: "scam analysis agent",
+  aggregate: "orchestrator",
+  assess_risk: "risk rules",
+  retrieve_guidance: "guidance retrieval",
+  explain: "explanation",
+  finalize: "orchestrator",
+};
+
 function download(report: AnalysisReport) {
   const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -369,7 +387,10 @@ export function ReportView({ report }: { report: AnalysisReport }) {
             <summary className="cursor-pointer text-muted-foreground">Steps the investigation actually ran ({report.execution_trace.length})</summary>
             <ol className="mt-2 list-decimal space-y-0.5 pl-5">
               {report.execution_trace.map((t, i) => (
-                <li key={i}><code className="text-xs">{t.node}</code> — {t.status.toLowerCase()} ({t.duration_ms} ms){t.detail ? `: ${t.detail}` : ""}</li>
+                <li key={i}>
+                  <span className="mr-1 rounded bg-muted px-1 text-[10px] uppercase tracking-wide">{ACTOR[t.node] ?? "workflow"}</span>
+                  <code className="text-xs">{t.node}</code> — {t.status.toLowerCase()} ({t.duration_ms} ms){t.detail ? `: ${t.detail}` : ""}
+                </li>
               ))}
             </ol>
           </details>

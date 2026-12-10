@@ -16,6 +16,7 @@ from app.agents.pipeline import ProviderSet
 from app.config import get_settings
 from app.providers.boston import BostonPropertySource
 from app.providers.cloudflare import (
+    CONTEXTUAL_MODEL,
     CloudflareClient,
     CloudflareEmbeddingProvider,
     CloudflareTextGenerationProvider,
@@ -145,7 +146,9 @@ def live_providers(analysis_budget: AnalysisBudget | None = None, *, consent: bo
         analyzer, text = None, None  # configured, but the user did not consent: nothing is sent (NOT_REQUESTED)
     else:
         text = CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget)
-        analyzer = ModelContextualAnalyzer(text)
+        analyzer = ModelContextualAnalyzer(
+            CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget, model_id=CONTEXTUAL_MODEL)
+        )
     explain_text = text if settings.explanation_mode != "template" else None
     return ProviderSet(
         mode=AnalysisMode.LIVE,

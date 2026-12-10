@@ -46,10 +46,14 @@ export default function Home() {
           <Link href="/analyze/" className="rounded-md border bg-white px-5 py-2.5 font-medium hover:bg-muted">
             See an example report
           </Link>
+          <Link href="/ask/" className="rounded-md border bg-white px-5 py-2.5 font-medium hover:bg-muted">
+            Ask a rental question
+          </Link>
         </div>
         <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
-          Early preview: the demonstration scenarios are fully working; real public-record, rent and photo checks are
-          being connected and currently show as “Not verified”.
+          Early preview: Boston property and housing-condition records, HUD rent benchmarks and the conversation
+          rules run on real data. AI screenshot reading and message analysis run only with your consent. Photo
+          reverse-search is not available yet and shows as “Not verified”.
         </p>
       </section>
 

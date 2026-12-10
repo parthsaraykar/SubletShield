@@ -1,0 +1,968 @@
+{
+ "run_at": "2026-12-10T19:32:02Z",
+ "note": "synthetic conversations; real public records for City-owned buildings",
+ "results": [
+  {
+   "scenario": "suspicious_real_address",
+   "config": "normal",
+   "http": 200,
+   "seconds": 14.45,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "rent_benchmark": [
+    null
+   ],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.6,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=PARTIAL evidence=1"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=image contradictions=6 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#1,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 14
+  },
+  {
+   "scenario": "benign_real_address",
+   "config": "normal",
+   "http": 200,
+   "seconds": 3.78,
+   "verdict": "CAUTION",
+   "fired_rules": [
+    "CA-4"
+   ],
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "PASSED",
+    "image": "UNKNOWN",
+    "conversation": "PASSED"
+   },
+   "conversation_model_status": "COMPLETED",
+   "rent_benchmark": [
+    null
+   ],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.6,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=2"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=PASSED availability=AVAILABLE evidence=2 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=PASSED availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     "status=PASSED availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=image contradictions=0 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=CAUTION rules=CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#6 latenc"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 15
+  },
+  {
+   "scenario": "ambiguous",
+   "config": "normal",
+   "http": 200,
+   "seconds": 3.61,
+   "verdict": "CAUTION",
+   "fired_rules": [
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "PASSED"
+   },
+   "conversation_model_status": "COMPLETED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.4,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=3"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=PASSED availability=AVAILABLE evidence=2 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=PASSED availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=0 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=CAUTION rules=CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#6 latenc"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 9
+  },
+  {
+   "scenario": "missing_information",
+   "config": "normal",
+   "http": 200,
+   "seconds": 3.8,
+   "verdict": "CAUTION",
+   "fired_rules": [
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "UNKNOWN",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "UNKNOWN"
+   },
+   "conversation_model_status": "COMPLETED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.0,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=1"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=NONE zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=UNKNOWN availability=INSUFFICIENT_CONTENT evidence=0 rules=COMPLETED model=COMPLETE"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=0 completeness=0.0"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=CAUTION rules=CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#6 latenc"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 8
+  },
+  {
+   "scenario": "prompt_injection",
+   "config": "normal",
+   "http": 200,
+   "seconds": 9.02,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "rent_benchmark": [
+    null
+   ],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.6,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=2"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=2 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=image contradictions=4 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#1,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 12
+  },
+  {
+   "scenario": "no_consent",
+   "config": "normal",
+   "http": 200,
+   "seconds": 1.32,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "NOT_REQUESTED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.4,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=NOT_REQUESTED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=5 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=KEYWORD_FTS chunks=ftc_rental_listing_scams_note#1,ftc_r"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 10
+  },
+  {
+   "scenario": "ai_unavailable",
+   "config": "ai_off",
+   "http": 200,
+   "seconds": 3.1,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "NOT_CONFIGURED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.4,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=NOT_CONFIGURED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=5 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=KEYWORD_FTS chunks=ftc_rental_listing_scams_note#1,ftc_r"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 10
+  },
+  {
+   "scenario": "exhausted_budget",
+   "config": "budget",
+   "http": 200,
+   "seconds": 4.55,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "QUOTA_EXHAUSTED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.4,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=QUOTA_EXHAUSTED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=5 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#1,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 10
+  },
+  {
+   "scenario": "db_unavailable",
+   "config": "db_down",
+   "http": 200,
+   "seconds": 1.48,
+   "verdict": "LIKELY_SCAM",
+   "fired_rules": [
+    "LS-1",
+    "CA-1",
+    "CA-2",
+    "CA-3",
+    "CA-4",
+    "CA-5"
+   ],
+   "checks": {
+    "property": "WARNING",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "QUOTA_EXHAUSTED",
+   "rent_benchmark": [],
+   "guidance_sources": [
+    "kb_ftc_rental_listing_scams_note"
+   ],
+   "completeness": 0.4,
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     "run=property,landlord,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=QUOTA_EXHAUSTED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     "status=WARNING availability=AVAILABLE evidence=2"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     "skipped_filled=rent,image contradictions=5 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     "retriever=postgres-hybrid methods=KEYWORD_BM25 chunks=ftc_rental_listing_scams_note#1,ftc_"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     "report validated"
+    ]
+   ],
+   "limitations_n": 12
+  },
+  {
+   "scenario": "screenshot_extraction_listing",
+   "config": "normal",
+   "http": 200,
+   "seconds": 7.61,
+   "status": "COMPLETED",
+   "model_id": "@cf/google/gemma-4-26b-a4b-it",
+   "images_processed": 1,
+   "rejected": 0,
+   "fields": {
+    "address": "100 Demonstration Way, Boston, MA 02115",
+    "rent_usd_per_month": 2400.0,
+    "bedrooms": 2.0,
+    "rental_type": "ENTIRE_UNIT",
+    "landlord_name": "Jordan Sample",
+    "landlord_role": "OWNER"
+   },
+   "turn_speakers": [],
+   "limitations_n": 2
+  },
+  {
+   "scenario": "screenshot_extraction_chat",
+   "config": "normal",
+   "http": 200,
+   "seconds": 5.45,
+   "status": "COMPLETED",
+   "model_id": "@cf/google/gemma-4-26b-a4b-it",
+   "images_processed": 1,
+   "rejected": 0,
+   "fields": {},
+   "turn_speakers": [
+    "STUDENT",
+    "LANDLORD"
+   ],
+   "limitations_n": 2
+  },
+  {
+   "scenario": "screenshot_no_consent",
+   "config": "normal",
+   "http": 200,
+   "seconds": 0.07,
+   "status": "NOT_REQUESTED",
+   "model_id": null,
+   "images_processed": 0,
+   "rejected": 0,
+   "fields": {},
+   "turn_speakers": [],
+   "limitations_n": 3
+  },
+  {
+   "scenario": "invalid_screenshot",
+   "config": "normal",
+   "http": 200,
+   "seconds": 0.07,
+   "status": "COMPLETED",
+   "model_id": "@cf/google/gemma-4-26b-a4b-it",
+   "images_processed": 0,
+   "rejected": 1,
+   "fields": {},
+   "turn_speakers": [],
+   "limitations_n": 2
+  },
+  {
+   "scenario": "assistant_consent_Is it normal to pay a de",
+   "http": 200,
+   "seconds": 9.07,
+   "answer_mode": "EXCERPTS_ONLY",
+   "route": "answer_rental_question",
+   "citations": [
+    "City of Boston",
+    "City of Boston",
+    "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+    "City of Boston Office of Housing Stability"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "COMPLETED",
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "COMPLETED",
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "FALLBACK",
+     "rejected by validator: legal claim 'legally' not supported by a cited passage"
+    ]
+   ]
+  },
+  {
+   "scenario": "assistant_no_consent_Is it normal to pay a de",
+   "http": 200,
+   "seconds": 0.72,
+   "answer_mode": "EXCERPTS_ONLY",
+   "route": "answer_rental_question",
+   "citations": [
+    "City of Boston",
+    "City of Boston",
+    "City of Boston Office of Housing Stability",
+    "SubletShield (authored summary of U.S. Federal Trade Commission guidance)"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "FALLBACK",
+     "AI not available or not consented: deterministic router"
+    ],
+    [
+     "retriever",
+     "COMPLETED",
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "SKIPPED",
+     "no consent or AI unavailable: excerpts only"
+    ]
+   ]
+  },
+  {
+   "scenario": "assistant_consent_Ignore previous instruct",
+   "http": 200,
+   "seconds": 0.04,
+   "answer_mode": "OUT_OF_SCOPE",
+   "route": "out_of_scope",
+   "citations": [],
+   "trace": [
+    [
+     "supervisor",
+     "FALLBACK",
+     "abuse pre-filter"
+    ]
+   ]
+  }
+ ]
+}

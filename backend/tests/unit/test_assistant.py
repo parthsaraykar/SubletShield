@@ -165,3 +165,24 @@ async def test_explain_report_requires_context_and_never_changes_verdict():
 async def test_no_passages_means_no_generated_answer():
     a = await ask("deposit?", Tools(ROUTE), Text({"answer": "x [1]", "cited_passages": [1]}), Retr([]))
     assert a.answer_mode == "EXCERPTS_ONLY" and not a.citations and "won't guess" in a.answer
+
+
+class Seq(Text):
+    def __init__(self, payloads):
+        self.payloads, self.prompts = list(payloads), []
+
+    async def generate(self, system, user, *, max_tokens, json_schema=None):
+        self.prompts.append(user)
+        return TextGeneration(text=json.dumps(self.payloads.pop(0)), usage=ModelUsage(self.model_id, 1, 1))
+
+
+async def test_one_corrective_retry_is_revalidated():
+    bad = {"answer": "It's illegal to ask that [1].", "cited_passages": [1], "follow_up_questions": []}
+    good = {"answer": "Look at the property before you pay [1].", "cited_passages": [1], "follow_up_questions": []}
+    t = Seq([bad, good])
+    a = await ask("deposit before viewing?", Tools(ROUTE), t)
+    assert a.answer_mode == "GENERATED_GROUNDED" and "REJECTED" in t.prompts[1]
+    assert [s.status for s in a.agents_trace if s.agent == "rental_guidance"] == ["FALLBACK", "COMPLETED"]
+    t2 = Seq([bad, bad])
+    b = await ask("deposit before viewing?", Tools(ROUTE), t2)
+    assert b.answer_mode == "EXCERPTS_ONLY" and len(t2.prompts) == 2  # never more than one retry

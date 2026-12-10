@@ -33,6 +33,7 @@ export default defineConfig({
         SUBLETSHIELD_ENGINE_TIMEOUT_S: "2",
         // Deterministic browser tests: no live network sources (real Boston data is covered by backend INT tests)
         SUBLETSHIELD_BOSTON_DATA_ENABLED: "false",
+        SUBLETSHIELD_IGNORE_DOTENV: "1", // never use real hosted credentials in deterministic browser tests
       },
     },
     {

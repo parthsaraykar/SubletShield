@@ -11,11 +11,14 @@ export function SiteHeader() {
           SubletShield
         </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <Link href="/#how" className="text-muted-foreground hover:text-foreground">
+          <Link href="/#how" className="hidden text-muted-foreground hover:text-foreground sm:inline">
             How it works
           </Link>
-          <Link href="/#privacy" className="text-muted-foreground hover:text-foreground">
+          <Link href="/#privacy" className="hidden text-muted-foreground hover:text-foreground sm:inline">
             Privacy
+          </Link>
+          <Link href="/ask/" className="text-muted-foreground hover:text-foreground">
+            Ask
           </Link>
           <Link
             href="/analyze/"

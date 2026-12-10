@@ -11,6 +11,9 @@ export type Citation = components["schemas"]["Citation"];
 export type ExtractionDraft = components["schemas"]["ExtractionDraft"];
 export type ReadyResponse = components["schemas"]["ReadyResponse"];
 export type ConversationTurn = components["schemas"]["ConversationTurn"];
+export type AssistantRequest = components["schemas"]["AssistantRequest"];
+export type AssistantAnswer = components["schemas"]["AssistantAnswer"];
+export type ReportContext = components["schemas"]["ReportContext"];
 type ErrorResponse = components["schemas"]["ErrorResponse"];
 
 /** Backend base URL, baked into the static build. Configure with NEXT_PUBLIC_API_BASE_URL. */
@@ -76,4 +79,20 @@ export const api = {
   demoScenarios: () => request<DemoScenarioInfo[]>("/api/v1/demo-scenarios"),
   analyze: (body: AnalysisRequest) =>
     request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }),
+  ask: (body: AssistantRequest) =>
+    request<AssistantAnswer>("/api/v1/assistant", { method: "POST", body: JSON.stringify(body) }),
 };
+
+/** Compact, user-owned report context for the assistant (reports are not stored server-side). */
+export function reportContext(r: AnalysisReport): ReportContext {
+  const c = r.checks;
+  return {
+    verdict: r.verdict,
+    fired_rules: r.fired_rules.map((f) => f.id).slice(0, 20),
+    checks: (["property", "landlord", "rent", "image", "conversation"] as const).map((k) => ({
+      check: k,
+      status: c[k].status,
+      summary: c[k].summary.slice(0, 400),
+    })),
+  };
+}

@@ -173,8 +173,12 @@ async def retrieve_guidance(report_checks, retriever=None, per_query: int = 1, l
                          landlord_unverified=report_checks.landlord.status != CheckStatus.PASSED,
                          role=report_checks.landlord.claimed_role.value)
         out, cits, seen = [], {}, set()
-        for label, q in qs:
-            for p in await r.search(q, k=per_query):
+        if hasattr(r, "search_many"):  # one embedding batch + one DB connection for all queries (latency fix)
+            results = await r.search_many([q for _, q in qs], k=per_query)
+        else:
+            results = [await r.search(q, k=per_query) for _, q in qs]
+        for (label, _q), found in zip(qs, results, strict=True):
+            for p in found:
                 ref = f"{p.source_key}#{p.chunk_index}"
                 if ref in seen:
                     continue
@@ -241,38 +245,52 @@ class PgHybridRetriever:
         self.notes: list[str] = []
 
     async def search(self, query: str, k: int = 3) -> list[Passage]:
+        return (await self.search_many([query], k))[0]
+
+    async def search_many(self, queries: list[str], k: int = 3) -> list[list[Passage]]:
+        if not queries:
+            return []
         try:
-            return await self._search(query, k)
+            return await self._search_many(queries, k)
         except Exception as e:  # noqa: BLE001 — database unavailable: degrade, never crash
             self.notes.append(f"database retrieval failed ({type(e).__name__}); used local keyword index")
             if self.fallback is None:
                 raise
-            return await self.fallback.search(query, k)
+            return [await self.fallback.search(q, k) for q in queries]
 
-    async def _search(self, query: str, k: int = 3) -> list[Passage]:
+    async def _search_many(self, queries: list[str], k: int) -> list[list[Passage]]:
         import psycopg
 
+        vecs: list | None = None
+        if self.embedder is not None:
+            try:  # with consent only (registry); one batched call for all queries
+                vecs = await self.embedder.embed([self.QUERY_PREFIX + q for q in queries])
+            except Exception as e:  # noqa: BLE001 — quota exhausted / provider failure
+                self.notes.append(f"query embedding unavailable ({type(e).__name__}); keyword-only retrieval")
+        out: list[list[Passage]] = []
         async with await psycopg.AsyncConnection.connect(self.url, autocommit=True, connect_timeout=3) as conn:
-            kw_rows = await (await conn.execute(
-                "select chunk_id, content, rank from public.search_knowledge_chunks_any(%s, %s)", (query, k * 3)
-            )).fetchall()
-            vec, v_rows = None, []
-            if self.embedder is not None:
-                try:  # with consent only (registry); the query may be the user's (redacted) question
-                    vec = (await self.embedder.embed([self.QUERY_PREFIX + query]))[0]
-                except Exception as e:  # noqa: BLE001 — quota exhausted / provider failure
-                    self.notes.append(f"query embedding unavailable ({type(e).__name__}); keyword-only retrieval")
-            if vec is not None:
-                v_rows = await (await conn.execute(
-                    "select chunk_id, content, distance from public.match_knowledge_chunks_v2(%s::extensions.vector, "
-                    "%s, %s, %s)", (str(vec), self.model, self.pooling, k * 3))).fetchall()
-                if not v_rows:
-                    self.notes.append("no stored vectors for this embedding model; keyword-only retrieval")
-            ids = list({r[0] for r in kw_rows} | {r[0] for r in v_rows})
-            meta = {r[0]: r[1:] for r in await (await conn.execute(
-                "select c.id, d.source_key, c.chunk_index, d.title, d.publisher, d.url from public.knowledge_chunks c "
-                "join public.knowledge_documents d on d.id = c.document_id where c.id = any(%s)", (ids,))).fetchall()}
+            for qi, query in enumerate(queries):
+                kw_rows = await (await conn.execute(
+                    "select chunk_id, content, rank from public.search_knowledge_chunks_any(%s, %s)", (query, k * 3)
+                )).fetchall()
+                v_rows = []
+                if vecs is not None:
+                    v_rows = await (await conn.execute(
+                        "select chunk_id, content, distance from public.match_knowledge_chunks_v2("
+                        "%s::extensions.vector, %s, %s, %s)", (str(vecs[qi]), self.model, self.pooling, k * 3)
+                    )).fetchall()
+                    if not v_rows and "no stored vectors for this embedding model; keyword-only retrieval" \
+                            not in self.notes:
+                        self.notes.append("no stored vectors for this embedding model; keyword-only retrieval")
+                ids = list({r[0] for r in kw_rows} | {r[0] for r in v_rows})
+                meta = {r[0]: r[1:] for r in await (await conn.execute(
+                    "select c.id, d.source_key, c.chunk_index, d.title, d.publisher, d.url "
+                    "from public.knowledge_chunks c join public.knowledge_documents d on d.id = c.document_id "
+                    "where c.id = any(%s)", (ids,))).fetchall()}
+                out.append(self._fuse(kw_rows, v_rows, meta, k))
+        return out
 
+    def _fuse(self, kw_rows, v_rows, meta, k: int) -> list[Passage]:
         def passage(cid, text, score, method):
             sk, idx, title, pub, url = meta[cid]
             return Passage(sk, idx, title, pub, url, text, round(score, 4), method)
@@ -280,10 +298,10 @@ class PgHybridRetriever:
         kw = [passage(cid, text, float(r), "KEYWORD_FTS") for cid, text, r in kw_rows]
         vl = [passage(cid, text, 1 - float(d), "VECTOR") for cid, text, d in v_rows]
         if not vl:  # keyword-only: keep the FTS label and ranking, apply only the per-source cap
-            out, seen = [], {}
+            res, seen = [], {}
             for p in kw:
                 if self.per_source is None or seen.get(p.source_key, 0) < self.per_source:
                     seen[p.source_key] = seen.get(p.source_key, 0) + 1
-                    out.append(p)
-            return out[:k]
+                    res.append(p)
+            return res[:k]
         return rrf([kw, vl] if kw else [vl], top=k, per_source=self.per_source)

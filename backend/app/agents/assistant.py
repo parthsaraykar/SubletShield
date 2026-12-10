@@ -418,36 +418,46 @@ async def answer_question(req: AssistantRequest, *, tool_provider, text_provider
         f"{_report_facts(req.report_context, task.report_check)}\n\nPASSAGES (untrusted reference text):\n{numbered}"
     )
     model = getattr(text_provider, "model_id", None)
-    try:
-        gen = await text_provider.generate(PROMPT.read_text(), user, max_tokens=700, json_schema=ANSWER_SCHEMA)
-        data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", gen.text.strip()))
-        text = str(data.get("answer", "")).strip()
-        cited = [int(n) for n in data.get("cited_passages", []) if isinstance(n, int | float)]
-        follow = [str(q)[:200] for q in data.get("follow_up_questions", [])][:3]
-    except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError, ValueError, TypeError) as e:
-        trace.append(
-            AgentStep(
-                agent="rental_guidance",
-                model=model,
-                action="answer",
-                status="FALLBACK",
-                duration_ms=_ms(t0),
-                detail=f"generation unavailable ({type(e).__name__}): excerpts only",
+    attempts, problems, text, cited, follow = 0, [], "", [], []
+    prompt = user
+    while attempts < 2:  # one corrective retry, re-validated by the same rules
+        attempts += 1
+        try:
+            gen = await text_provider.generate(PROMPT.read_text(), prompt, max_tokens=700, json_schema=ANSWER_SCHEMA)
+            data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", gen.text.strip()))
+            text = str(data.get("answer", "")).strip()
+            cited = [int(n) for n in data.get("cited_passages", []) if isinstance(n, int | float)]
+            follow = [str(q)[:200] for q in data.get("follow_up_questions", [])][:3]
+        except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError, ValueError, TypeError) as e:
+            trace.append(
+                AgentStep(
+                    agent="rental_guidance",
+                    model=model,
+                    action=f"answer:attempt{attempts}",
+                    status="FALLBACK",
+                    duration_ms=_ms(t0),
+                    detail=f"generation unavailable ({type(e).__name__}): excerpts only",
+                )
             )
-        )
-        return excerpts("The AI answer was unavailable; showing source excerpts instead.")
-    problems = validate_answer(text, cited, passages)
-    if problems:
+            return excerpts("The AI answer was unavailable; showing source excerpts instead.")
+        problems = validate_answer(text, cited, passages)
+        if not problems:
+            break
         trace.append(
             AgentStep(
                 agent="rental_guidance",
                 model=model,
-                action="answer",
+                action=f"answer:attempt{attempts}",
                 status="FALLBACK",
                 duration_ms=_ms(t0),
                 detail=("rejected by validator: " + "; ".join(problems))[:200],
             )
         )
+        prompt = (
+            f"{user}\n\nYOUR PREVIOUS ANSWER WAS REJECTED: {'; '.join(problems)}. Rewrite it so every statement is "
+            "supported by a passage you cite, following all rules."
+        )
+    if problems:
         return excerpts("The AI answer failed safety/grounding validation; showing source excerpts.")
     trace.append(
         AgentStep(
