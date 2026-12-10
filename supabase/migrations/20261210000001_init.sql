@@ -297,7 +297,11 @@ $$;
 -- ===================================================================================== PRIVILEGES
 revoke all on all tables in schema public from anon, authenticated;
 revoke all on all sequences in schema public from anon, authenticated;
-revoke all on all functions in schema public from public, anon, authenticated;
+-- Only SubletShield's own functions (a blanket "all functions in schema public" would also alter Supabase platform
+-- functions such as public.rls_auto_enable; found while inspecting the hosted project, Phase 2.1).
+revoke all on function public.reserve_quota(text, numeric, numeric), public.settle_quota(bigint, numeric),
+    public.purge_expired_analyses(), public.match_knowledge_chunks(extensions.vector, integer)
+    from public, anon, authenticated;
 
 -- public reference data: read-only
 grant select on public.rent_benchmarks, public.knowledge_documents, public.knowledge_chunks to anon, authenticated;

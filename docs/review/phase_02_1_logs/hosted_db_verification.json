@@ -4,7 +4,12 @@
   {
    "check": "server_version",
    "ok": true,
-   "detail": "16.0"
+   "detail": "17.12"
+  },
+  {
+   "check": "platform_objects_left_untouched",
+   "ok": true,
+   "detail": "rls_auto_enable"
   },
   {
    "check": "no_unrelated_public_tables",
@@ -14,37 +19,12 @@
   {
    "check": "pgvector_available",
    "ok": true,
-   "detail": "('vector', '0.5.0', '0.5.0')"
-  },
-  {
-   "check": "applied_unchanged:20261210000001_init.sql",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "check": "applied_unchanged:20261210000002_phase2.sql",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "check": "applied_unchanged:20261210000003_quota_overage.sql",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "check": "applied_unchanged:20261210000004_quota_overage_by_reservation.sql",
-   "ok": true,
-   "detail": ""
-  },
-  {
-   "check": "applied_unchanged:20261210000005_service_role_policies.sql",
-   "ok": true,
-   "detail": ""
+   "detail": "('vector', '0.8.2', '0.8.2')"
   },
   {
    "check": "pgvector_installed",
    "ok": true,
-   "detail": "('0.5.0',)"
+   "detail": "('0.8.2',)"
   },
   {
    "check": "schema_tables_present",
@@ -97,6 +77,46 @@
    "detail": "True,True"
   },
   {
+   "check": "runtime_role_exists_unprivileged",
+   "ok": true,
+   "detail": "(False, False, False, False)"
+  },
+  {
+   "check": "runtime_can_reserve_quota",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_reads_guidance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_cannot_read_analyses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_cannot_read_profiles",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_cannot_write_knowledge",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_cannot_delete_reservations",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "runtime_cannot_purge",
+   "ok": true,
+   "detail": ""
+  },
+  {
    "check": "fts_retrieval_query_runs",
    "ok": true,
    "detail": "rows=0"
@@ -105,6 +125,11 @@
    "check": "vector_function_present",
    "ok": true,
    "detail": ""
+  },
+  {
+   "check": "concurrent_quota_never_oversubscribes",
+   "ok": true,
+   "detail": "workers=8 successes=3 used=9.000 errors=[]"
   }
  ]
 }

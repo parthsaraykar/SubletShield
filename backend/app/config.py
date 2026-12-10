@@ -1,6 +1,8 @@
 """Runtime settings from environment variables (prefix SUBLETSHIELD_). No secrets in Phase 1."""
+
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -11,7 +13,12 @@ APP_VERSION = "0.2.1-phase2.1"
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SUBLETSHIELD_", env_file=".env", extra="ignore")
+    # SUBLETSHIELD_IGNORE_DOTENV=1 (set by the test suite) keeps backend/.env — real hosted credentials — out of tests.
+    model_config = SettingsConfigDict(
+        env_prefix="SUBLETSHIELD_",
+        env_file=None if os.environ.get("SUBLETSHIELD_IGNORE_DOTENV") == "1" else ".env",
+        extra="ignore",
+    )
 
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
     max_body_bytes: int = Field(default=65_536, ge=1024, le=10_000_000)
@@ -25,7 +32,8 @@ class Settings(BaseSettings):
     ai_enabled: bool = False  # emergency switch: false -> all AI steps NOT_CONFIGURED
     cloudflare_account_id: str | None = None
     cloudflare_api_token: SecretStr | None = None
-    database_url: SecretStr | None = None  # server-side only (quota, knowledge base)
+    database_url: SecretStr | None = None  # RUNTIME connection (least-privilege subletshield_app role)
+    admin_database_url: SecretStr | None = None  # migrations / ingestion only; never used for public requests
     quota_strict: bool = True  # refuse model calls if the quota database is unavailable
     ai_daily_neuron_limit: float = Field(default=8000, ge=0, le=10_000)  # margin under the 10,000/day free tier
     ai_per_analysis_neuron_limit: float = Field(default=1500, ge=0)

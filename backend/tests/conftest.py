@@ -4,6 +4,12 @@ import pytest
 
 # Unit/API tests must never touch the network: live providers are disabled unless a test opts in explicitly.
 os.environ.setdefault("SUBLETSHIELD_BOSTON_DATA_ENABLED", "false")
+# Never read backend/.env in tests: it holds real hosted DB / Cloudflare credentials (activation phase finding).
+os.environ["SUBLETSHIELD_IGNORE_DOTENV"] = "1"
+for _k in [
+    k for k in os.environ if k.startswith("SUBLETSHIELD_") and k.endswith(("DATABASE_URL", "API_TOKEN", "ACCOUNT_ID"))
+]:
+    del os.environ[_k]
 from starlette.testclient import TestClient
 
 from app.config import Settings, get_settings

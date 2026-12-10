@@ -43,3 +43,21 @@ async def test_probe_script_runs_with_mock_transport(monkeypatch, tmp_path):
     assert out["raw_calls"][0]["result_shape"]
     reg.reset_for_tests()
     get_settings.cache_clear()
+
+
+def test_tests_never_read_real_dotenv():
+    """backend/.env holds real hosted credentials; the suite must not pick them up (activation-phase regression)."""
+    from app.config import Settings
+
+    s = Settings()
+    assert s.database_url is None and s.admin_database_url is None and s.cloudflare_api_token is None
+
+
+def test_runtime_url_uses_pooler_role_format():
+    from setup_runtime_role import runtime_url
+
+    u = runtime_url("postgresql://postgres.abcref:pw@aws-0-x.pooler.supabase.com:5432/postgres", "p/w+")
+    assert u == "postgresql://subletshield_app.abcref:p%2Fw%2B@aws-0-x.pooler.supabase.com:5432/postgres"
+    assert runtime_url("postgresql://postgres:pw@db.local:5432/postgres", "x").startswith(
+        "postgresql://subletshield_app:x@"
+    )

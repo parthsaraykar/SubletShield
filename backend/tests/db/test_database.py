@@ -35,6 +35,7 @@ PORT = os.environ.get("SUBLETSHIELD_TEST_PGPORT", "5432")
 SAFE_NAME = re.compile(r"^subletshield_test_[0-9a-f]{12}$")
 AUTHENTICATOR = "ss_test_authenticator"
 ROLES = ("anon", "authenticated", "service_role")
+MIGRATION_ROLES = ("subletshield_app",)  # created by migrations; dropped afterwards if this run created them
 
 
 def _admin(dbname="postgres"):
@@ -60,6 +61,8 @@ def db():
             admin.execute(f"create role {AUTHENTICATOR} login noinherit nosuperuser nobypassrls nocreatedb nocreaterole")
             created_roles.append(AUTHENTICATOR)
         admin.execute(f"grant anon, authenticated, service_role to {AUTHENTICATOR}")
+        pre_existing = {r[0] for r in admin.execute("select rolname from pg_roles where rolname = any(%s)",
+                                                       (list(MIGRATION_ROLES),)).fetchall()}
         admin.execute(f'create database "{name}"')
     try:
         with _admin(name) as c:
@@ -73,6 +76,9 @@ def db():
             admin.execute("select pg_terminate_backend(pid) from pg_stat_activity where datname=%s and pid<>pg_backend_pid()",
                           (name,))
             admin.execute(f'drop database if exists "{name}"')
+            for role in MIGRATION_ROLES:
+                if role not in pre_existing:
+                    admin.execute(f'drop role if exists "{role}"')
             for role in reversed(created_roles):
                 admin.execute(f'drop role if exists "{role}"')
 
@@ -458,3 +464,29 @@ def test_real_corpus_ingestion_and_postgres_keyword_retrieval(db):
     load_database(manifest, chunks, dsn, embeddings=None)
     res = asyncio.run(PgHybridRetriever(dsn).search("gift cards wiring money cryptocurrency", 2))
     assert res and res[0].method == "KEYWORD_FTS" and "gift cards" in res[0].text.lower()
+
+
+def test_runtime_role_is_least_privilege(db, users):
+    """The API process role (subletshield_app): quota + guidance only; no user data; no RLS bypass."""
+    with _admin(db) as c:
+        attrs = c.execute("select rolsuper, rolbypassrls, rolcreaterole from pg_roles where rolname='subletshield_app'"
+                          ).fetchone()
+        c.execute(f"grant subletshield_app to {AUTHENTICATOR}")
+    assert attrs == (False, False, False)
+    conn = psycopg.connect(host=HOST, port=PORT, dbname=db, user=AUTHENTICATOR, autocommit=True)
+    with conn:
+        conn.execute("set role subletshield_app")
+        rid = conn.execute("select public.reserve_quota('global:runtime_test', 1, 10)").fetchone()[0]
+        assert rid is not None
+        conn.execute("select public.settle_quota(%s, 1)", (rid,))
+        assert conn.execute("select count(*) from public.knowledge_documents").fetchone()[0] >= 1
+        conn.execute("select count(*) from public.search_knowledge_chunks_text('gift cards', 3)")
+        for stmt in ["select * from public.analyses", "select * from public.evidence", "select * from public.profiles",
+                     "insert into public.knowledge_documents (source_key, title, publisher, url, accessed_on) values "
+                     "('x', 'x', 'x', 'x', current_date)",
+                     "delete from public.quota_reservations", "select public.purge_expired_analyses()",
+                     "insert into public.rent_benchmarks (source, geography_type, geography, rental_type, statistic, "
+                     "monthly_rent_usd, period, relevance, retrieved_at) values ('x','ZIP','02115','ENTIRE_UNIT','s',1,"
+                     "'p','DIRECT',now())"]:
+            with pytest.raises(errors.InsufficientPrivilege):
+                conn.execute(stmt)

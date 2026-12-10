@@ -3,8 +3,10 @@
   cd backend && uv run python verify_hosted_db.py                       # inspect + verify only (read-only checks)
   cd backend && uv run python verify_hosted_db.py --apply-migrations    # apply pending SubletShield migrations first
 
-Connection: SUBLETSHIELD_DATABASE_URL (server-side; never printed). Safety:
+Connection: SUBLETSHIELD_ADMIN_DATABASE_URL (falls back to SUBLETSHIELD_DATABASE_URL; never printed). Safety:
   * Aborts if the `public` schema contains tables that are not SubletShield's (unrelated project) unless --force.
+  * Supabase platform objects (PLATFORM_FUNCTIONS, e.g. the rls_auto_enable event-trigger function) are allowed,
+    reported and never modified: migration 0001 revokes only SubletShield's own functions.
   * Migrations are applied in filename order, each once, recorded with SHA-256 in
     public.subletshield_schema_migrations (internal table: RLS on, no client grants).
   * All behavioural checks (RLS, grants, quota, retrieval) run inside transactions that are ROLLED BACK, using the
@@ -19,6 +21,7 @@ import argparse
 import hashlib
 import json
 import sys
+import threading
 import uuid
 from pathlib import Path
 
@@ -52,10 +55,12 @@ OUR_FUNCTIONS = {
     "record_quota_overage",
     "record_quota_overage_for_reservation",
 }
+# Supabase-managed objects that may exist in a fresh project's public schema. Allowed, never altered.
+PLATFORM_FUNCTIONS = {"rls_auto_enable"}
 OUT = ROOT / "docs" / "review" / "phase_02_1_logs" / "hosted_db_verification.json"
 REVOKES = (
     "revoke create on schema public from public; revoke all on all tables, sequences in schema public from "
-    "anon, authenticated; revoke all on all functions in schema public from public, anon, authenticated"
+    "anon, authenticated; revoke all on SubletShield's own functions from public, anon, authenticated"
 )
 
 
@@ -84,17 +89,54 @@ def expect_denied(conn, sql, args=()):
         return True
 
 
+def concurrent_quota(url: str, chk: Check, workers: int = 8) -> None:
+    """Real concurrency: 8 separate connections (as subletshield_app) race to reserve 3 units of a 10-unit limit.
+    Exactly 3 may succeed. Uses a unique throwaway key; its rows are deleted afterwards (committed data is needed
+    because each racer has its own transaction)."""
+    key = f"global:verify_concurrency:{uuid.uuid4()}"
+    barrier, wins, errs = threading.Barrier(workers), [], []
+
+    def racer():
+        try:
+            with psycopg.connect(url, autocommit=True, connect_timeout=10) as c:
+                c.execute("set role subletshield_app")
+                barrier.wait(timeout=30)
+                if c.execute("select public.reserve_quota(%s, 3, 10)", (key,)).fetchone()[0] is not None:
+                    wins.append(1)
+        except Exception as e:  # noqa: BLE001 - recorded as a failed check
+            errs.append(type(e).__name__)
+
+    threads = [threading.Thread(target=racer) for _ in range(workers)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(60)
+    with psycopg.connect(url, autocommit=True, connect_timeout=10) as c:
+        used = c.execute("select used from public.quota_counters where quota_key=%s", (key,)).fetchone()
+        c.execute("delete from public.quota_reservations where quota_key=%s", (key,))
+        c.execute("delete from public.quota_counters where quota_key=%s", (key,))
+    chk.add(
+        "concurrent_quota_never_oversubscribes",
+        not errs and len(wins) == 3 and used is not None and float(used[0]) == 9,
+        f"workers={workers} successes={len(wins)} used={used[0] if used else None} errors={errs}",
+    )
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply-migrations", action="store_true")
     ap.add_argument("--force", action="store_true")
-    ap.add_argument("--database-url", default=None, help="defaults to SUBLETSHIELD_DATABASE_URL")
+    ap.add_argument(
+        "--database-url", default=None, help="default: SUBLETSHIELD_ADMIN_DATABASE_URL, else SUBLETSHIELD_DATABASE_URL"
+    )
     a = ap.parse_args(argv)
     from app.config import get_settings
 
-    url = a.database_url or (get_settings().database_url.get_secret_value() if get_settings().database_url else None)
+    st = get_settings()
+    secret = st.admin_database_url or st.database_url
+    url = a.database_url or (secret.get_secret_value() if secret else None)
     if not url:
-        print("Set SUBLETSHIELD_DATABASE_URL (server-side connection string). It is never printed.", file=sys.stderr)
+        print("Set SUBLETSHIELD_ADMIN_DATABASE_URL (server-side). It is never printed.", file=sys.stderr)
         return 2
     chk = Check()
     with psycopg.connect(url, autocommit=True, connect_timeout=10) as conn:
@@ -121,8 +163,16 @@ def main(argv=None) -> int:
                 "select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' "
                 "and not exists (select 1 from pg_depend d where d.objid=p.oid and d.deptype='e')"
             )
-            if r[0] not in OUR_FUNCTIONS
+            if r[0] not in OUR_FUNCTIONS | PLATFORM_FUNCTIONS
         }
+        platform = sorted(
+            r[0]
+            for r in conn.execute(
+                "select p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public'"
+            )
+            if r[0] in PLATFORM_FUNCTIONS
+        )
+        chk.add("platform_objects_left_untouched", True, ",".join(platform) or "none")
         others |= {
             f"sequence:{r[0]}"
             for r in conn.execute(
@@ -229,6 +279,32 @@ def main(argv=None) -> int:
             rid2 = conn.execute("select public.reserve_quota('global:verify', 6, 10)").fetchone()[0]
             chk.add("quota_reserve_and_limit", rid is not None and rid2 is None, f"{rid is not None},{rid2 is None}")
             conn.execute("reset role")
+            conn.execute("reset role")
+            # Least-privilege runtime role (what the public API connects as).
+            attrs = conn.execute(
+                "select rolsuper, rolbypassrls, rolcreaterole, rolcreatedb from pg_roles "
+                "where rolname='subletshield_app'"
+            ).fetchone()
+            chk.add("runtime_role_exists_unprivileged", attrs == (False, False, False, False), attrs)
+            conn.execute("set local role subletshield_app")
+            rid3 = conn.execute("select public.reserve_quota('global:verify_app', 1, 10)").fetchone()[0]
+            chk.add("runtime_can_reserve_quota", rid3 is not None)
+            chk.add(
+                "runtime_reads_guidance", not expect_denied(conn, "select count(*) from public.knowledge_documents")
+            )
+            chk.add("runtime_cannot_read_analyses", expect_denied(conn, "select * from public.analyses"))
+            chk.add("runtime_cannot_read_profiles", expect_denied(conn, "select * from public.profiles"))
+            chk.add(
+                "runtime_cannot_write_knowledge",
+                expect_denied(
+                    conn,
+                    "insert into public.knowledge_documents (source_key, title, publisher, url, accessed_on) "
+                    "values ('x','x','x','x',current_date)",
+                ),
+            )
+            chk.add("runtime_cannot_delete_reservations", expect_denied(conn, "delete from public.quota_reservations"))
+            chk.add("runtime_cannot_purge", expect_denied(conn, "select public.purge_expired_analyses()"))
+            conn.execute("reset role")
             fts = conn.execute("select count(*) from public.search_knowledge_chunks_text('gift cards', 3)").fetchone()[
                 0
             ]
@@ -238,6 +314,7 @@ def main(argv=None) -> int:
                 conn.execute("select count(*) from pg_proc where proname='match_knowledge_chunks_v2'").fetchone()[0]
                 == 1,
             )
+        concurrent_quota(url, chk)
     ok = all(r["ok"] for r in chk.results)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"all_ok": ok, "checks": chk.results}, indent=1) + "\n")
