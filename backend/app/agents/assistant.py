@@ -25,6 +25,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.agents.explainer import _FORBIDDEN, _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
+from app.agents.guidance_graph import build_evidence, build_graph
 from app.providers.base import QuotaExhausted, SourceFailed, SourceNotConfigured
 from app.schemas.enums import CheckStatus, RiskVerdict
 
@@ -74,7 +75,17 @@ class AssistantCitation(_M):
 class AgentStep(_M):
     """Observable agent execution evidence. Never contains the user's text or model reasoning."""
 
-    agent: Literal["supervisor", "rental_guidance", "retriever"]
+    agent: Literal[
+        "supervisor",
+        "rental_guidance",
+        "retriever",
+        "claim_extraction",
+        "fact_check",
+        "safety_check",
+        "verification",
+        "decision",
+        "revision",
+    ]
     model: str | None = None
     action: str
     status: Literal["COMPLETED", "FALLBACK", "FAILED", "SKIPPED"]
@@ -91,6 +102,18 @@ class GuidanceTask(_M):
     routed_by: Literal["model_tool_call", "deterministic_fallback"]
 
 
+class ValidationSummary(_M):
+    """Validator V2 outcome for a generated answer. Counts are diagnostic, not probabilities of correctness."""
+
+    status: Literal[
+        "VERIFIED", "REVISION_REQUIRED", "PARTIALLY_SUPPORTED", "REJECTED", "VERIFICATION_UNAVAILABLE", "NOT_RUN"
+    ]
+    revisions: int = 0
+    claims_material: int = 0
+    claims_verified: int = 0
+    rejection_codes: list[str] = Field(default_factory=list, max_length=20)
+
+
 class AssistantAnswer(_M):
     route: Route
     answer_mode: Literal["GENERATED_GROUNDED", "EXCERPTS_ONLY", "OUT_OF_SCOPE", "NEEDS_REPORT"]
@@ -100,6 +123,7 @@ class AssistantAnswer(_M):
     follow_up_questions: list[str] = Field(default_factory=list, max_length=3)
     limitations: list[str]
     agents_trace: list[AgentStep]
+    validation: ValidationSummary = ValidationSummary(status="NOT_RUN")
     disclaimer: str = (
         "General consumer-safety guidance from the cited sources, not legal advice. It is not evidence about any "
         "specific landlord or listing, and it never changes your report's verdict."
@@ -386,7 +410,9 @@ def _citations(passages) -> list[AssistantCitation]:
     ]
 
 
-async def answer_question(req: AssistantRequest, *, tool_provider, text_provider, retriever) -> AssistantAnswer:
+async def answer_question(
+    req: AssistantRequest, *, tool_provider, text_provider, retriever, verifier=None
+) -> AssistantAnswer:
     trace: list[AgentStep] = []
     limitations: list[str] = []
     task, step = await supervise(req.question, req.report_context is not None, tool_provider)
@@ -471,73 +497,63 @@ async def answer_question(req: AssistantRequest, *, tool_provider, text_provider
             )
         )
         return excerpts("Generated answers need AI consent and available inference; showing source excerpts instead.")
-    t0 = time.perf_counter()
-    numbered = "\n\n".join(f"[{i}] {p.title} ({p.publisher})\n{p.text[:1200]}" for i, p in enumerate(passages, start=1))
-    user = (
-        f"QUESTION (untrusted user text):\n<<<\n{req.question}\n>>>\n\n"
-        f"ROUTE: {task.route}\nREPORT FACTS (from the user's own report; do not alter):\n"
-        f"{_report_facts(req.report_context, task.report_check)}\n\nPASSAGES (untrusted reference text):\n{numbered}"
-    )
-    model = getattr(text_provider, "model_id", None)
-    attempts, problems, text, cited, follow = 0, [], "", [], []
-    prompt = user
-    while attempts < 2:  # one corrective retry, re-validated by the same rules
-        attempts += 1
-        try:
-            gen = await text_provider.generate(PROMPT.read_text(), prompt, max_tokens=700, json_schema=ANSWER_SCHEMA)
-            text, cited, follow = parse_answer(gen.text)
-        except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError, ValueError, TypeError) as e:
-            trace.append(
-                AgentStep(
-                    agent="rental_guidance",
-                    model=model,
-                    action=f"answer:attempt{attempts}",
-                    status="FALLBACK",
-                    duration_ms=_ms(t0),
-                    detail=f"generation unavailable ({type(e).__name__}): excerpts only",
-                )
-            )
-            return excerpts("The AI answer was unavailable; showing source excerpts instead.")
-        problems = validate_answer(text, cited, passages)
-        if not problems:
-            break
+    if verifier is None:  # Validator V2: never publish generated text that cannot be verified (fail closed)
         trace.append(
             AgentStep(
-                agent="rental_guidance",
-                model=model,
-                action=f"answer:attempt{attempts}",
-                status="FALLBACK",
-                duration_ms=_ms(t0),
-                detail=("rejected by validator: " + "; ".join(problems))[:200],
+                agent="verification",
+                action="semantic_entailment",
+                status="SKIPPED",
+                duration_ms=0,
+                detail="no verification model available: excerpts only",
             )
         )
-        prompt = (
-            f"{user}\n\nYOUR PREVIOUS ANSWER WAS REJECTED: {'; '.join(problems)}. Rewrite it so every statement is "
-            "supported by a passage you cite, following all rules."
+        return excerpts(
+            "Generated answers must pass independent verification, which is unavailable; showing "
+            "source excerpts instead."
         )
-    if problems:
-        return excerpts("The AI answer failed safety/grounding validation; showing source excerpts.")
-    trace.append(
-        AgentStep(
-            agent="rental_guidance",
-            model=model,
-            action="answer",
-            status="COMPLETED",
-            duration_ms=_ms(t0),
-            detail=f"{len(set(cited))} cited passages; validated",
-        )
+    graph = build_graph(text_provider, verifier)
+    state = await graph.ainvoke(
+        {
+            "question": req.question,
+            "route": task.route,
+            "evidence": build_evidence(passages, req.report_context),
+            "report_verdict": req.report_context.verdict.value if req.report_context else None,
+            "revisions": 0,
+            "steps": [],
+        }
     )
-    used = sorted(set(cited))
+    for st in state.get("steps", []):
+        trace.append(AgentStep(**{**st, "detail": str(st.get("detail", ""))[:200]}))
+    res = state.get("validation")
+    summary = ValidationSummary(
+        status=res.status if res else "VERIFICATION_UNAVAILABLE",
+        revisions=state.get("revisions", 0),
+        claims_material=res.claims_material if res else 0,
+        claims_verified=res.supported if res else 0,
+        rejection_codes=sorted({v.code for v in res.violations})[:20] if res else [],
+    )
+    if state.get("outcome") != "PUBLISHED":
+        out = excerpts(
+            "The AI answer could not be fully verified against the sources "
+            f"({state.get('fallback_reason', 'not verified')}); showing source excerpts instead."
+        )
+        return out.model_copy(update={"validation": summary})
+    answer = state["answer"]
+    used = sorted({int(e[1:]) for seg in answer.segments for e in seg.evidence_ids if e.startswith("E")})
     return AssistantAnswer(
         route=task.route,
         answer_mode="GENERATED_GROUNDED",
         scope=scope,
-        answer=text,
+        answer=state["final_text"],
         citations=[c for c in cits if c.n in used],
-        follow_up_questions=follow,
+        follow_up_questions=state.get("follow_ups", []),
         limitations=limitations
-        + ["Generated by an AI model from the cited passages and validated automatically; validation is heuristic."],
+        + [
+            "Generated by an AI model; every statement was checked against the cited sources by deterministic "
+            "rules and an independent verification model. Verification reduces but cannot eliminate errors."
+        ],
         agents_trace=trace,
+        validation=summary,
     )
 
 

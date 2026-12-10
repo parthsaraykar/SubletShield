@@ -17,6 +17,7 @@ from app.config import get_settings
 from app.providers.boston import BostonPropertySource
 from app.providers.cloudflare import (
     CONTEXTUAL_MODEL,
+    VISION_MODEL,
     CloudflareClient,
     CloudflareEmbeddingProvider,
     CloudflareTextGenerationProvider,
@@ -195,6 +196,14 @@ def assistant_providers(consent: bool, analysis_budget: AnalysisBudget | None = 
         retriever(budget, consent=True),
         budget,
     )
+
+
+def assistant_verifier(analysis_budget: AnalysisBudget, consent: bool):
+    """Validator V2 Verification Agent: Gemma 4 (independent of the gpt-oss generator), same per-analysis budget."""
+    client = cloudflare_client() if consent else None
+    if client is None:
+        return None
+    return CloudflareTextGenerationProvider(client, inference_budget(), analysis_budget, model_id=VISION_MODEL)
 
 
 def fixture_providers(scenario: FixtureScenario) -> ProviderSet:

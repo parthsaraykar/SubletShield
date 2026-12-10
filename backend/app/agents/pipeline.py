@@ -8,6 +8,7 @@ when conditional routing over real tools and LLM calls justifies the dependency.
 Failure policy: every engine runs under a timeout; any exception or timeout becomes an UNKNOWN
 result for that check (never PASSED), with a sanitized error message.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -61,21 +62,36 @@ def extract(listing: ListingInput) -> ExtractedListing:
     """Phase 1: structured fields only. Phase 2 adds vision/text-model extraction with schema validation."""
     addr = normalize_address(listing.address, listing.zip_code) if listing.address else None
     return ExtractedListing(
-        extraction_method=ExtractionMethod.STRUCTURED_INPUT, address=addr,
-        advertised_rent_usd=listing.advertised_rent_usd, rental_type=listing.rental_type,
-        bedrooms=listing.bedrooms, lease_duration_months=listing.lease_duration_months,
-        landlord_name=listing.landlord_name, claimed_role=listing.claimed_role,
-        messages_text=listing.messages_text, messages_source=listing.messages_source,
+        extraction_method=ExtractionMethod.STRUCTURED_INPUT,
+        address=addr,
+        advertised_rent_usd=listing.advertised_rent_usd,
+        rental_type=listing.rental_type,
+        bedrooms=listing.bedrooms,
+        lease_duration_months=listing.lease_duration_months,
+        landlord_name=listing.landlord_name,
+        claimed_role=listing.claimed_role,
+        messages_text=listing.messages_text,
+        messages_source=listing.messages_source,
         turns=parse_turns(listing.messages_text, listing.messages_source, listing.landlord_name)
-        if listing.messages_text else [],
-        utilities_included=listing.utilities_included, deposit_usd=listing.deposit_usd,
+        if listing.messages_text
+        else [],
+        utilities_included=listing.utilities_included,
+        deposit_usd=listing.deposit_usd,
         payment_requests=listing.payment_requests,
-        listing_has_photos=listing.listing_has_photos, landlord_contacted=listing.landlord_contacted,
-        verification_steps=listing.verification_steps, listing_url_host=url_host(listing.listing_url))
+        listing_has_photos=listing.listing_has_photos,
+        landlord_contacted=listing.landlord_contacted,
+        verification_steps=listing.verification_steps,
+        listing_url_host=url_host(listing.listing_url),
+    )
 
 
-_FAILED_TITLES = {PropertyResult: property.TITLE, LandlordResult: landlord.TITLE, RentResult: rent.TITLE,
-                  ImageResult: image.TITLE, ConversationResult: conversation.TITLE}
+_FAILED_TITLES = {
+    PropertyResult: property.TITLE,
+    LandlordResult: landlord.TITLE,
+    RentResult: rent.TITLE,
+    ImageResult: image.TITLE,
+    ConversationResult: conversation.TITLE,
+}
 
 
 async def _guard[T: CheckResult](coro: Awaitable[T], cls: type[T], timeout_s: float) -> T:
@@ -87,13 +103,24 @@ async def _guard[T: CheckResult](coro: Awaitable[T], cls: type[T], timeout_s: fl
     except Exception as exc:  # noqa: BLE001
         log.error("engine failure", extra={"engine": cls.__name__, "error_type": type(exc).__name__})
         msg = "The check could not be completed due to an internal error."
-    return cls(status=CheckStatus.UNKNOWN, availability=EvidenceAvailability.SOURCE_ERROR,
-               title=_FAILED_TITLES[cls], summary=f"{msg} This check is treated as not verified.", error=msg)
+    return cls(
+        status=CheckStatus.UNKNOWN,
+        availability=EvidenceAvailability.SOURCE_ERROR,
+        title=_FAILED_TITLES[cls],
+        summary=f"{msg} This check is treated as not verified.",
+        error=msg,
+    )
 
 
-async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_scenario: str | None,
-                       engine_timeout_s: float, images: list[bytes] | None = None,
-                       max_steps: int | None = None) -> AnalysisReport:
+async def run_analysis(
+    listing: ListingInput,
+    providers: ProviderSet,
+    *,
+    demo_scenario: str | None,
+    engine_timeout_s: float,
+    images: list[bytes] | None = None,
+    max_steps: int | None = None,
+) -> AnalysisReport:
     """Run the LangGraph investigation workflow (app/agents/graph.py) and return the validated report."""
     from app.agents.graph import GRAPH, MAX_GRAPH_STEPS
 
@@ -101,7 +128,14 @@ async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_sc
     if fixture != (demo_scenario is not None):
         raise ValueError("fixture providers are only valid for an explicitly selected demo scenario")
     state = await GRAPH.ainvoke(
-        {"listing": listing, "providers": providers, "demo_scenario": demo_scenario,
-         "engine_timeout_s": engine_timeout_s, "images": images or [], "trace": []},
-        {"recursion_limit": max_steps or MAX_GRAPH_STEPS})
+        {
+            "listing": listing,
+            "providers": providers,
+            "demo_scenario": demo_scenario,
+            "engine_timeout_s": engine_timeout_s,
+            "images": images or [],
+            "trace": [],
+        },
+        {"recursion_limit": max_steps or MAX_GRAPH_STEPS},
+    )
     return state["report"]

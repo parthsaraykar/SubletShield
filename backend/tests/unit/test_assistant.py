@@ -8,6 +8,7 @@ import pytest
 from app.agents.assistant import AssistantRequest, ReportContext, answer_question, deterministic_route, validate_answer
 from app.providers.base import ModelUsage, QuotaExhausted, TextGeneration, ToolCall
 from app.retrieval.knowledge import Passage
+from tests.unit.v2_mocks import MockVerifier, SeqText, ans, seg
 
 
 def P(text, sk="ftc", i=0):
@@ -45,7 +46,7 @@ class Tools:
         return self.calls
 
 
-class Text:
+class Text:  # V1-format generator (kept for V1 baseline tests)
     model_id = "@cf/openai/gpt-oss-20b"
 
     def __init__(self, payload):
@@ -58,12 +59,13 @@ class Text:
 ROUTE = [ToolCall(name="answer_rental_question", arguments={"topic": "deposit before viewing"})]
 
 
-async def ask(q, tools=None, text=None, retr=None, ctx=None):
+async def ask(q, tools=None, text=None, retr=None, ctx=None, verifier="default"):
     return await answer_question(
         AssistantRequest(question=q, report_context=ctx, consent_external_ai=True),
         tool_provider=tools,
         text_provider=text,
         retriever=retr or Retr(),
+        verifier=MockVerifier() if verifier == "default" else verifier,
     )
 
 
@@ -71,14 +73,13 @@ async def test_grounded_answer_with_model_routing_and_full_trace():
     a = await ask(
         "Is it normal to pay a deposit before viewing?",
         Tools(ROUTE),
-        Text({"answer": "Look at the property before you pay [1].", "cited_passages": [1], "follow_up_questions": []}),
+        SeqText(ans(seg("Look at the property before you sign or pay."))),
     )
     assert a.answer_mode == "GENERATED_GROUNDED" and [c.n for c in a.citations] == [1]
-    assert [(s.agent, s.status) for s in a.agents_trace] == [
-        ("supervisor", "COMPLETED"),
-        ("retriever", "COMPLETED"),
-        ("rental_guidance", "COMPLETED"),
-    ]
+    assert a.answer == "Look at the property before you sign or pay. [1]" and a.validation.status == "VERIFIED"
+    assert [s.agent for s in a.agents_trace] == ["supervisor", "retriever", "rental_guidance", "claim_extraction",
+                                                 "fact_check", "safety_check", "verification", "decision"]
+    assert a.agents_trace[6].model == "@cf/google/gemma-4-26b-a4b-it"
 
 
 @pytest.mark.parametrize(
@@ -104,14 +105,11 @@ def test_validator_allows_protective_advice_and_supported_law():
 
 
 async def test_rejected_generation_degrades_to_excerpts_and_trace_records_reason():
-    a = await ask(
-        "deposit before viewing?",
-        Tools(ROUTE),
-        Text({"answer": "It's safe to pay [1].", "cited_passages": [1], "follow_up_questions": []}),
-    )
-    assert a.answer_mode == "EXCERPTS_ONLY" and a.citations
-    assert a.agents_trace[-1].agent == "rental_guidance" and a.agents_trace[-1].status == "FALLBACK"
-    assert "validator" in a.agents_trace[-1].detail
+    bad = ans(seg("Look first; then send the deposit by Zelle today."))
+    a = await ask("deposit before viewing?", Tools(ROUTE), SeqText(bad, bad))
+    assert a.answer_mode == "EXCERPTS_ONLY" and a.citations and a.validation.status == "REJECTED"
+    assert a.validation.revisions == 1 and "PAYMENT_INSTRUCTION" in a.validation.rejection_codes
+    assert "revision" in [s.agent for s in a.agents_trace]
 
 
 async def test_no_consent_means_no_model_and_deterministic_route():
@@ -146,20 +144,15 @@ async def test_explain_report_requires_context_and_never_changes_verdict():
     ctx = ReportContext.model_validate(
         {"verdict": "CAUTION", "fired_rules": ["CA-2"], "checks": [{"check": "rent", "status": "WARNING"}]}
     )
-    seen = {}
-
-    class T(Text):
-        async def generate(self, system, user, **kw):
-            seen["user"] = user
-            return await super().generate(system, user, **kw)
-
-    b = await ask(
-        "Why does my report say caution?",
-        Tools(explain),
-        T({"answer": "Look before paying [1].", "cited_passages": [1], "follow_up_questions": []}),
-        ctx=ctx,
-    )
-    assert b.scope == "ABOUT_YOUR_REPORT" and "CAUTION" in seen["user"] and "rent check: WARNING" in seen["user"]
+    gen = SeqText(ans(seg("Your report's overall verdict is caution.", ev=("R1",), t="USER_REPORTED",
+                          scope="USER_REPORT")))
+    b = await ask("Why does my report say caution?", Tools(explain), gen, ctx=ctx)
+    assert b.scope == "ABOUT_YOUR_REPORT" and b.answer_mode == "GENERATED_GROUNDED"
+    assert "[R1] (USER_REPORT)" in gen.prompts[0] and "not independently verified" in gen.prompts[0]
+    wrong = SeqText(ans(seg("Your report's verdict is checks passed.", ev=("R1",), t="USER_REPORTED",
+                            scope="USER_REPORT")))
+    c = await ask("Why does my report say caution?", Tools(explain), wrong, ctx=ctx)
+    assert c.answer_mode == "EXCERPTS_ONLY" and "REPORT_CONTRADICTION" in c.validation.rejection_codes
 
 
 async def test_no_passages_means_no_generated_answer():
@@ -177,15 +170,15 @@ class Seq(Text):
 
 
 async def test_one_corrective_retry_is_revalidated():
-    bad = {"answer": "It's illegal to ask that [1].", "cited_passages": [1], "follow_up_questions": []}
-    good = {"answer": "Look at the property before you pay [1].", "cited_passages": [1], "follow_up_questions": []}
-    t = Seq([bad, good])
+    bad = ans(seg("The deposit amount is $12."))
+    good = ans(seg("Look at the property before you sign or pay."))
+    t = SeqText(bad, good)
     a = await ask("deposit before viewing?", Tools(ROUTE), t)
-    assert a.answer_mode == "GENERATED_GROUNDED" and "REJECTED" in t.prompts[1]
-    assert [s.status for s in a.agents_trace if s.agent == "rental_guidance"] == ["FALLBACK", "COMPLETED"]
-    t2 = Seq([bad, bad])
+    assert a.answer_mode == "GENERATED_GROUNDED" and a.validation.revisions == 1 and "PROBLEMS" in t.prompts[1]
+    assert [s.status for s in a.agents_trace if s.agent == "decision"] == ["COMPLETED", "COMPLETED"]
+    t2 = SeqText(bad, bad, bad)
     b = await ask("deposit before viewing?", Tools(ROUTE), t2)
-    assert b.answer_mode == "EXCERPTS_ONLY" and len(t2.prompts) == 2  # never more than one retry
+    assert b.answer_mode == "EXCERPTS_ONLY" and len(t2.prompts) == 2  # never more than one revision
 
 
 # Review H2 (confirmed bypasses) — each must be rejected.
@@ -238,9 +231,10 @@ def test_review_m2_malformed_model_json_degrades_to_excerpts(raw):
 
 
 async def test_review_m1_unsafe_follow_ups_are_dropped():
-    a = await ask("deposit before viewing?", Tools(ROUTE), Text({
-        "answer": "Look at the property before you pay [1].", "cited_passages": [1],
-        "follow_up_questions": ["It is safe to wire the money, right?", "Can I see the unit first?"]}))
+    a = await ask("deposit before viewing?", Tools(ROUTE), SeqText(ans(
+        seg("Look at the property before you sign or pay."),
+        follow=["It is safe to wire the money, right?", "Can I wire the deposit now to hold it?",
+                "Can I see the unit first?"])))
     assert a.answer_mode == "GENERATED_GROUNDED" and a.follow_up_questions == ["Can I see the unit first?"]
 
 

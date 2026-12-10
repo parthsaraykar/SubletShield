@@ -142,7 +142,7 @@ export interface components {
              * Agent
              * @enum {string}
              */
-            agent: "supervisor" | "rental_guidance" | "retriever";
+            agent: "supervisor" | "rental_guidance" | "retriever" | "claim_extraction" | "fact_check" | "safety_check" | "verification" | "decision" | "revision";
             /**
              * Detail
              * @default
@@ -259,6 +259,16 @@ export interface components {
              * @enum {string}
              */
             scope: "GENERAL_GUIDANCE" | "ABOUT_YOUR_REPORT" | "NONE";
+            /**
+             * @default {
+             *       "claims_material": 0,
+             *       "claims_verified": 0,
+             *       "rejection_codes": [],
+             *       "revisions": 0,
+             *       "status": "NOT_RUN"
+             *     }
+             */
+            validation: components["schemas"]["ValidationSummary"];
         };
         /** AssistantCitation */
         AssistantCitation: {
@@ -1252,6 +1262,34 @@ export interface components {
              * @enum {string}
              */
             status: "COMPLETED" | "FAILED" | "SKIPPED";
+        };
+        /**
+         * ValidationSummary
+         * @description Validator V2 outcome for a generated answer. Counts are diagnostic, not probabilities of correctness.
+         */
+        ValidationSummary: {
+            /**
+             * Claims Material
+             * @default 0
+             */
+            claims_material: number;
+            /**
+             * Claims Verified
+             * @default 0
+             */
+            claims_verified: number;
+            /** Rejection Codes */
+            rejection_codes: string[];
+            /**
+             * Revisions
+             * @default 0
+             */
+            revisions: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "VERIFIED" | "REVISION_REQUIRED" | "PARTIALLY_SUPPORTED" | "REJECTED" | "VERIFICATION_UNAVAILABLE" | "NOT_RUN";
         };
         /**
          * VerificationSteps

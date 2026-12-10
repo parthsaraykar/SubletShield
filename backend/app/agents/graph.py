@@ -143,8 +143,9 @@ def route_checks(s: InvestigationState) -> list[str]:
     return nodes
 
 
-async def _guarded(node: str, coro, cls, s: InvestigationState, timeout: float | None = None
-                   ) -> tuple[Any, list[TraceEvent]]:
+async def _guarded(
+    node: str, coro, cls, s: InvestigationState, timeout: float | None = None
+) -> tuple[Any, list[TraceEvent]]:
     from app.agents.pipeline import _guard
 
     t0 = time.perf_counter()
@@ -247,16 +248,22 @@ async def retrieve_guidance_node(s: InvestigationState) -> dict:
     try:
         passages, cits, lims, stats = await asyncio.wait_for(
             retrieve_guidance(s["checks"], getattr(s["providers"], "retriever", None)),
-            timeout=get_settings().retrieval_timeout_s)
+            timeout=get_settings().retrieval_timeout_s,
+        )
     except TimeoutError:
         passages, cits, stats = [], [], {"retriever": "timeout", "methods": [], "chunk_refs": [], "latency_ms": None}
         lims = ["Guidance retrieval timed out; official guidance is linked below instead."]
     for c in cits:
         s["ctx"].citations.setdefault(c.id, c)
-    detail = (f"retriever={stats['retriever']} methods={'+'.join(stats['methods']) or 'none'} "
-              f"chunks={','.join(stats['chunk_refs'])[:120]} latency_ms={stats['latency_ms']}")
-    return {"guidance": passages, "guidance_limitations": lims,
-            "trace": _ev("retrieve_guidance", t0, "FAILED" if lims and not passages else "COMPLETED", detail)}
+    detail = (
+        f"retriever={stats['retriever']} methods={'+'.join(stats['methods']) or 'none'} "
+        f"chunks={','.join(stats['chunk_refs'])[:120]} latency_ms={stats['latency_ms']}"
+    )
+    return {
+        "guidance": passages,
+        "guidance_limitations": lims,
+        "trace": _ev("retrieve_guidance", t0, "FAILED" if lims and not passages else "COMPLETED", detail),
+    }
 
 
 async def explain_node(s: InvestigationState) -> dict:
@@ -266,8 +273,13 @@ async def explain_node(s: InvestigationState) -> dict:
     try:  # optional stage: a slow/hung model must never cost the user the whole report
         text, source = await asyncio.wait_for(
             explainer.explain(
-                s["verdict"], s["fired"], s["checks"], template, getattr(p, "text_provider", None),
-                mode=getattr(p, "explanation_mode", "template"), guidance=s.get("guidance", []),
+                s["verdict"],
+                s["fired"],
+                s["checks"],
+                template,
+                getattr(p, "text_provider", None),
+                mode=getattr(p, "explanation_mode", "template"),
+                guidance=s.get("guidance", []),
             ),
             timeout=_ai_timeout(s),
         )

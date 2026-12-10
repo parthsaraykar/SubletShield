@@ -4,6 +4,7 @@ Every sentence is derived from check results, fired rules or verified guidance, 
 claim anything the evidence does not support. Phase 2 may add LLM-written explanations, which must
 pass citation validation and can never change the verdict.
 """
+
 from __future__ import annotations
 
 from app.schemas.enums import CheckStatus, LandlordRole, NameMatch, RiskVerdict
@@ -42,16 +43,18 @@ def explanation(verdict: RiskVerdict, fired: list[FiredRule], checks: Checks) ->
             text += " Not checked: " + ", ".join(not_checked) + "."
         return text + " This is not a guarantee — keep following the safety steps below."
     reasons = [f.description for f in fired if f.effect == verdict]
-    concerns = [f"{c.title}: {c.summary}" for c in checks.all()
-                if c.status in (CheckStatus.HIGH_RISK, CheckStatus.WARNING)]
+    concerns = [
+        f"{c.title}: {c.summary}" for c in checks.all() if c.status in (CheckStatus.HIGH_RISK, CheckStatus.WARNING)
+    ]
     unverified = [c.title for c in checks.all() if c.critical and c.status == CheckStatus.UNKNOWN]
     parts = []
     if verdict == RiskVerdict.LIKELY_SCAM:
-        parts.append("This listing shows warning signs that commonly appear in rental scams. This is an automated "
-                     "risk assessment, not a finding that any person committed fraud.")
+        parts.append(
+            "This listing shows warning signs that commonly appear in rental scams. This is an automated "
+            "risk assessment, not a finding that any person committed fraud."
+        )
     else:
-        parts.append("Some checks raised concerns or could not be completed, so this listing has not been "
-                     "verified.")
+        parts.append("Some checks raised concerns or could not be completed, so this listing has not been verified.")
     parts.append("Why: " + " ".join(reasons))
     if concerns:
         parts.append("Concerns found — " + " ".join(concerns))
@@ -67,19 +70,26 @@ def questions_for_landlord(checks: Checks) -> list[str]:
     if prop.status in (CheckStatus.WARNING, CheckStatus.UNKNOWN):
         q.append("What is the exact address, including the unit number?")
     if ll.claimed_role in (LandlordRole.TENANT, LandlordRole.SUBLETTER):
-        q.append("Does the owner or management company allow this sublet? Can I see the original lease and their "
-                 "written permission?")
+        q.append(
+            "Does the owner or management company allow this sublet? Can I see the original lease and their "
+            "written permission?"
+        )
     elif ll.name_match == NameMatch.MISMATCH:
-        q.append("City records list a different owner. Are you the owner, a manager or a tenant? Can the owner "
-                 "confirm this rental to me directly?")
+        q.append(
+            "City records list a different owner. Are you the owner, a manager or a tenant? Can the owner "
+            "confirm this rental to me directly?"
+        )
     elif ll.status != CheckStatus.PASSED:
-        q.append("Can you show photo ID that matches the owner named in city property records, or put me in touch "
-                 "with the management company?")
+        q.append(
+            "Can you show photo ID that matches the owner named in city property records, or put me in touch "
+            "with the management company?"
+        )
     if rent.status in (CheckStatus.HIGH_RISK, CheckStatus.WARNING):
         q.append("The rent is well below similar places nearby. Why is it priced this way, and what is included?")
     if conv_codes & {"NO_TOUR_OR_OWNER_AWAY", "PAYMENT_BEFORE_VIEWING", "KEYS_BY_MAIL"} or checks.image.applicable:
-        q.append("Can I see the unit in person (or on a live video call where you unlock the door) before paying "
-                 "anything?")
+        q.append(
+            "Can I see the unit in person (or on a live video call where you unlock the door) before paying anything?"
+        )
     if conv_codes & {"GIFT_CARD_PAYMENT", "CRYPTO_PAYMENT", "IRREVERSIBLE_PAYMENT_METHOD", "PAYMENT_BEFORE_VIEWING"}:
         q.append("Can I pay by check or another traceable method after signing a written lease?")
     if "NO_LEASE" in conv_codes or checks.conversation.status != CheckStatus.PASSED:

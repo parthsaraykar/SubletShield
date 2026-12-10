@@ -13,7 +13,13 @@
             "enum": [
               "supervisor",
               "rental_guidance",
-              "retriever"
+              "retriever",
+              "claim_extraction",
+              "fact_check",
+              "safety_check",
+              "verification",
+              "decision",
+              "revision"
             ],
             "title": "Agent",
             "type": "string"
@@ -336,6 +342,16 @@
             ],
             "title": "Scope",
             "type": "string"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/ValidationSummary",
+            "default": {
+              "claims_material": 0,
+              "claims_verified": 0,
+              "rejection_codes": [],
+              "revisions": 0,
+              "status": "NOT_RUN"
+            }
           }
         },
         "required": [
@@ -347,6 +363,7 @@
           "follow_up_questions",
           "limitations",
           "agents_trace",
+          "validation",
           "disclaimer"
         ],
         "title": "AssistantAnswer",
@@ -3051,6 +3068,56 @@
           "detail"
         ],
         "title": "TraceEvent",
+        "type": "object"
+      },
+      "ValidationSummary": {
+        "additionalProperties": false,
+        "description": "Validator V2 outcome for a generated answer. Counts are diagnostic, not probabilities of correctness.",
+        "properties": {
+          "claims_material": {
+            "default": 0,
+            "title": "Claims Material",
+            "type": "integer"
+          },
+          "claims_verified": {
+            "default": 0,
+            "title": "Claims Verified",
+            "type": "integer"
+          },
+          "rejection_codes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Rejection Codes",
+            "type": "array"
+          },
+          "revisions": {
+            "default": 0,
+            "title": "Revisions",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "REVISION_REQUIRED",
+              "PARTIALLY_SUPPORTED",
+              "REJECTED",
+              "VERIFICATION_UNAVAILABLE",
+              "NOT_RUN"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "revisions",
+          "claims_material",
+          "claims_verified",
+          "rejection_codes"
+        ],
+        "title": "ValidationSummary",
         "type": "object"
       },
       "VerificationSteps-Input": {

@@ -16,6 +16,7 @@ from app.providers.fixtures import load_scenarios
 from app.providers.registry import (
     ai_allowance,
     assistant_providers,
+    assistant_verifier,
     exhausted_budget,
     fixture_providers,
     live_providers,
@@ -216,9 +217,10 @@ async def ask_assistant(body: AssistantRequest, request: Request) -> AssistantAn
         return denied
     over = body.consent_external_ai and not ai_allowance(request.scope.get("state", {}).get("client_key"))
     tools, text, retr, _budget = assistant_providers(body.consent_external_ai, exhausted_budget() if over else None)
+    verifier = assistant_verifier(_budget, body.consent_external_ai)
     try:
         return await asyncio.wait_for(
-            answer_question(body, tool_provider=tools, text_provider=text, retriever=retr),
+            answer_question(body, tool_provider=tools, text_provider=text, retriever=retr, verifier=verifier),
             timeout=settings.analysis_deadline_s,
         )
     except TimeoutError:
