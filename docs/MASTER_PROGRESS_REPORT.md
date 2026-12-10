@@ -338,3 +338,95 @@ Completion report: `docs/progress/PHASE_01.md`. Review bundle: `scripts/make_rev
 `docs/review/phase_01_bundle/` + `docs/review/SubletShield_phase_01_review_bundle.zip` (both git-ignored as generated
 artifacts), with `MANIFEST.md` listing path, size and SHA-256 for every file. Excludes `.env*`, dependency
 directories, caches, build output and model weights. Commit: final Phase 1 commit (hash in `PHASE_01.md`).
+
+---
+
+# PHASE 2 — Real data, open-weight AI, RAG and agentic investigation (2026-12-10)
+
+Phase 1 was conditionally approved by the external reviewer (`docs/review/PHASE_01_EXTERNAL_CODE_REVIEW.md`).
+Starting commit: `edf1522`. Test vocabulary unchanged (SW, SYN, INT, MODEL, HELD-OUT, USER); Phase 2 adds INT tests
+(recorded + opt-in live) and MOCKED model contract tests. No MODEL, HELD-OUT or USER evaluations were run.
+
+## M11 — Phase 2.0 mandatory safety corrections
+1. **ID/date:** M11, 2026-12-10. 2. **Objective:** reproduce and fix the external reviewer's findings before any
+real provider. 3. **Start:** `edf1522`. 4. **Problem:** a simulated live record + matching owner name + user
+attestation + "Please send me the codes on the back of the card…" gave **CHECKS_PASSED**; a student's question
+was attributed to the landlord (**LIKELY_SCAM**); the address parser deleted place names ("25 Boston Street" →
+"25 ST"). 5. **Requirements:** Phase 2 §3. 6. **Alternatives:** for landlord authorization — (a) keep attestation
+as PASSED with labels (rejected: still false reassurance), (b) drop attestation entirely (rejected: loses useful
+context), (c) preserve attestation as NEUTRAL USER_ATTESTATION context and require INDEPENDENT_VERIFICATION from a
+SubletShield-run source for PASSED (**chosen**). For conversation semantics — rules-only PASSED (rejected),
+never-PASSED (rejected: no reachable demo), PASSED only with rules **and** a completed contextual analysis (chosen).
+8. **Implementation:** regression tests first (`tests/unit/test_phase2_safety_regressions.py`, all 12 failed on
+`edf1522`; output in `docs/review/phase_02_logs/phase2_regressions_before.log`), then: `INDEPENDENT_VERIFICATION`
+quality and `REQUIRED_PASSING_QUALITIES`; `LandlordResult` separates user-reported verification, ownership
+consistency, independent verification, identity (always false); `AuthorizationVerificationSource` and
+`ContextualConversationAnalyzer` protocols; conversation engine v3 with attributed turns
+(`conversation_turns.py`), student turns ignored, uncertain speakers never direct, QUESTION/HYPOTHETICAL/refusal
+contexts, card-code patterns; address parser v2 with component parsing + geography classification from the real
+ZIP distribution; LookupStatus AMBIGUOUS/UNSUPPORTED_GEOGRAPHY, match level, provenance; rent engine validates
+benchmark metadata and recomputes relevance; indicator `basis` and independence-aware LS-2/LS-3 (ruleset p2.0);
+allow-list storage form; explicit OpenAPI error descriptions (Python-version-dependent HTTPStatus phrases).
+14. **Errors:** 40 older tests failed after the change. 15. **Root causes:** (a) test helper built conversation
+PASSED with one evidence quality; (b) test benchmarks lacked metadata now validated; (c) unlabelled test text now
+"unknown speaker"; (d) two expectations encoded the superseded semantics (attestation PASSED; rules-only PASSED);
+(e) **real bug** — a pasted "gift\ncards" was split into two turns. 16. **Corrections:** helper builds both
+qualities; benchmarks carry metadata; tests state `messages_source=LANDLORD_ONLY`; superseded assertions rewritten
+to the new semantics with new positive tests (verifier source / completed analyzer); consecutive unlabelled lines
+merged. 18. **Results:** 2,203 passed (incl. 30 DB). 26. **Commit:** `0a85239`.
+
+## M12 — Phase 2.1 live City of Boston provider
+Implementation per `docs/LIVE_DATA_INTEGRATION.md`. Probes re-verified field types and structured `filters`
+against the normalized form (1 hit for 249 Commonwealth Ave; 36 rows for the 100 Beacon St condo). **Error:** the
+recorder crashed with `SourceFailed: invalid street number` for "99999 Commonwealth Ave" — **root cause:** the
+parser treated the 5-digit house number as a ZIP and stripped every 5-digit token; **fix:** only the last 5-digit
+token after the house number is a ZIP (+ regression test). **Negative findings:** "10 Washington St" (no ZIP) was
+NOT_FOUND (sparse numbering) — replaced by "10 School St", which exists in two ZIPs and correctly returns
+AMBIGUOUS; "1 City Hall Sq 02201" NOT_FOUND (assessment naming differs). Tests: 5 recorded-replay + 3 hygiene,
+9 mocked edge cases, 3 opt-in live (3/3 passed live). Commit `a8a79b9`.
+
+## M13 — Phase 2.2 HUD SAFMR loader and rent semantics
+HUD automated download blocked by AWS WAF challenge (HTTP 202, `x-amzn-waf-action: challenge`) — not bypassed.
+Zillow terms unverifiable (403). Loader and snapshot provider implemented and tested on synthetic workbooks only.
+Error: 3 tests failed because the provider loaded the snapshot before rejecting rooms → reordered (rooms never
+need a snapshot). Rent edge-case tests: 13. Commit `3bc0d55`.
+
+## M14 — Phase 2.3 privacy, quota, Cloudflare providers (mocked)
+Redaction, `InferenceBudget` (strict mode, UTC day, per-analysis cap, concurrency, no refund on unknown usage),
+Cloudflare text/vision/embedding/tool-calling providers per verified docs (output shapes for gpt-oss and image
+messages undocumented → defensive parsing), versioned prompts, contextual analyzer with quote verification,
+migration 0002. **Errors:** (a) a 429 from Workers AI was retried and surfaced as generic unavailability — fixed by
+`retry_on_429=False` so it maps to QuotaExhausted; (b) the concurrency test initially never refused because tiny
+reported usage refunded each reservation — test changed to report realistic usage (documents settlement behaviour).
+DB: 33 passed incl. UTC test under a UTC+14 session timezone. Commit `ab59365`.
+
+## M15 — Screenshot upload and reviewable extraction
+Pillow 13.0.0, python-multipart. Sanitisation (magic bytes, 25 MP cap, decompression-bomb rejection, decode
+verification, metadata removed by re-encoding, 1600 px). `/api/v1/extractions` requires explicit consent before any
+AI processing; draft fields need supporting source text; chat speakers LOW confidence; nothing auto-submitted.
+Error: my EXIF test fixture built GPS data incorrectly (TypeError inside Pillow) — test fixed. **Process error:**
+commit `9d8de97` was created with 1 failing (contract drift) test and 3 ruff findings; corrected in `f45652a`.
+
+## M16 — Phase 2.4 RAG
+Corpus probing: boston.gov pages allowed by robots.txt (200); mass.gov 403; FTC 404/403 to automated clients.
+Three iterations of HTML cleaning after inspecting real chunks; section-aware chunking fixed a precision failure
+(owner-verification query retrieved the "prices" chunk). Third-party text kept out of git. Postgres hybrid
+retriever implemented after noticing the module docstring described it before it existed. Commits `8157d37`,
+`c4424ce`.
+
+## M17 — Phase 2.5 LangGraph workflow and grounded explanations
+LangGraph 1.3.1 (+21 MB). Verified `defer=True` join semantics with an experiment before use. All 2,274 pre-existing
+tests passed unchanged on the graph-backed pipeline. Explainer validation tests (6 rejection cases). Commit
+`f17a00c`. Real end-to-end live run logged (`live_end_to_end_boston.log`); it exposed that unconfigured sources were
+traced as FAILED — now SKIPPED.
+
+## M18 — Frontend Phase 2
+Screenshot import with consent, editable speakers, availability panel, live/partial/AI/quota banners, provenance,
+user-reported steps marked unverified, turns, guidance, real execution trace. Error: e2e provenance assertion failed
+because demo lookups had no provenance — fixture provenance added (labelled demo) and the LIVE validator now also
+checks provenance isolation. Playwright 13/13. Commit `f9269f7`.
+
+## M19 — Dev adversarial conversation set
+35 synthetic dev cases written by the rule author (circular — documented). Rules v3.0: 24/35 exact labels; misses
+and false alarms analysed; v3.1 fixes → 29/35. Raw rows in `evaluation/dev/results/`. Commit `ec3193b`.
+**Not an accuracy estimate.**

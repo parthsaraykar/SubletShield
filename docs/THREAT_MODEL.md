@@ -37,3 +37,19 @@ Users' pasted conversations and listing details (may contain PII); saved reports
    Phase 2.
 2. Hosted Supabase configuration must be verified with real JWTs before storing any user data.
 3. Legal review of report language before public launch (named landlords).
+
+## Phase 2 additions (2026-12-10)
+
+| ID | Threat | Mitigation | Status | Evidence |
+|---|---|---|---|---|
+| T-FR3 | False reassurance via user attestation / regex silence | attestation never PASSED; conversation PASSED needs completed contextual analysis | M | `test_phase2_safety_regressions.py` |
+| T-ATTR | Student text attributed to landlord | attributed turns; student turns ignored; uncertain speakers never direct | M | regressions + e2e |
+| T-INJ2 | Prompt injection via messages/screenshots | untrusted-data framing, JSON-schema outputs, quote verification, model never sets verdict, no tool execution | P (mocked only) | `test_ai_providers_mocked.py`, explainer tests |
+| T-HALL | Hallucinated evidence/explanations | exact-quote checks, extraction values must match reported source text, evidence-id grounding, forbidden phrases, unseen-amount check, template fallback | P (mocked only) | extraction/explainer tests |
+| T-PII-AI | PII sent to AI provider | redaction before external text calls; screenshots need explicit consent; metadata stripped | P (regex redaction imperfect; image text not redacted) | `test_redaction.py`, `test_image_sanitization.py` |
+| T-QUOTA | Free-tier exhaustion / paid overage | AI off by default; strict quota mode; atomic UTC daily allowance; per-analysis cap; no refund on unknown usage; 429 → stop | M (mocked + DB) | quota tests, `test_quota_day_is_utc` |
+| T-UPL | Malicious uploads (bombs, polyglots) | magic bytes, 25 MP cap, verify + full decode, re-encode, per-path size limit | M | upload tests |
+| T-SQLI | Injection into public-data queries | structured CKAN filters only; validated values | M | `test_unsafe_values_never_reach_the_api` |
+| T-EGRESS | SSRF via outbound HTTP | host allow-list (data.boston.gov, api.cloudflare.com, www.huduser.gov), HTTPS only, no redirects | M | `test_client_refuses_non_allowlisted_hosts` |
+| T-DOC | Doctoring saved reports | no client INSERT; no piecemeal evidence deletion | M (local) | DB tests |
+| T-SCRAPE | Violating site restrictions | robots.txt check; WAF/403 never bypassed | M | ingestion code + logs |

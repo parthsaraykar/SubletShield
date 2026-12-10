@@ -42,7 +42,7 @@ Central design choices:
 - **Zillow ZORI:** too coarse to compare a room's or single unit's rent.
 - **HUD SAFMR files:** a credential-free benchmark for entire units.
 
-## 7. Data preprocessing [PARTIAL]
+## 7. Data preprocessing [IMPLEMENTED]
 Address normalisation into the assessment dataset's format (`backend/app/tools/address.py`). Text normalisation
 for conversation analysis: NFKC, homoglyph folding and hyphen/whitespace collapsing. HUD snapshot loading is PENDING.
 
@@ -50,15 +50,25 @@ for conversation analysis: NFKC, homoglyph folding and hyphen/whitespace collaps
 Desk research: `docs/MODEL_SELECTION_REPORT.md`. Qwen2.5-VL is not available on Workers AI. Neither primary
 candidate is on the JSON-mode list, so every model output will be validated against a schema.
 
-## 9. Multimodal extraction, prompt engineering [PENDING]
-Phase 2.
+## 9. Multimodal extraction, prompt engineering [IMPLEMENTED — model outputs MOCKED]
+Screenshots are sanitized and need explicit consent before they are sent to a vision model. The documented
+`prompt` + `image` input is used. Versioned prompts live in `prompts/`. Every extracted field must cite the visible
+source text, and unsupported values are discarded. Chat speakers read from screenshots stay low-confidence until
+the user confirms them. Drafts are never auto-submitted. Contextual conversation analysis receives redacted,
+attributed turns as untrusted JSON data. It must return schema-valid findings (one repair attempt allowed), and any
+quote not found verbatim in the turn is rejected. No real model calls have been made (no credentials).
 
-## 10. Agents and function calling [PENDING]
-Phase 2. Phase 1 uses an asyncio pipeline with node-shaped stages (D-05).
+## 10. Agents and function calling [IMPLEMENTED]
+A fixed LangGraph workflow (`docs/AGENT_WORKFLOW.md`) runs the checks:
+- **Routing:** deterministic planning decides which checks run, with conditional parallel fan-out and a deferred
+  join.
+- **Robustness:** every run has a step bound and per-node timeouts.
+- **Trace:** each run records a privacy-safe execution trace.
+- **Function calling:** native tool calling (gpt-oss-20b) is implemented with allow-listed tools and no execution.
+  It is intentionally not used for routing, because no deficiency of deterministic planning was demonstrated.
 
-## 11. RAG [PARTIAL]
-Phase 1 retrieves guidance from a curated table of verified FTC guidance (deterministic). The pgvector schema exists
-with 384-dimensional embeddings and exact search (D-12). Semantic retrieval is PENDING.
+## 11. RAG [IMPLEMENTED — keyword; vector path pending embeddings]
+See `docs/RAG_DESIGN.md`. The kb-v1 corpus is an authored FTC note plus three City of Boston pages. Retrieval is BM25 now, and becomes Postgres hybrid (full-text search plus pgvector, fused with Reciprocal Rank Fusion) once embeddings exist. Queries are built from signal codes only, never from user text, and retrieved passages are cited and validated.
 
 ## 12. Risk assessment [IMPLEMENTED]
 - Rules LS-1…3, CA-1…5 and CP-1, with the decision matrix in `docs/ARCHITECTURE.md` §5.
@@ -83,13 +93,22 @@ No experiments yet. Phase 1 engineering verification, which is **not** detection
 - 2,190 backend tests (software correctness + synthetic fictional scenarios + 30 local DB tests)
 - 10 Playwright end-to-end tests
 
-## 17. Error analysis [PARTIAL — engineering]
+## 17. Error analysis [PARTIAL — engineering and dev diagnostics]
 The Phase 1 adversarial review is a qualitative case study in the brittleness of rule-based conversation analysis:
 - **The miss:** a suite of 2,152 passing tests missed negation and homoglyph bypasses that led to false
   "checks passed" (self-review C1).
 - **Why:** the tests encoded the designer's own phrasings.
 - **What still evades the rules:** paraphrases (e.g. "the codes on the back of the card").
 - **Implication:** an adversarial test set, separate from the designer, is needed in Phase 3.
+
+### 17.1 Phase 2 findings
+- **External review:** the reviewer found a combined false-reassurance path. A matching real record, a matching
+  owner name, the user's own attestation and a paraphrased gift-card request produced "checks passed". The fix
+  separated what the user reports from what SubletShield verifies, and required contextual analysis before a
+  conversation can pass.
+- **Dev adversarial set:** on 35 synthetic cases written by the rule author (circular), the rules got 24/35 labels
+  right before fixes and 29/35 after. Remaining misses include non-English text. This diagnoses failure modes; it
+  is not an accuracy estimate.
 
 ## 18. Deployment [PENDING]
 Proposed architecture and verified free-tier limits: `docs/ARCHITECTURE.md` §7 and `docs/FREE_TIER_FEASIBILITY.md`.

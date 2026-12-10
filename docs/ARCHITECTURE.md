@@ -157,3 +157,22 @@ slashes. Pages: `/` (landing), `/analyze/` (demo scenarios + limited-preview liv
 generated from the committed OpenAPI file (`docs/api/openapi.json` → `frontend/src/lib/api-types.ts`), with a
 backend drift test. The UI renders only what the backend returns; loading state reflects the in-flight request
 only (no simulated progress).
+
+## 9. Phase 2 status update (2026-12-10)
+
+| Component | Phase 1 | Phase 2 |
+|---|---|---|
+| Orchestration | asyncio | **LangGraph fixed workflow** [IMPLEMENTED] — `docs/AGENT_WORKFLOW.md` |
+| Property records | fixture only | **Live Analyze Boston provider** [IMPLEMENTED, VERIFIED REAL] — `docs/LIVE_DATA_INTEGRATION.md` |
+| Rent benchmarks | fixture only | HUD SAFMR snapshot loader + provider [IMPLEMENTED; data BLOCKED by HUD WAF → manual download] |
+| Conversation | regex baseline | attributed turns + rules v3.1 + contextual model analyzer [IMPLEMENTED; model MOCKED] |
+| Screenshots | contract | upload, sanitisation, consent, reviewable extraction [IMPLEMENTED; vision MOCKED] |
+| AI providers | contracts | Cloudflare text/vision/embeddings/tool-calling [IMPLEMENTED; MOCKED — no credentials] |
+| RAG | curated table | kb-v1 corpus, BM25 + Postgres hybrid (FTS + pgvector, RRF) [IMPLEMENTED; embeddings not generated] |
+| Quota | SQL functions | InferenceBudget wired to providers, UTC day, strict mode [IMPLEMENTED] |
+| Explanations | templates | optional validated model text with template fallback [IMPLEMENTED; model MOCKED] |
+| Image search | UNKNOWN | UNKNOWN (interface now takes image bytes) [BLOCKED: billing decision] |
+| Landlord authorization | attestation could pass | only SubletShield-run INDEPENDENT_VERIFICATION can pass [no live source → UNKNOWN] |
+| Deployment | proposed | proposed (not deployed) |
+
+Risk ruleset is now `2026.12-p2.0` (indicator observation bases; LS-2/LS-3 require independent observations).

@@ -3,9 +3,15 @@
 An AI-assisted rental scam screening tool for students, starting with Boston. Independent academic project;
 not affiliated with the City of Boston, the FTC, HUD or any government agency.
 
-**Status: Phase 1 foundation.** Demonstration scenarios run end-to-end. Real public-record, rent and photo checks
-are not connected yet. A "limited preview" analyses real listings, but only the deterministic conversation
-red-flag rules run; every other check returns "Not verified".
+**Status: Phase 2.** Demonstration scenarios run end to end. The live path checks real City of Boston property
+and housing-condition records and runs attributed conversation rules with RAG guidance, all orchestrated by a
+LangGraph workflow. Some capabilities need configuration and show as "Not verified" until it exists:
+- **AI:** Cloudflare Workers AI (contextual analysis, screenshot reading, explanations) is implemented but needs
+  credentials.
+- **Rent benchmarks:** HUD SAFMR data needs a one-time manual download.
+- **Photo search:** needs a billing decision.
+
+See `docs/progress/PHASE_02.md`.
 
 ## Repository layout
 ```
@@ -51,6 +57,20 @@ If `npm` fails with `EACCES` inside `~/.npm/_cacache`, some cache entries are ro
 The DB suite creates a uniquely named database `subletshield_test_<hex>` on the local server (default socket
 `/tmp`, port 5432; override with `SUBLETSHIELD_TEST_PGHOST/PGPORT`), applies `supabase/tests/local_auth_shim.sql`,
 the migrations and the seed, tests as non-superuser roles, then drops only what it created.
+
+### Phase 2 data and AI tooling
+```bash
+cd backend
+uv run python ingest_knowledge.py                    # build RAG corpus (robots-checked; third-party text stays in git-ignored cache)
+uv run python ingest_knowledge.py --database-url "$DATABASE_URL" [--embed]   # load into Postgres (+embeddings if AI configured)
+uv run python ingest_hud_safmr.py --xlsx ~/Downloads/FY27_safmrs.xlsx --fiscal-year 2027 \
+    --effective-date <from HUD page> --source-url https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx
+uv run python record_boston_fixtures.py              # re-record real Analyze Boston responses (owners redacted)
+SUBLETSHIELD_LIVE_TESTS=1 uv run pytest tests/integration -m live   # opt-in live tests
+uv run python ../evaluation/run_conversation_dev.py  # dev-only rule diagnostics
+```
+AI is off unless `SUBLETSHIELD_AI_ENABLED=true` with `SUBLETSHIELD_CLOUDFLARE_ACCOUNT_ID`,
+`SUBLETSHIELD_CLOUDFLARE_API_TOKEN` and (strict quota mode) `SUBLETSHIELD_DATABASE_URL`.
 
 ## Try it
 1. Start the backend and the frontend (above).

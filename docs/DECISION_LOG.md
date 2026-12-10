@@ -68,3 +68,37 @@ no dependencies, no install scripts.
 
 **D-19 · Guidance attributions limited to verified FTC text.** The FTC page does not mention mailing keys or leases;
 those signals quote only general FTC advice ("If you can, look at the property before you sign or pay.").
+
+## Phase 2
+
+**D-20 · User attestation is context, never authorization (external review X1).** PASSED needs INDEPENDENT_VERIFICATION
+from a SubletShield-run source; none exists live, so live landlord checks are UNKNOWN. Accepted consequence: live
+CHECKS_PASSED is rare.
+
+**D-21 · Conversation PASSED requires rules AND a completed contextual analysis.** Regex silence is not safety.
+
+**D-22 · Speaker attribution with confidence; direct indicators only from HIGH/MEDIUM-confidence landlord turns.**
+
+**D-23 · Geography classification from real ZIP distribution; outside/ambiguous addresses not looked up.**
+
+**D-24 · CKAN structured filters only (no SQL) + explicit field lists.** Alternative `datastore_search_sql` with escaped
+literals rejected: structured filters sufficed and remove the injection surface.
+
+**D-25 · Indicator observation basis; LS-2/LS-3 require disjoint bases.**
+
+**D-26 · Respect bot protection.** HUD (AWS WAF), FTC, mass.gov, zillow.com: never bypassed; manual/authored alternatives.
+
+**D-27 · Third-party page text not committed** (reuse terms unreviewed); authored notes with verified quotes for FTC.
+
+**D-28 · Keyword BM25 always on; hybrid (FTS + pgvector, RRF) when configured; exact vector search.**
+
+**D-29 · Fixed LangGraph workflow; no model-driven routing.** Tool-calling provider exists but unused for routing
+(no demonstrated benefit).
+
+**D-30 · AI disabled by default; strict quota mode; no refund on unknown usage; UTC quota day.**
+
+**D-31 · Vision via documented deprecated `image` field** (message-image format undocumented).
+
+**D-32 · Extraction drafts require user confirmation; consent before any external AI processing.**
+
+**D-33 · Dev adversarial set before prompt tuning; rule fixes on dev split only; results labelled diagnostic.**
