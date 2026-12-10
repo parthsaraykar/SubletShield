@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useHumanCheck } from "@/lib/turnstile";
 import { ApiError, api, type ExtractionDraft, type ListingInput } from "@/lib/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,8 @@ function Field({ id, label, children, hint }: { id: string; label: string; child
 /** Screenshot upload -> reviewable draft. Nothing is applied until the user clicks "Use these values". */
 function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) => void }) {
   const [consent, setConsent] = useState(false);
+  const { enabled: humanOn, attach: humanAttach, ready: humanReady, failed: humanFailed, consume: humanConsume } =
+    useHumanCheck(consent);
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<ExtractionDraft | null>(null);
   const [turnRoles, setTurnRoles] = useState<string[]>([]);
@@ -101,9 +104,13 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
     for (const key of ["listing_screenshots", "chat_screenshots", "photos"]) {
       for (const f of fd.getAll(key)) if (f instanceof File && f.size === 0) fd.delete(key);
     }
+    if (consent && !humanReady) {
+      setErr("Please complete the verification check first.");
+      return;
+    }
     setBusy(true); setErr(null); setDraft(null);
     try {
-      const d = await api.extract(fd);
+      const d = await api.extract(fd, consent ? humanConsume() : undefined);
       setDraft(d);
       // Model speaker guesses are NOT pre-applied: every message starts as "Not sure" until the user chooses
       // (review M6 — otherwise a LOW-confidence guess would become a high-confidence "Landlord:" label).
@@ -151,6 +158,8 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
             processed in memory and not stored. Cover personal details (names, phone numbers, IDs) first.
           </span>
         </label>
+        {humanOn && <div ref={humanAttach} data-testid="human-check-screenshots" />}
+        {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI reading or try again later.</p>}
         <Button type="submit" variant="outline" disabled={busy} data-testid="read-screenshots">
           {busy ? "Reading…" : "Read screenshots"}
         </Button>
@@ -197,9 +206,14 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
   );
 }
 
-export function ListingForm({ loading, onSubmit }: { loading: boolean; onSubmit: (l: ListingInput) => void }) {
+export function ListingForm({ loading, onSubmit }: {
+  loading: boolean;
+  onSubmit: (l: ListingInput, humanToken?: string) => void;
+}) {
   const [f, setF] = useState<FormState>(EMPTY);
   const [clientError, setClientError] = useState<string | null>(null);
+  const { enabled: humanOn, attach: humanAttach, ready: humanReady, failed: humanFailed, consume: humanConsume } =
+    useHumanCheck(f.ai_consent);
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((s) => ({ ...s, [k]: e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
@@ -212,8 +226,12 @@ export function ListingForm({ loading, onSubmit }: { loading: boolean; onSubmit:
       setClientError("Add at least one of: listing link, address, rent, landlord name, messages or a payment request.");
       return;
     }
+    if (f.ai_consent && !humanReady) {
+      setClientError("Please complete the verification check first, or untick the AI check.");
+      return;
+    }
     setClientError(null);
-    onSubmit(l);
+    onSubmit(l, f.ai_consent ? humanConsume() : undefined);
   }
 
   return (
@@ -299,6 +317,8 @@ export function ListingForm({ loading, onSubmit }: { loading: boolean; onSubmit:
               Without this, only rule-based checks run and the conversation result stays “Not verified”.
             </span>
           </label>
+          {humanOn && <div ref={humanAttach} className="mt-2" data-testid="human-check-analysis" />}
+          {humanFailed && <p className="mt-1 text-xs text-red-700">The verification check could not load. Untick the AI check or try again later.</p>}
         </div>
         <div className="rounded-md border bg-muted/40 p-3 text-sm">
           <p><strong>Privacy:</strong> your input is analysed in memory and not stored. Results are an automated risk screening, not legal advice or a verdict about any person.</p>

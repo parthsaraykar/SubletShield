@@ -32,7 +32,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, humanToken?: string): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let res: Response;
@@ -40,7 +40,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       signal: controller.signal,
-      headers: init?.body instanceof FormData ? init?.headers : { "content-type": "application/json", ...(init?.headers ?? {}) },
+      headers: {
+        ...(init?.body instanceof FormData ? {} : { "content-type": "application/json" }),
+        ...(humanToken ? { "x-turnstile-token": humanToken } : {}),
+        ...((init?.headers as Record<string, string> | undefined) ?? {}),
+      },
     });
   } catch (e) {
     const aborted = e instanceof DOMException && e.name === "AbortError";
@@ -75,12 +79,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   ready: () => request<ReadyResponse>("/ready"),
-  extract: (form: FormData) => request<ExtractionDraft>("/api/v1/extractions", { method: "POST", body: form }),
+  extract: (form: FormData, humanToken?: string) =>
+    request<ExtractionDraft>("/api/v1/extractions", { method: "POST", body: form }, humanToken),
   demoScenarios: () => request<DemoScenarioInfo[]>("/api/v1/demo-scenarios"),
-  analyze: (body: AnalysisRequest) =>
-    request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }),
-  ask: (body: AssistantRequest) =>
-    request<AssistantAnswer>("/api/v1/assistant", { method: "POST", body: JSON.stringify(body) }),
+  analyze: (body: AnalysisRequest, humanToken?: string) =>
+    request<AnalysisReport>("/api/v1/analyses", { method: "POST", body: JSON.stringify(body) }, humanToken),
+  ask: (body: AssistantRequest, humanToken?: string) =>
+    request<AssistantAnswer>("/api/v1/assistant", { method: "POST", body: JSON.stringify(body) }, humanToken),
 };
 
 /** Compact, user-owned report context for the assistant (reports are not stored server-side). */

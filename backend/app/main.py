@@ -80,7 +80,8 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
                                  path_body_limits={"/api/v1/extractions":
                                                    settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000})
     return CORSMiddleware(secured, allow_origins=settings.cors_origin_list(), allow_methods=["GET", "POST"],
-                          allow_headers=["content-type"], expose_headers=["x-request-id"], max_age=600)
+                          allow_headers=["content-type", "x-turnstile-token"], expose_headers=["x-request-id"],
+                          max_age=600)
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")

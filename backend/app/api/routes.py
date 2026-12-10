@@ -31,6 +31,7 @@ from app.schemas.report import (
     HealthResponse,
     ReadyResponse,
 )
+from app.security import turnstile
 from app.security.uploads import MAX_IMAGE_BYTES, UploadRejected, sanitize_image
 
 router = APIRouter()
@@ -47,6 +48,30 @@ _ERROR_DESCRIPTIONS = {
     504: "Analysis deadline exceeded",
 }
 _ERRORS = {code: {"model": ErrorResponse, "description": d} for code, d in _ERROR_DESCRIPTIONS.items()}
+
+
+async def _bot_check(request: Request, consent: bool) -> JSONResponse | None:
+    """If Turnstile is configured, AI-consented requests must carry a valid single-use token. Requests without AI
+    consent never need one. Returns an error response, or None when the request may proceed."""
+    secret = get_settings().turnstile_secret_key
+    if not consent or secret is None:
+        return None
+    state = request.scope.get("state", {})
+    if await turnstile.verify(
+        secret.get_secret_value(), request.headers.get("x-turnstile-token"), state.get("client_key")
+    ):
+        return None
+    return JSONResponse(
+        status_code=403,
+        content={
+            "error": {
+                "code": "verification_required",
+                "request_id": state.get("request_id"),
+                "message": "Please complete the human-verification check to use AI features, or untick AI consent to "
+                "run the checks without AI.",
+            }
+        },
+    )
 
 
 @router.get("/health", response_model=HealthResponse, tags=["ops"])
@@ -112,6 +137,8 @@ async def create_analysis(body: AnalysisRequest, request: Request) -> AnalysisRe
         )
     assert body.listing is not None
     consent = body.listing.consent_external_ai
+    if (denied := await _bot_check(request, consent)) is not None:
+        return denied
     over = consent and not ai_allowance(request.scope.get("state", {}).get("client_key"))
     providers = live_providers(exhausted_budget() if over else None, consent=consent)
     try:  # overall deadline: a timed-out request returns an error, never a partial report
@@ -171,6 +198,8 @@ async def create_extraction(
                 accepted.append((kind, await run_in_threadpool(sanitize_image, data)))
             except UploadRejected as e:
                 rejected.append(f"{kind} {i}: {e}")
+    if (denied := await _bot_check(request, consent_external_ai and bool(accepted))) is not None:
+        return denied
     over = consent_external_ai and bool(accepted) and not ai_allowance(request.scope.get("state", {}).get("client_key"))
     vision = vision_provider(exhausted_budget() if over else None) if consent_external_ai else None
     return await extract_from_images(accepted, vision, consent_external_ai, rejected)
@@ -183,6 +212,8 @@ async def ask_assistant(body: AssistantRequest, request: Request) -> AssistantAn
     a model: deterministic routing and cited excerpts only. Never changes a report's verdict."""
     settings = get_settings()
     rid = request.scope.get("state", {}).get("request_id")
+    if (denied := await _bot_check(request, body.consent_external_ai)) is not None:
+        return denied
     over = body.consent_external_ai and not ai_allowance(request.scope.get("state", {}).get("client_key"))
     tools, text, retr, _budget = assistant_providers(body.consent_external_ai, exhausted_budget() if over else None)
     try:

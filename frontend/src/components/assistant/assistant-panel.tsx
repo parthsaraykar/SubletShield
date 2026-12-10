@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useHumanCheck } from "@/lib/turnstile";
 
 const GENERAL_EXAMPLES = [
   "Is it normal to pay a deposit before viewing an apartment?",
@@ -35,6 +36,8 @@ const AGENT_LABEL: Record<string, string> = {
 export function AssistantPanel({ report }: { report?: AnalysisReport }) {
   const [question, setQuestion] = useState("");
   const [consent, setConsent] = useState(false);
+  const { enabled: humanOn, attach: humanAttach, ready: humanReady, failed: humanFailed, consume: humanConsume } =
+    useHumanCheck(consent);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [answer, setAnswer] = useState<AssistantAnswer | null>(null);
@@ -42,6 +45,10 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
 
   async function ask(q: string) {
     if (q.trim().length < 3) return;
+    if (consent && !humanReady) {
+      setError("Please complete the verification check first, or untick AI consent.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setAnswer(null);
@@ -51,7 +58,7 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
           question: q.trim(),
           consent_external_ai: consent,
           report_context: report ? reportContext(report) : null,
-        }),
+        }, consent ? humanConsume() : undefined),
       );
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "The assistant is unavailable right now.");
@@ -118,6 +125,8 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
               AI-written answer. Without this, you get the relevant source excerpts only. Nothing is stored.
             </span>
           </label>
+          {humanOn && <div ref={humanAttach} data-testid="human-check-assistant" />}
+          {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI consent or try again later.</p>}
           <Button type="submit" disabled={busy || question.trim().length < 3} data-testid="assistant-ask">
             {busy ? "Thinking…" : "Ask"}
           </Button>

@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # Review M5: per-client daily allowance of AI-consented requests (analyses + extractions + assistant), so one
     # client cannot drain the shared daily neuron cap. Over the allowance the request still runs, without AI.
     ai_requests_per_client_per_day: int = Field(default=40, ge=1, le=10_000)
+    # Optional Cloudflare Turnstile secret: when set, AI-consented requests need a valid X-Turnstile-Token header.
+    turnstile_secret_key: SecretStr | None = None
     # Report explanations. "template" (deterministic) is AUTHORITATIVE and the default. "constrained_selection" lets
     # the model only choose/order pre-validated deterministic sentences. "experimental_freeform" is development-only.
     explanation_mode: Literal["template", "constrained_selection", "experimental_freeform"] = "template"

@@ -14,7 +14,7 @@ from app.providers.base import SourceFailed, SourceUnavailable
 
 log = logging.getLogger("subletshield.http")
 
-ALLOWED_HOSTS = frozenset({"data.boston.gov", "api.cloudflare.com", "www.huduser.gov"})
+ALLOWED_HOSTS = frozenset({"data.boston.gov", "api.cloudflare.com", "www.huduser.gov", "challenges.cloudflare.com"})
 USER_AGENT = "SubletShield/0.2 (student rental-safety research project)"
 MAX_RESPONSE_BYTES = 5_000_000
 

@@ -50,10 +50,10 @@ export function AnalysisPanel() {
     api.ready().then(setReady).catch(() => setReady(null));
   }, []);
 
-  async function run(body: { demo_scenario: string } | { listing: ListingInput }) {
+  async function run(body: { demo_scenario: string } | { listing: ListingInput }, humanToken?: string) {
     setLoading(true); setError(null); setReport(null);
     try {
-      const r = await api.analyze(body);
+      const r = await api.analyze(body, humanToken);
       setReport(r);
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
     } catch (e) {
@@ -114,7 +114,7 @@ export function AnalysisPanel() {
           </CardHeader>
           <CardContent className="space-y-4">
             <Availability ready={ready} />
-            <ListingForm loading={loading} onSubmit={(listing) => void run({ listing })} />
+            <ListingForm loading={loading} onSubmit={(listing, token) => void run({ listing }, token)} />
           </CardContent>
         </Card>
       )}
