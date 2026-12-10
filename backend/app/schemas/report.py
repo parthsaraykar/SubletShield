@@ -85,6 +85,7 @@ class GuidancePassage(BaseModel):
     chunk_ref: str  # "<source_key>#<chunk_index>" in knowledge base version kb-v1
     passage: str = Field(max_length=1200)
     matched_for: str  # signal code / check outcome that triggered the query
+    related_check: str = "CONVERSATION"  # check whose finding this guidance explains
     retrieval_method: str
     score: float
 

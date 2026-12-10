@@ -1,6 +1,8 @@
 """HTTP routes: health, readiness, demo scenario listing and analysis creation."""
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
@@ -26,7 +28,8 @@ router = APIRouter()
 # (e.g. 413 "Request Entity Too Large" vs "Content Too Large"; 422 "Unprocessable Entity" vs "Unprocessable
 # Content"), making the committed OpenAPI file runtime-dependent (external review finding).
 _ERROR_DESCRIPTIONS = {400: "Bad request", 404: "Unknown demo scenario or path", 413: "Request body too large",
-                       422: "Validation error", 429: "Rate limited", 500: "Internal error"}
+                       422: "Validation error", 429: "Rate limited", 500: "Internal error",
+                       504: "Analysis deadline exceeded"}
 _ERRORS = {code: {"model": ErrorResponse, "description": d} for code, d in _ERROR_DESCRIPTIONS.items()}
 
 
@@ -73,8 +76,15 @@ async def create_analysis(body: AnalysisRequest, request: Request) -> AnalysisRe
         return await run_analysis(scenario.input, fixture_providers(scenario), demo_scenario=scenario.id,
                                   engine_timeout_s=settings.engine_timeout_s)
     assert body.listing is not None
-    return await run_analysis(body.listing, live_providers(), demo_scenario=None,
-                              engine_timeout_s=settings.engine_timeout_s)
+    providers = live_providers(consent=body.listing.consent_external_ai)
+    try:  # overall deadline: a timed-out request returns an error, never a partial report
+        return await asyncio.wait_for(run_analysis(body.listing, providers, demo_scenario=None,
+                                                   engine_timeout_s=settings.engine_timeout_s),
+                                      timeout=settings.analysis_deadline_s)
+    except TimeoutError:
+        return JSONResponse(status_code=504, content={"error": {
+            "code": "analysis_timeout", "request_id": rid,
+            "message": "The analysis took too long and was stopped. No partial result is shown; please try again."}})
 
 
 

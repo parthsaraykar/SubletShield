@@ -32,6 +32,7 @@ from app.providers.base import (
 )
 from app.providers.http import AllowListedClient
 from app.quota import AnalysisBudget, InferenceBudget, estimate_neurons
+from app.security.outbound import sanitize_outbound
 
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
 TEXT_MODEL = "@cf/openai/gpt-oss-20b"
@@ -55,6 +56,10 @@ class CloudflareClient:
         self.http = http or AllowListedClient(timeout_s=45.0, retries=1, max_concurrency=2, retry_on_429=False)
 
     async def run(self, model: str, payload: dict) -> dict:
+        # Single outbound choke point: every string anywhere in the payload is redacted (nested structures, tool
+        # arguments, embedding inputs, explanation context). Image bytes are not text and pass through only after
+        # sanitize_image + explicit consent.
+        payload = sanitize_outbound(payload)
         resp = await self.http.request("POST", API.format(account=self.account_id, model=model),
                                        headers={"Authorization": f"Bearer {self._token}"}, json=payload)
         if resp.status_code in (401, 403):

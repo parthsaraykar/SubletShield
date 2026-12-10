@@ -1,0 +1,30 @@
+loaded 31 chunks (embeddings: 0)
+{
+ "python": "/private/tmp/claude-501/s/082930449788/scratchpad/prodenv/bin/python",
+ "database": "subletshield_prodcheck_7e9dcc362787",
+ "knowledge_chunks_loaded": 31,
+ "startup_seconds": 4.66,
+ "ready": {
+  "status": "ready",
+  "version": "0.1.0-phase1",
+  "ruleset_version": "2026.12-p2.1",
+  "demo_scenarios_enabled": true,
+  "providers": {
+   "property_records": "live:property-records (not configured)",
+   "rent_benchmarks": "hud:safmr-snapshot (no snapshot ingested)",
+   "image_search": "live:image-search (not configured)",
+   "conversation_analysis": "deterministic-rules-v3.2 (local, no external calls)",
+   "ai_models": "disabled (SUBLETSHIELD_AI_ENABLED=false)",
+   "guidance_retrieval": "postgres hybrid (FTS + pgvector)",
+   "explanations": "template"
+  }
+ },
+ "analysis_seconds": 4.942,
+ "retrieval_trace": "retriever=postgres-hybrid methods=KEYWORD_FTS chunks=ftc_rental_listing_scams_note#2,ftc_rental_listing_scams_note#6 latency_ms=243.1",
+ "verdict": "LIKELY_SCAM",
+ "server_rss_mb": 105.2,
+ "quota_reserve_ok_and_limit_enforced": [
+  true,
+  true
+ ]
+}

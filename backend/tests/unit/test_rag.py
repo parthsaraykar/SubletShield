@@ -3,7 +3,7 @@ authored notes). Keyword BM25 only — no embeddings are fabricated."""
 from app.agents.pipeline import run_analysis
 from app.providers.fixtures import load_scenarios
 from app.providers.registry import fixture_providers
-from app.retrieval.knowledge import SIGNAL_QUERIES, KeywordRetriever, Passage, default_retriever, rrf
+from app.retrieval.knowledge import SIGNAL_QUERIES, Passage, default_retriever, rrf
 
 
 def test_signal_queries_retrieve_matching_sections():
@@ -38,13 +38,33 @@ async def test_report_guidance_citations_resolve_to_stored_chunks():
 async def test_retrieval_failure_becomes_limitation_not_crash():
     from app.retrieval.knowledge import retrieve_guidance
 
-    class Broken(KeywordRetriever):
-        def __init__(self):
-            pass
+    class Broken:
+        name = "broken"
 
-        def search(self, q, k=3):
+        async def search(self, q, k=3):
             raise RuntimeError("db down")
     sc = load_scenarios()["high_risk_payment_scam"]
     rep = await run_analysis(sc.input, fixture_providers(sc), demo_scenario=sc.id, engine_timeout_s=1)
-    passages, cits, lim = retrieve_guidance(rep.checks, Broken())
-    assert passages == [] and "failed" in lim[0]
+    passages, cits, lim, stats = await retrieve_guidance(rep.checks, Broken())
+    assert passages == [] and "failed" in lim[0] and stats["retriever"] == "broken"
+
+
+async def test_graph_invokes_the_configured_retriever():
+    """Integration: the LangGraph node must call the retriever from the ProviderSet (not a hard-coded path)."""
+    from app.agents.pipeline import ProviderSet
+    from app.retrieval.knowledge import LocalRetriever
+
+    calls = []
+
+    class Spy(LocalRetriever):
+        name = "spy"
+
+        async def search(self, q, k=3):
+            calls.append(q)
+            return await super().search(q, k)
+    sc = load_scenarios()["high_risk_payment_scam"]
+    ps = ProviderSet(**{**fixture_providers(sc).__dict__, "retriever": Spy()})
+    rep = await run_analysis(sc.input, ps, demo_scenario=sc.id, engine_timeout_s=1)
+    assert calls and rep.guidance
+    node = next(t for t in rep.execution_trace if t.node == "retrieve_guidance")
+    assert "retriever=spy" in node.detail and "chunks=" in node.detail and "latency_ms=" in node.detail

@@ -830,7 +830,8 @@
           "AMBIGUOUS_MATCH",
           "INSUFFICIENT_CONTENT",
           "UNCERTAIN_INTERPRETATION",
-          "QUOTA_EXHAUSTED"
+          "QUOTA_EXHAUSTED",
+          "CONSENT_NOT_GIVEN"
         ],
         "title": "EvidenceAvailability",
         "type": "string"
@@ -1184,6 +1185,11 @@
             "title": "Passage",
             "type": "string"
           },
+          "related_check": {
+            "default": "CONVERSATION",
+            "title": "Related Check",
+            "type": "string"
+          },
           "retrieval_method": {
             "title": "Retrieval Method",
             "type": "string"
@@ -1198,6 +1204,7 @@
           "chunk_ref",
           "passage",
           "matched_for",
+          "related_check",
           "retrieval_method",
           "score"
         ],
@@ -1768,6 +1775,12 @@
           "claimed_role": {
             "$ref": "#/components/schemas/LandlordRole",
             "default": "UNKNOWN"
+          },
+          "consent_external_ai": {
+            "default": false,
+            "description": "Explicit per-request consent to send (redacted) conversation text and report context to the external AI provider (Cloudflare Workers AI). Default false: no private content is sent.",
+            "title": "Consent External Ai",
+            "type": "boolean"
           },
           "deposit_usd": {
             "anyOf": [
@@ -2838,7 +2851,7 @@
   "info": {
     "description": "Rental scam risk screening. Phase 1 foundation: demonstration scenarios and a fail-closed LIVE path.",
     "title": "SubletShield API",
-    "version": "0.1.0-phase1"
+    "version": "0.2.1-phase2.1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -2926,6 +2939,16 @@
               }
             },
             "description": "Internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Analysis deadline exceeded"
           }
         },
         "summary": "Create Analysis",
@@ -3042,6 +3065,16 @@
               }
             },
             "description": "Internal error"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Analysis deadline exceeded"
           }
         },
         "summary": "Create Extraction",

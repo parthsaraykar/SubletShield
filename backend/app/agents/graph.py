@@ -76,6 +76,12 @@ def _ev(node: str, t0: float, status: str = "COMPLETED", detail: str = "") -> li
     ]
 
 
+def _ai_timeout(s: InvestigationState) -> float:
+    from app.config import get_settings
+
+    return max(s["engine_timeout_s"], get_settings().ai_stage_timeout_s)
+
+
 def _check_detail(r) -> str:
     return f"status={r.status.value} availability={r.availability.value} evidence={len(r.evidence)}"
 
@@ -136,11 +142,12 @@ def route_checks(s: InvestigationState) -> list[str]:
     return nodes
 
 
-async def _guarded(node: str, coro, cls, s: InvestigationState) -> tuple[Any, list[TraceEvent]]:
+async def _guarded(node: str, coro, cls, s: InvestigationState, timeout: float | None = None
+                   ) -> tuple[Any, list[TraceEvent]]:
     from app.agents.pipeline import _guard
 
     t0 = time.perf_counter()
-    r = await _guard(coro, cls, s["engine_timeout_s"])
+    r = await _guard(coro, cls, timeout or s["engine_timeout_s"])
     # FAILED only for real errors/timeouts; an unconfigured/unavailable source is reported as SKIPPED.
     unavailable = r.availability.value in ("NOT_CONFIGURED", "QUOTA_EXHAUSTED", "UNSUPPORTED_GEOGRAPHY")
     status = "SKIPPED" if unavailable else ("FAILED" if r.error else "COMPLETED")
@@ -175,6 +182,8 @@ async def check_conversation(s: InvestigationState) -> dict:
         conversation.run(s["extracted"], s["providers"].conversation_analyzer, s["ctx"]),
         ConversationResult,
         s,
+        # A remote model call can take far longer than a public-data lookup: use the AI stage deadline.
+        timeout=_ai_timeout(s) if s["providers"].conversation_analyzer is not None else None,
     )
     tr[0] = tr[0].model_copy(
         update={"detail": tr[0].detail + f" rules={r.rules_status.value} model={r.model_status.value}"}
@@ -232,27 +241,22 @@ async def assess_risk(s: InvestigationState) -> dict:
 
 async def retrieve_guidance_node(s: InvestigationState) -> dict:
     t0 = time.perf_counter()
-    passages, cits, lims = retrieve_guidance(s["checks"])
+    passages, cits, lims, stats = await retrieve_guidance(s["checks"], getattr(s["providers"], "retriever", None))
     for c in cits:
         s["ctx"].citations.setdefault(c.id, c)
-    method = passages[0].retrieval_method if passages else "none"
-    return {
-        "guidance": passages,
-        "guidance_limitations": lims,
-        "trace": _ev(
-            "retrieve_guidance",
-            t0,
-            "FAILED" if lims and not passages else "COMPLETED",
-            f"passages={len(passages)} method={method}",
-        ),
-    }
+    detail = (f"retriever={stats['retriever']} methods={'+'.join(stats['methods']) or 'none'} "
+              f"chunks={','.join(stats['chunk_refs'])[:120]} latency_ms={stats['latency_ms']}")
+    return {"guidance": passages, "guidance_limitations": lims,
+            "trace": _ev("retrieve_guidance", t0, "FAILED" if lims and not passages else "COMPLETED", detail)}
 
 
 async def explain_node(s: InvestigationState) -> dict:
     t0 = time.perf_counter()
     template = report_builder.explanation(s["verdict"], s["fired"], s["checks"])
+    p = s["providers"]
     text, source = await explainer.explain(
-        s["verdict"], s["fired"], s["checks"], template, getattr(s["providers"], "text_provider", None)
+        s["verdict"], s["fired"], s["checks"], template, getattr(p, "text_provider", None),
+        mode=getattr(p, "explanation_mode", "template"), guidance=s.get("guidance", []),
     )
     return {"explanation": text, "explanation_source": source, "trace": _ev("explain", t0, detail=f"source={source}")}
 

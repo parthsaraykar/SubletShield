@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-APP_VERSION = "0.1.0-phase1"
+APP_VERSION = "0.2.1-phase2.1"
 
 
 class Settings(BaseSettings):
@@ -30,6 +31,14 @@ class Settings(BaseSettings):
     ai_per_analysis_neuron_limit: float = Field(default=1500, ge=0)
     ai_max_concurrency: int = Field(default=2, ge=1, le=10)
     max_images_per_analysis: int = Field(default=4, ge=1, le=6)
+    # Report explanations. "template" (deterministic) is AUTHORITATIVE and the default. "constrained_selection" lets
+    # the model only choose/order pre-validated deterministic sentences. "experimental_freeform" is development-only.
+    explanation_mode: Literal["template", "constrained_selection", "experimental_freeform"] = "template"
+    # Guidance retrieval: auto = Postgres hybrid (FTS + pgvector when embeddings available) if DATABASE_URL is set,
+    # otherwise local BM25 over the committed/ingested corpus.
+    retrieval_mode: Literal["auto", "local", "postgres"] = "auto"
+    ai_stage_timeout_s: float = Field(default=45.0, gt=0, le=120)  # per AI-dependent graph node
+    analysis_deadline_s: float = Field(default=90.0, gt=0, le=300)  # whole request (no partial reports)
 
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]

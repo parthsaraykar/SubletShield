@@ -63,10 +63,10 @@ class FakeText:
                               usage=ModelUsage("test:text", 1, 1))
 
 
-async def _rep(provider):
+async def _rep(provider, mode="experimental_freeform"):
     sc = SC["high_risk_payment_scam"]
     ps = fixture_providers(sc)
-    ps = ProviderSet(**{**ps.__dict__, "text_provider": provider})
+    ps = ProviderSet(**{**ps.__dict__, "text_provider": provider, "explanation_mode": mode})
     return await run_analysis(sc.input, ps, demo_scenario=sc.id, engine_timeout_s=1)
 
 
@@ -74,7 +74,20 @@ async def test_valid_model_explanation_is_used_and_verdict_unchanged():
     out = {"paragraphs": [{"text": "The messages ask for payment with gift cards before any viewing.",
                            "evidence_ids": ["conversation-1"]}]}
     r = await _rep(FakeText(out))
-    assert r.explanation_source.startswith("MODEL:test:text") and r.verdict == RiskVerdict.LIKELY_SCAM
+    assert r.explanation_source.startswith("EXPERIMENTAL_MODEL:test:text") and r.verdict == RiskVerdict.LIKELY_SCAM
+
+
+async def test_template_is_default_even_with_a_provider():
+    r = await _rep(FakeText({"paragraphs": [{"text": "x", "evidence_ids": ["conversation-1"]}]}), mode="template")
+    assert r.explanation_source == "TEMPLATE"
+
+
+async def test_constrained_selection_uses_only_deterministic_sentences():
+    r = await _rep(FakeText({"fact_ids": ["R0", "C_CONVERSATION", "F0"]}), mode="constrained_selection")
+    assert r.explanation_source.startswith("MODEL_SELECTED_FACTS")
+    assert r.explanation.startswith("This listing shows warning signs")  # verdict fact forced first
+    bad = await _rep(FakeText({"fact_ids": ["INVENTED"]}), mode="constrained_selection")
+    assert bad.explanation_source.startswith("TEMPLATE")
 
 
 @pytest.mark.parametrize("out", [

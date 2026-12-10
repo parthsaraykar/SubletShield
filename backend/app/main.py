@@ -7,6 +7,7 @@ CORS is outermost so that browser clients can read 413/429 error bodies.
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -34,8 +35,16 @@ def _err(status: int, code: str, message: str, request: Request, fields: list[di
     return JSONResponse(status_code=status, content={"error": detail})
 
 
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    yield
+    from app.providers.registry import aclose_all
+
+    await aclose_all()  # close shared HTTP clients (no connection leaks)
+
+
 def create_fastapi(settings: Settings) -> FastAPI:
-    api = FastAPI(title="SubletShield API", version=APP_VERSION,
+    api = FastAPI(title="SubletShield API", version=APP_VERSION, lifespan=_lifespan,
                   description="Rental scam risk screening. Phase 1 foundation: demonstration scenarios and a "
                               "fail-closed LIVE path.")
     api.include_router(router)

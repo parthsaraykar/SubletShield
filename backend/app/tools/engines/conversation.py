@@ -364,6 +364,7 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
     model_status, model_id = AnalysisStepStatus.NOT_REQUESTED, None
     model_findings = 0
     model_complete = False
+    no_consent = bool(turns) and analyzer is None
     if turns and analyzer is not None:
         try:
             analysis = await analyzer.analyze(turns)
@@ -400,7 +401,10 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
     worst = max((i.severity for i in indicators), default=None, key=_RANK.__getitem__)
     limitations = ["Rule-based analysis can miss new or unusual wording; speaker attribution depends on labels.",
                    "Messages are analysed in memory and not stored."]
-    if model_status != AnalysisStepStatus.COMPLETED:
+    if no_consent:
+        limitations.append("Contextual AI analysis was not performed because you did not consent to external AI "
+                           "processing; only known patterns were checked.")
+    elif model_status != AnalysisStepStatus.COMPLETED:
         limitations.append("Contextual (AI) analysis did not run "
                            f"({model_status.value.replace('_', ' ').lower()}); only known patterns were checked.")
 
@@ -431,6 +435,11 @@ async def run(listing: ExtractedListing, analyzer: ContextualConversationAnalyze
         return result(CheckStatus.UNKNOWN, EvidenceAvailability.PARTIAL,
                       "The contextual analysis could only review part of this long conversation, so it cannot be "
                       "marked as free of warning signs.")
+    if no_consent:
+        return result(CheckStatus.UNKNOWN, EvidenceAvailability.CONSENT_NOT_GIVEN,
+                      "No known warning patterns were detected by the rule-based check. Contextual AI analysis was "
+                      "not performed because you did not consent to external AI processing, so this does not show "
+                      "that the conversation is safe.")
     if model_status != AnalysisStepStatus.COMPLETED:
         availability = {AnalysisStepStatus.NOT_CONFIGURED: EvidenceAvailability.NOT_CONFIGURED,
                         AnalysisStepStatus.QUOTA_EXHAUSTED: EvidenceAvailability.QUOTA_EXHAUSTED}.get(

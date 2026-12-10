@@ -142,14 +142,23 @@ def queries_for(signal_codes: set[str], *, rent_low: bool, landlord_unverified: 
     return qs[:6]
 
 
-def retrieve_guidance(report_checks, retriever: KeywordRetriever | None = None, per_query: int = 1, limit: int = 5):
-    """Return (passages, citations, limitations) for the report. Never raises: failures become a limitation."""
+RELATED_CHECK = {"BELOW_MARKET_RENT": "RENT", "LANDLORD_UNVERIFIED": "LANDLORD", "BROKER": "LANDLORD",
+                 "SUBLET": "LANDLORD", "FEES": "CONVERSATION"}
+
+
+async def retrieve_guidance(report_checks, retriever=None, per_query: int = 1, limit: int = 5):
+    """Return (passages, citations, limitations, stats). Never raises: failures become a stated limitation.
+    stats = {"retriever", "methods", "chunk_refs", "latency_ms"} for the execution trace."""
+    import time
+
     from app.schemas.enums import CheckStatus
     from app.schemas.evidence import Citation
     from app.schemas.report import GuidancePassage
 
+    t0 = time.perf_counter()
+    r = retriever or LocalRetriever()
+    stats = {"retriever": getattr(r, "name", type(r).__name__), "methods": set(), "chunk_refs": []}
     try:
-        r = retriever or default_retriever()
         conv = report_checks.conversation
         codes = {s.code for s in conv.signals if s.severity.value != "LOW" or s.code == "URGENCY_PRESSURE"}
         qs = queries_for(codes, rent_low=report_checks.rent.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK),
@@ -157,33 +166,79 @@ def retrieve_guidance(report_checks, retriever: KeywordRetriever | None = None, 
                          role=report_checks.landlord.claimed_role.value)
         out, cits, seen = [], {}, set()
         for label, q in qs:
-            for p in r.search(q, k=per_query):
+            for p in await r.search(q, k=per_query):
                 ref = f"{p.source_key}#{p.chunk_index}"
                 if ref in seen:
                     continue
                 seen.add(ref)
+                stats["methods"].add(p.method)
                 cid = f"kb_{p.source_key}"
                 cits[cid] = Citation(id=cid, title=p.title, publisher=p.publisher, url=p.url,
                                      accessed=None, is_fixture=False)
                 out.append(GuidancePassage(citation_id=cid, chunk_ref=ref, passage=p.text[:1200], matched_for=label,
+                                           related_check=RELATED_CHECK.get(label, "CONVERSATION"),
                                            retrieval_method=p.method, score=p.score))
-        lim = [] if r.complete else ["Only SubletShield-authored guidance notes were available for retrieval (the "
-                                     "City of Boston pages have not been ingested on this server)."]
-        return out[:limit], list(cits.values()), lim
+        lim = list(getattr(r, "notes", []))
+        if not getattr(r, "complete", True):
+            lim.append("Only SubletShield-authored guidance notes were available for retrieval (the City of Boston "
+                       "pages have not been ingested on this server).")
+        out = out[:limit]
+        stats["chunk_refs"] = [g.chunk_ref for g in out]
+        return out, list(cits.values()), lim, _fin(stats, t0)
     except Exception as e:  # noqa: BLE001
-        return [], [], [f"Guidance retrieval failed ({type(e).__name__}); official guidance is linked below instead."]
+        return [], [], [f"Guidance retrieval failed ({type(e).__name__}); official guidance is linked below "
+                         "instead."], _fin(stats, t0)
+
+
+def _fin(stats: dict, t0: float) -> dict:
+    import time
+
+    stats["methods"] = sorted(stats["methods"])
+    stats["latency_ms"] = round((time.perf_counter() - t0) * 1000, 1)
+    return stats
+
+
+class LocalRetriever:
+    """Async wrapper around the in-process BM25 index (always available)."""
+
+    name = "local-bm25"
+
+    def __init__(self, inner: KeywordRetriever | None = None):
+        self.inner = inner
+
+    @property
+    def complete(self) -> bool:
+        return (self.inner or default_retriever()).complete
+
+    async def search(self, query: str, k: int = 3) -> list[Passage]:
+        return (self.inner or default_retriever()).search(query, k)
 
 
 class PgHybridRetriever:
     """Postgres retrieval: full-text (search_knowledge_chunks_text) + pgvector exact search
-    (match_knowledge_chunks_v2, filtered on model + pooling) fused with RRF. Without an embedding provider it
-    degrades to keyword-only and says so via `method`."""
+    (match_knowledge_chunks_v2, filtered on model + pooling) fused with RRF. Without an embedding provider, or if
+    embedding fails (quota/provider), it degrades to keyword-only FTS; if the database fails it falls back to the
+    local retriever. Every degradation is recorded in `notes`."""
+
+    name = "postgres-hybrid"
+    complete = True
 
     def __init__(self, database_url: str, embedder=None, model: str = "@cf/baai/bge-small-en-v1.5",
-                 pooling: str = "mean"):
+                 pooling: str = "mean", fallback=None):
         self.url, self.embedder, self.model, self.pooling = database_url, embedder, model, pooling
+        self.fallback = fallback
+        self.notes: list[str] = []
 
     async def search(self, query: str, k: int = 3) -> list[Passage]:
+        try:
+            return await self._search(query, k)
+        except Exception as e:  # noqa: BLE001 — database unavailable: degrade, never crash
+            self.notes.append(f"database retrieval failed ({type(e).__name__}); used local keyword index")
+            if self.fallback is None:
+                raise
+            return await self.fallback.search(query, k)
+
+    async def _search(self, query: str, k: int = 3) -> list[Passage]:
         import psycopg
 
         async with await psycopg.AsyncConnection.connect(self.url, autocommit=True, connect_timeout=3) as conn:
@@ -194,14 +249,22 @@ class PgHybridRetriever:
             )).fetchall()
             lists = [[await self._passage(conn, meta, cid, text, float(score), "KEYWORD_FTS")
                       for cid, text, score in kw_rows]]
+            vec = None
             if self.embedder is not None:
-                vec = (await self.embedder.embed([query]))[0]
+                try:
+                    vec = (await self.embedder.embed([query]))[0]  # signal-derived query only, no user text
+                except Exception as e:  # noqa: BLE001 — quota exhausted / provider failure
+                    self.notes.append(f"query embedding unavailable ({type(e).__name__}); keyword-only retrieval")
+            if vec is not None:
                 v_rows = await (await conn.execute(
                     "select chunk_id, content, distance from public.match_knowledge_chunks_v2(%s::extensions.vector, "
                     "%s, %s, %s)", (str(vec), self.model, self.pooling, k * 2))).fetchall()
-                lists.append([await self._passage(conn, meta, cid, text, 1 - float(d), "VECTOR")
-                              for cid, text, d in v_rows])
-        if len(lists) == 1:
+                vlist = [await self._passage(conn, meta, cid, text, 1 - float(d), "VECTOR")
+                         for cid, text, d in v_rows]
+                if not vlist:
+                    self.notes.append("no stored vectors for this embedding model; keyword-only retrieval")
+                lists.append(vlist)
+        if len(lists) == 1 or not lists[1]:
             return lists[0][:k]
         return rrf(lists, top=k)
 

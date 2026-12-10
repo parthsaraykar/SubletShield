@@ -48,7 +48,7 @@ class QuotaBackend(Protocol):
 
     async def settle(self, reservation_id: str, actual: float) -> None: ...
 
-    async def record_overage(self, key: str, amount: float) -> None: ...
+    async def record_overage(self, reservation_id: str, amount: float) -> None: ...
 
 
 class InMemoryQuota:
@@ -73,12 +73,12 @@ class InMemoryQuota:
 
     async def settle(self, reservation_id: str, actual: float) -> None:
         async with self._lock:
-            k, reserved = self._res.pop(reservation_id)
+            k, reserved = self._res[reservation_id]
             self._used[k] -= max(0.0, reserved - min(actual, reserved))
 
-    async def record_overage(self, key: str, amount: float) -> None:
-        async with self._lock:
-            k = (utc_day(), key)
+    async def record_overage(self, reservation_id: str, amount: float) -> None:
+        async with self._lock:  # charged to the reservation's own UTC day (settlement may be after midnight)
+            k, _ = self._res[reservation_id]
             self._used[k] = self._used.get(k, 0) + max(0.0, amount)
 
     def used(self, key: str) -> float:
@@ -86,7 +86,7 @@ class InMemoryQuota:
 
 
 class PostgresQuota:
-    """Uses public.reserve_quota / settle_quota (service role, SECURITY INVOKER functions)."""
+    """Uses public.reserve_quota / settle_quota / record_quota_overage_for_reservation (service role)."""
 
     def __init__(self, database_url: str):
         self.url = database_url
@@ -105,21 +105,47 @@ class PostgresQuota:
     async def settle(self, reservation_id: str, actual: float) -> None:
         await self._call("select public.settle_quota(%s, %s)", (int(reservation_id), actual))
 
-    async def record_overage(self, key: str, amount: float) -> None:
-        await self._call("select public.record_quota_overage(%s, %s)", (key, amount))
-
-
-@dataclass
-class Reservation:
-    id: str
-    amount: float
+    async def record_overage(self, reservation_id: str, amount: float) -> None:
+        await self._call("select public.record_quota_overage_for_reservation(%s, %s)", (int(reservation_id), amount))
 
 
 @dataclass
 class AnalysisBudget:
+    """Per-analysis allowance with ATOMIC reservations (Phase 2.1 audit: two concurrent 60-unit calls under a
+    100-unit limit were both accepted). All amounts are estimated Workers AI neurons."""
+
     limit: float
-    spent: float = 0.0
-    calls: list[dict] = field(default_factory=list)  # per-call usage records (estimates labelled)
+    in_flight: float = 0.0  # reserved, call not yet settled
+    consumed: float = 0.0  # settled total = reported + unknown
+    reported: float = 0.0  # settled from provider-reported usage
+    unknown: float = 0.0  # settled at the full reservation because usage was not reported / call failed
+    calls: list[dict] = field(default_factory=list)
+    _lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
+
+    @property
+    def spent(self) -> float:  # backwards-compatible alias
+        return self.consumed
+
+    async def try_reserve(self, amount: float) -> bool:
+        async with self._lock:
+            if self.consumed + self.in_flight + amount > self.limit:
+                return False
+            self.in_flight += amount
+            return True
+
+    async def release(self, amount: float) -> None:
+        async with self._lock:
+            self.in_flight -= amount
+
+    async def settle(self, reserved: float, actual: float | None) -> None:
+        async with self._lock:
+            self.in_flight -= reserved
+            if actual is None:
+                self.unknown += reserved
+                self.consumed += reserved
+            else:
+                self.reported += actual
+                self.consumed += actual
 
 
 class InferenceBudget:
@@ -136,36 +162,43 @@ class InferenceBudget:
         return AnalysisBudget(limit=self.per_analysis_limit)
 
     async def run(self, budget: AnalysisBudget, model_id: str, estimate: float, call):
-        """Reserve `estimate` neurons, run `call()` (returning (result, actual_neurons_or_None, usage_dict)),
-        settle. Raises SourceNotConfigured / QuotaExhausted without calling the model when not allowed."""
+        """Reserve `estimate` (per-analysis, then global), run `call()` -> (result, reported_actual|None, usage),
+        settle. Each call is ONE billable attempt (inference HTTP retries are disabled), so every attempt is
+        covered by its own reservation. Settlement also runs on failure and cancellation; unknown usage is never
+        refunded; reported usage above the reservation is recorded as overage on the reservation's UTC day."""
         if not self.enabled:
             raise SourceNotConfigured()
-        if budget.spent + estimate > budget.limit:
-            raise QuotaExhausted()
         if self.backend is None:
             if self.strict:
                 raise QuotaExhausted()  # strict: no enforcement backend -> no model calls
             raise SourceNotConfigured()
+        if not await budget.try_reserve(estimate):
+            raise QuotaExhausted()
         try:
             rid = await self.backend.reserve(GLOBAL_KEY, estimate, self.daily_limit)
         except Exception as e:  # noqa: BLE001 — quota store unavailable
+            await budget.release(estimate)
             log.warning("quota backend unavailable: %s", type(e).__name__)
             raise QuotaExhausted() from e
         if rid is None:
+            await budget.release(estimate)
             raise QuotaExhausted()
         actual: float | None = None
         try:
             async with self._sem:
                 result, actual, usage = await call()
-            budget.calls.append({"model": model_id, "reserved_neurons_estimate": estimate, **usage})
+            budget.calls.append({"model": model_id, "reserved_neurons_estimate": estimate,
+                                 "settled": "reported" if actual is not None else "unknown_kept_full", **usage})
             return result
         finally:
-            # Unknown usage -> keep the full reservation. Reported usage above the reservation -> record overage.
+            await asyncio.shield(self._settle(budget, rid, estimate, actual))
+
+    async def _settle(self, budget: AnalysisBudget, rid: str, estimate: float, actual: float | None) -> None:
+        await budget.settle(estimate, actual)
+        try:
             used = estimate if actual is None else actual
-            budget.spent += used
-            try:
-                await self.backend.settle(rid, min(used, estimate))
-                if used > estimate:
-                    await self.backend.record_overage(GLOBAL_KEY, used - estimate)
-            except Exception as e:  # noqa: BLE001
-                log.warning("quota settle failed: %s", type(e).__name__)
+            await self.backend.settle(rid, min(used, estimate))
+            if used > estimate:
+                await self.backend.record_overage(rid, used - estimate)
+        except Exception as e:  # noqa: BLE001
+            log.warning("quota settle failed: %s", type(e).__name__)

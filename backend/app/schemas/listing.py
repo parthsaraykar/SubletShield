@@ -74,6 +74,10 @@ class ListingInput(BaseModel):
     landlord_contacted: bool | None = Field(
         default=None, description="False means no contact yet (conversation check N/A).")
     verification_steps: VerificationSteps = Field(default_factory=VerificationSteps)
+    consent_external_ai: bool = Field(
+        default=False,
+        description="Explicit per-request consent to send (redacted) conversation text and report context to the "
+                    "external AI provider (Cloudflare Workers AI). Default false: no private content is sent.")
 
     @field_validator("listing_url")
     @classmethod

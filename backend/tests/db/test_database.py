@@ -318,7 +318,8 @@ def test_function_hardening(db):
                               from pg_proc p where p.pronamespace = 'public'::regnamespace""").fetchall()
     by = {r[0]: r for r in rows}
     assert set(by) == {"reserve_quota", "settle_quota", "purge_expired_analyses", "match_knowledge_chunks",
-                       "match_knowledge_chunks_v2", "search_knowledge_chunks_text", "record_quota_overage"}
+                       "match_knowledge_chunks_v2", "search_knowledge_chunks_text", "record_quota_overage",
+                       "record_quota_overage_for_reservation"}
     for name, (_, config, secdef, anon, auth_, svc) in by.items():
         assert config == ['search_path=""'], (name, config)
         assert secdef is False  # no SECURITY DEFINER functions
@@ -431,7 +432,7 @@ def test_postgres_quota_adapter_against_real_functions(db):
         r2 = await q.reserve(key, 6, 10)
         await q.settle(r1, 2)
         r3 = await q.reserve(key, 6, 10)
-        await q.record_overage(key, 100)  # capped at the limit -> blocks the rest of the day
+        await q.record_overage(r3, 100)  # charged to r3's UTC day, capped at the limit -> blocks the rest of the day
         r4 = await q.reserve(key, 1, 10)
         return r1, r2, r3, r4
     r1, r2, r3, r4 = asyncio.run(go())

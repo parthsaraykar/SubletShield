@@ -14,6 +14,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable
 from dataclasses import dataclass
+from typing import Any
 
 from app.providers.base import (
     AuthorizationVerificationSource,
@@ -50,7 +51,10 @@ class ProviderSet:
     image_source: ImageSearchSource
     auth_source: AuthorizationVerificationSource | None = None
     conversation_analyzer: ContextualConversationAnalyzer | None = None
-    text_provider: TextGenerationProvider | None = None  # grounded explanations (optional)
+    text_provider: TextGenerationProvider | None = None  # explanations (only with consent + non-template mode)
+    retriever: Any = None  # guidance retriever (LocalRetriever / PgHybridRetriever)
+    analysis_budget: Any = None  # shared per-analysis AI budget (embeddings, text)
+    explanation_mode: str = "template"
 
 
 def extract(listing: ListingInput) -> ExtractedListing:
