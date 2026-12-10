@@ -32,8 +32,13 @@ class MockVerifier:
         claims = json.loads(re.search(r"<claims>\n(.*)\n</claims>", user, re.S).group(1))
         out = []
         for c in claims:
-            allowed = c.get("check_against_evidence_ids") or [x["evidence_id"] for x in ev]
-            e = next(x for x in ev if x["evidence_id"] == allowed[0])
+            allowed = c.get("check_against_evidence_ids") or []
+            e = next((x for x in ev if allowed and x["evidence_id"] == allowed[0]), None)
+            if e is None:
+                out.append({"claim_id": c["claim_id"], "verification_label": "NOT_SUPPORTED",
+                            "supporting_evidence_ids": [], "supporting_excerpt": "", "concise_rationale": "no evidence",
+                            "scope_consistent": True, "qualification_preserved": True})
+                continue
             out.append(
                 {
                     "claim_id": c["claim_id"],

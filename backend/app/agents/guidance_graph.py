@@ -102,6 +102,7 @@ def _evidence_block(ev: dict[str, Evidence]) -> str:
 
 def build_graph(generator, verifier):
     gen_model = getattr(generator, "model_id", None)
+    verdict_cache: dict = {}  # per request: ENTAILED verdicts reusable for unchanged claims in the revision
     ver_model = getattr(verifier, "model_id", None)
 
     async def call_model(prompt_path: Path, user: str, label: str, state: GuidanceState) -> dict:
@@ -165,7 +166,12 @@ def build_graph(generator, verifier):
         if state.get("answer") is None:
             return {"validation": None}
         res = await validate(
-            state["answer"], state["evidence"], report_verdict=state.get("report_verdict"), verifier=verifier, mode="H"
+            state["answer"],
+            state["evidence"],
+            report_verdict=state.get("report_verdict"),
+            verifier=verifier,
+            mode="H",
+            cache=verdict_cache,
         )
         codes = sorted({v.code for v in res.violations})
         return {

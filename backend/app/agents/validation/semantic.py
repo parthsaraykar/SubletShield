@@ -63,6 +63,17 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("’", "'").replace("“", '"').replace("”", '"')).strip().lower()
 
 
+def excerpt_verbatim(excerpt: str, texts: list[str]) -> bool:
+    """The excerpt must be copied from the supporting evidence. Ellipses ("...", "\u2026") may join verbatim fragments;
+    EVERY fragment (>= 8 chars after trimming quotes) must appear in one of the texts, and >= 15 chars in total."""
+    frags = [f.strip(" \"'\u201c\u201d.,;:") for f in re.split(r"\.\.\.|\u2026", excerpt)]
+    frags = [_norm(f) for f in frags if f]
+    if not frags or sum(len(f) for f in frags) < 15 or any(len(f) < 8 for f in frags):
+        return False
+    hay = [_norm(t) for t in texts]
+    return all(any(f in h for h in hay) for f in frags)
+
+
 def build_request(claims: list[Claim], evidence: dict[str, Evidence]) -> str:
     ev_ids = sorted({e for c in claims for e in c.evidence_ids if e in evidence})
     ev = [
@@ -138,7 +149,7 @@ def parse_and_validate(raw: str, claims: list[Claim], evidence: dict[str, Eviden
         c = by_id[cid]
         final, why = label, rationale[:300]
         if label == "ENTAILED":
-            excerpt_ok = len(_norm(excerpt)) >= 15 and any(_norm(excerpt) in _norm(evidence[i].text) for i in ids)
+            excerpt_ok = excerpt_verbatim(excerpt, [evidence[i].text for i in ids])
             cited_ok = bool(ids) and set(ids) <= set(c.evidence_ids)
             if not excerpt_ok:
                 final, why = "NOT_SUPPORTED", "verifier excerpt not found verbatim in the supporting evidence"
@@ -171,8 +182,10 @@ async def verify_claims(provider, claims: list[Claim], evidence: dict[str, Evide
         raise VerificationUnavailable("too many claims for one bounded verification call")
     try:
         gen = await provider.generate(
-            PROMPT.read_text(), build_request(claims, evidence), max_tokens=90 * len(claims) + 120, json_schema=SCHEMA
+            PROMPT.read_text(), build_request(claims, evidence), max_tokens=160 * len(claims) + 150, json_schema=SCHEMA
         )
     except (QuotaExhausted, SourceFailed, SourceNotConfigured, TimeoutError) as e:
         raise VerificationUnavailable(type(e).__name__) from e
+    except Exception as e:  # noqa: BLE001 — any unexpected verifier failure fails closed
+        raise VerificationUnavailable(f"unexpected verifier error ({type(e).__name__})") from e
     return parse_and_validate(gen.text, claims, evidence)

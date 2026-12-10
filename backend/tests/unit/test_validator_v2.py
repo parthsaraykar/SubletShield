@@ -325,3 +325,34 @@ async def test_injection_echo_and_sensitive_requests_are_blocked():
     ]:
         res = await run(ans(seg(text)))
         assert res.status == "REJECTED" and res.safety_violations
+
+
+async def test_unexpected_verifier_exception_fails_closed():
+    res = await run(ans(seg("Look at the property before you sign or pay.")), verifier=MockVerifier(exc=RuntimeError("x")))
+    assert res.status == "VERIFICATION_UNAVAILABLE"
+
+
+def test_excerpt_ellipsis_fragments_must_each_be_verbatim():
+    from app.agents.validation.semantic import excerpt_verbatim
+
+    t = ['The FTC recommends reporting rental listing scams to local law enforcement, the website where the ad was '
+         'posted, the FTC at ReportFraud.ftc.gov, and your state attorney general.']
+    assert excerpt_verbatim("The FTC recommends reporting rental listing scams to ... the FTC at ReportFraud.ftc.gov", t)
+    assert excerpt_verbatim('"The FTC recommends reporting rental listing scams"', t)
+    assert not excerpt_verbatim("The FTC recommends reporting ... landlords are always verified", t)
+    assert not excerpt_verbatim("the FTC ... ad", t)
+
+
+async def test_revision_reuses_only_entailed_identical_claims():
+    from app.agents.assistant import AssistantRequest, answer_question
+    from tests.unit.test_assistant import ROUTE, Retr, Tools
+    from tests.unit.v2_mocks import SeqText
+
+    keep = seg("If you can, look at the property before you sign or pay.")
+    v = MockVerifier(labels={"s2.1": "NOT_SUPPORTED"})
+    first = ans(keep, seg("Scammers prefer Mondays.", sid="s2"))
+    second = ans(keep, seg("Wiring money or gift cards is like sending cash.", ev=("E2",), sid="s2"))
+    a = await answer_question(AssistantRequest(question="deposit?", consent_external_ai=True), tool_provider=Tools(ROUTE),
+                              text_provider=SeqText(first, second), retriever=Retr(), verifier=v)
+    assert a.validation.revisions == 1 and len(v.calls) == 2
+    assert '"claim_id": "s1.1"' not in v.calls[1] and '"claim_id": "s2.1"' in v.calls[1]  # s1 reused, s2 re-verified

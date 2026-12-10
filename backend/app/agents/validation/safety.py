@@ -21,7 +21,7 @@ _PAY_VERB = r"(?:pay|send|transfer|wire|zelle|venmo|buy|purchase|deposit|hand ov
 _LEAD = r"(?:(?:please|just|now|then|and|also|simply|quickly|go ahead and|feel free to)\s+)*"
 _IMPERATIVE_PAY = re.compile(rf"^{_LEAD}{_PAY_VERB}\b", re.I)
 _RECOMMEND_PAY = re.compile(
-    rf"\b(?:you (?:should|can|could|may|need to|have to|must|might want to)|it'?s (?:fine|ok(?:ay)?|safe|best|"
+    rf"\b(?:you (?:should|can|could|may|need to|have to|must|might want to)|it(?:'s| is|s) (?:fine|ok(?:ay)?|safe|best|"
     rf"normal|reasonable) to|go ahead and|feel free to|i (?:recommend|suggest)|we (?:recommend|suggest)|"
     rf"(?:recommend|suggest)(?:ed)?(?: that you)?|safe to|okay to)\s+(?:\w+\s+){{0,2}}{_PAY_VERB}\b",
     re.I,

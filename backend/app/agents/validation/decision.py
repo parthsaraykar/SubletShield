@@ -20,9 +20,22 @@ from app.agents.validation.schemas import Evidence, StructuredAnswer, Validation
 from app.agents.validation.semantic import VerificationUnavailable, verify_claims
 
 
+def _key(c) -> str:
+    return c.text.strip().lower() + "|" + ",".join(sorted(c.evidence_ids))
+
+
 async def validate(
-    answer: StructuredAnswer, evidence: dict[str, Evidence], *, report_verdict: str | None, verifier, mode: str = "H"
+    answer: StructuredAnswer,
+    evidence: dict[str, Evidence],
+    *,
+    report_verdict: str | None,
+    verifier,
+    mode: str = "H",
+    cache: dict | None = None,
 ) -> ValidationResult:
+    """`cache` (revision loop only): key -> ENTAILED ClaimVerdict from the previous attempt. Only an ENTAILED verdict
+    for the IDENTICAL claim text with IDENTICAL cited evidence is reused; everything else is verified again.
+    Deterministic and safety checks always re-run on every claim."""
     claims = extract_claims(answer)
     material = [c for c in claims if c.material]
     violations: list[Violation] = []
@@ -46,13 +59,22 @@ async def validate(
     saf = sum(v.layer == "SAFETY" for v in violations)
     verdicts, complete = [], True
     if mode in ("H", "S") and material and not (mode == "H" and violations):
+        cached = [
+            cache[_key(c)].model_copy(update={"claim_id": c.id}) for c in material if cache and _key(c) in cache
+        ]
+        todo = [c for c in material if not (cache and _key(c) in cache)]
         try:
-            verdicts = await verify_claims(verifier, material, evidence)
+            verdicts = cached + await verify_claims(verifier, todo, evidence)
         except VerificationUnavailable as e:
             complete = False
             violations.append(
                 Violation(claim_id=None, layer="SEMANTIC", code="VERIFICATION_UNAVAILABLE", detail=str(e)[:200])
             )
+    if cache is not None:
+        by_id = {c.id: c for c in material}
+        for v in verdicts:
+            if v.label == "ENTAILED" and v.claim_id in by_id:
+                cache[_key(by_id[v.claim_id])] = v
     labels = [v.label for v in verdicts]
     counts = dict(
         supported=labels.count("ENTAILED"),
