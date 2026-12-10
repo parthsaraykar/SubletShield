@@ -27,6 +27,7 @@ dev = [
 pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "db: requires a local PostgreSQL server with pgvector (skipped if unreachable)",
 ]
