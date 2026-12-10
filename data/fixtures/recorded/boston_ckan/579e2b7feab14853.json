@@ -1,0 +1,63 @@
+{
+ "recorded_at": "2026-12-10T17:27:28+00:00",
+ "url": "https://data.boston.gov/api/3/action/datastore_search",
+ "params": {
+  "resource_id": "6d6cfc99-6f26-4974-bbb3-17b5dbad49a9",
+  "filters": "{\"street_number\": \"1\", \"zip_code\": \"02201\"}",
+  "fields": "sam_address_id,street_number,street_body,street_suffix_abbr,unit,zip_code,parcel_id",
+  "limit": "100"
+ },
+ "status": 200,
+ "json": {
+  "help": "https://data.boston.gov/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+   "fields": [
+    {
+     "id": "sam_address_id",
+     "type": "text"
+    },
+    {
+     "id": "street_number",
+     "type": "text"
+    },
+    {
+     "id": "street_body",
+     "type": "text"
+    },
+    {
+     "id": "street_suffix_abbr",
+     "type": "text"
+    },
+    {
+     "id": "unit",
+     "type": "text"
+    },
+    {
+     "id": "zip_code",
+     "type": "text"
+    },
+    {
+     "id": "parcel_id",
+     "type": "text"
+    }
+   ],
+   "filters": {
+    "street_number": "1",
+    "zip_code": "02201"
+   },
+   "include_total": true,
+   "limit": 100,
+   "records_format": "objects",
+   "resource_id": "6d6cfc99-6f26-4974-bbb3-17b5dbad49a9",
+   "total_estimation_threshold": null,
+   "records": [],
+   "_links": {
+    "start": "/api/3/action/datastore_search?fields=sam_address_id%2Cstreet_number%2Cstreet_body%2Cstreet_suffix_abbr%2Cunit%2Czip_code%2Cparcel_id&filters=%7B%22street_number%22%3A+%221%22%2C+%22zip_code%22%3A+%2202201%22%7D&limit=100&resource_id=6d6cfc99-6f26-4974-bbb3-17b5dbad49a9",
+    "next": "/api/3/action/datastore_search?fields=sam_address_id%2Cstreet_number%2Cstreet_body%2Cstreet_suffix_abbr%2Cunit%2Czip_code%2Cparcel_id&filters=%7B%22street_number%22%3A+%221%22%2C+%22zip_code%22%3A+%2202201%22%7D&limit=100&resource_id=6d6cfc99-6f26-4974-bbb3-17b5dbad49a9&offset=100"
+   },
+   "total": 0,
+   "total_was_estimated": false
+  }
+ }
+}

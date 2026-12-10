@@ -1,0 +1,54 @@
+{
+ "recorded_at": "2026-12-10T17:27:26+00:00",
+ "url": "https://data.boston.gov/api/3/action/datastore_search",
+ "params": {
+  "resource_id": "800a2663-1d6a-46e7-9356-bedb70f5332c",
+  "filters": "{\"violation_stno\": \"249\", \"violation_street\": \"Commonwealth\", \"violation_zip\": \"02116\"}",
+  "fields": "status_dttm,status,description,violation_suffix",
+  "limit": "10",
+  "sort": "status_dttm desc"
+ },
+ "status": 200,
+ "json": {
+  "help": "https://data.boston.gov/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+   "fields": [
+    {
+     "id": "status_dttm",
+     "type": "text"
+    },
+    {
+     "id": "status",
+     "type": "text"
+    },
+    {
+     "id": "description",
+     "type": "text"
+    },
+    {
+     "id": "violation_suffix",
+     "type": "text"
+    }
+   ],
+   "filters": {
+    "violation_stno": "249",
+    "violation_street": "Commonwealth",
+    "violation_zip": "02116"
+   },
+   "include_total": true,
+   "limit": 10,
+   "records_format": "objects",
+   "resource_id": "800a2663-1d6a-46e7-9356-bedb70f5332c",
+   "sort": "status_dttm desc",
+   "total_estimation_threshold": null,
+   "records": [],
+   "_links": {
+    "start": "/api/3/action/datastore_search?fields=status_dttm%2Cstatus%2Cdescription%2Cviolation_suffix&filters=%7B%22violation_stno%22%3A+%22249%22%2C+%22violation_street%22%3A+%22Commonwealth%22%2C+%22violation_zip%22%3A+%2202116%22%7D&limit=10&resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&sort=status_dttm+desc",
+    "next": "/api/3/action/datastore_search?fields=status_dttm%2Cstatus%2Cdescription%2Cviolation_suffix&filters=%7B%22violation_stno%22%3A+%22249%22%2C+%22violation_street%22%3A+%22Commonwealth%22%2C+%22violation_zip%22%3A+%2202116%22%7D&limit=10&resource_id=800a2663-1d6a-46e7-9356-bedb70f5332c&sort=status_dttm+desc&offset=10"
+   },
+   "total": 0,
+   "total_was_estimated": false
+  }
+ }
+}

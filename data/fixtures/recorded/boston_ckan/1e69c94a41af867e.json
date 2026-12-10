@@ -1,0 +1,59 @@
+{
+ "recorded_at": "2026-12-10T17:27:27+00:00",
+ "url": "https://data.boston.gov/api/3/action/datastore_search",
+ "params": {
+  "resource_id": "dc615ff7-2ff3-416a-922b-f0f334f085d0",
+  "filters": "{\"parcel\": \"0502566000\"}",
+  "fields": "date,violation_type,description",
+  "limit": "10",
+  "sort": "date desc"
+ },
+ "status": 200,
+ "json": {
+  "help": "https://data.boston.gov/api/3/action/help_show?name=datastore_search",
+  "success": true,
+  "result": {
+   "fields": [
+    {
+     "id": "date",
+     "type": "text"
+    },
+    {
+     "id": "violation_type",
+     "type": "text"
+    },
+    {
+     "id": "description",
+     "type": "text"
+    }
+   ],
+   "filters": {
+    "parcel": "0502566000"
+   },
+   "include_total": true,
+   "limit": 10,
+   "records_format": "objects",
+   "resource_id": "dc615ff7-2ff3-416a-922b-f0f334f085d0",
+   "sort": "date desc",
+   "total_estimation_threshold": null,
+   "records": [
+    {
+     "date": "2022-11-29 00:00:00+00",
+     "violation_type": "Enforcement Violations",
+     "description": "Overfilling of barrel/dumpster"
+    },
+    {
+     "date": "2022-06-09 00:00:00+00",
+     "violation_type": "Enforcement Violations",
+     "description": "Overgrown Weeds On Property"
+    }
+   ],
+   "_links": {
+    "start": "/api/3/action/datastore_search?fields=date%2Cviolation_type%2Cdescription&filters=%7B%22parcel%22%3A+%220502566000%22%7D&limit=10&resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&sort=date+desc",
+    "next": "/api/3/action/datastore_search?fields=date%2Cviolation_type%2Cdescription&filters=%7B%22parcel%22%3A+%220502566000%22%7D&limit=10&resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&sort=date+desc&offset=10"
+   },
+   "total": 2,
+   "total_was_estimated": false
+  }
+ }
+}

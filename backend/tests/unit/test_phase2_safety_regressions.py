@@ -94,3 +94,8 @@ async def test_property_engine_reports_unsupported_geography():
 
 
 _ = SourceNotConfigured  # imported for parity with provider failure semantics
+
+
+def test_five_digit_house_number_is_not_a_zip():
+    a = normalize_address("99999 Commonwealth Ave, Boston, MA 02116")
+    assert (a.street_number, a.street_name, a.zip_code) == ("99999", "COMMONWEALTH AV", "02116")

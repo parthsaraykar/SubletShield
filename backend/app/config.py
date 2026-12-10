@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     demo_scenarios_enabled: bool = True
     rate_limit_per_minute: int = Field(default=20, ge=1, le=10_000)
     trust_forwarded_for: bool = False  # enable only behind a trusted proxy (e.g. Render)
+    boston_data_enabled: bool = True  # live City of Boston records (no credentials needed)
+    rent_benchmarks_enabled: bool = True  # committed HUD SAFMR snapshot
 
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip() and o.strip() != "*"]

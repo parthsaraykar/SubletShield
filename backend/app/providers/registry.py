@@ -19,12 +19,26 @@ from app.providers.live import (
     UnconfiguredPropertySource,
     UnconfiguredRentSource,
 )
+from app.config import get_settings
+from app.providers.boston import BostonPropertySource
 from app.schemas.enums import AnalysisMode
 from app.tools.engines import conversation
 
 
+_BOSTON: BostonPropertySource | None = None
+
+
+def _boston() -> BostonPropertySource:
+    global _BOSTON
+    if _BOSTON is None:
+        _BOSTON = BostonPropertySource()
+    return _BOSTON
+
+
 def live_providers() -> ProviderSet:
-    return ProviderSet(mode=AnalysisMode.LIVE, property_source=UnconfiguredPropertySource(),
+    settings = get_settings()
+    prop = _boston() if settings.boston_data_enabled else UnconfiguredPropertySource()
+    return ProviderSet(mode=AnalysisMode.LIVE, property_source=prop,
                        rent_source=UnconfiguredRentSource(), image_source=UnconfiguredImageSource(),
                        auth_source=UnconfiguredAuthorizationSource(),
                        conversation_analyzer=UnconfiguredConversationAnalyzer())
@@ -38,7 +52,7 @@ def fixture_providers(scenario: FixtureScenario) -> ProviderSet:
 
 
 def provider_status() -> dict[str, str]:
-    live = live_providers()
+    live = live_providers()  # constructs only; no network calls
     return {
         "property_records": live.property_source.name,
         "rent_benchmarks": live.rent_source.name,

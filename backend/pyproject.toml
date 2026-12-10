@@ -5,6 +5,7 @@ description = "SubletShield backend: rental scam risk assessment API (Phase 1 fo
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
+    "httpx>=0.28",
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "uvicorn[standard]>=0.30",
@@ -17,6 +18,7 @@ package = false
 dev = [
     "httpx>=0.29.0",
     "hypothesis>=6.170.40",
+    "openpyxl>=3.1.5",
     "psycopg[binary]>=3.2",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
@@ -30,6 +32,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [
     "db: requires a local PostgreSQL server with pgvector (skipped if unreachable)",
+    "live: contacts real external services (opt-in via SUBLETSHIELD_LIVE_TESTS=1)",
 ]
 
 [tool.ruff]

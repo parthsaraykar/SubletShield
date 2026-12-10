@@ -82,10 +82,12 @@ def normalize_address(raw: str, zip_code: str | None = None) -> NormalizedAddres
         text = (text[: m.start()] + text[m.end():]).strip()
 
     embedded_zip = None
-    zips = _ZIP_RE.findall(text)
-    if zips:
-        embedded_zip = zips[-1]
-        text = _ZIP_RE.sub(" ", text)
+    # Only the LAST 5-digit token that is not the leading house number is a ZIP ("99999 Commonwealth Ave, 02116").
+    zip_matches = [m for m in _ZIP_RE.finditer(text) if m.start() > 0]
+    if zip_matches:
+        zm = zip_matches[-1]
+        embedded_zip = zm.group(1)
+        text = (text[: zm.start()] + " " + text[zm.end():]).strip()
 
     segments = [re.sub(r"\s+", " ", s).strip() for s in text.split(",")]
     segments = [s for s in segments if s]

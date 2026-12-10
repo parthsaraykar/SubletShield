@@ -1,0 +1,68 @@
+[
+ {
+  "address": "249 Commonwealth Ave, Boston, MA 02116",
+  "normalized": "249 COMMONWEALTH AV, 02116",
+  "geography": "BOSTON",
+  "status": "FOUND",
+  "match_level": "BUILDING",
+  "candidates": 1,
+  "parcel": "0503394000",
+  "land_use": "APT 7-30 UNITS",
+  "housing_issues": 10
+ },
+ {
+  "address": "100 Beacon St Unit 1A, Boston, MA 02116",
+  "normalized": "100 BEACON ST UNIT 1A, 02116",
+  "geography": "BOSTON",
+  "status": "FOUND",
+  "match_level": "UNIT",
+  "candidates": 1,
+  "parcel": "0502566002",
+  "land_use": "RESIDENTIAL CONDO",
+  "housing_issues": 3
+ },
+ {
+  "address": "100 Beacon St, Boston, MA 02116",
+  "normalized": "100 BEACON ST, 02116",
+  "geography": "BOSTON",
+  "status": "FOUND",
+  "match_level": "BUILDING",
+  "candidates": 1,
+  "parcel": "0502566000",
+  "land_use": "CONDO MAIN",
+  "housing_issues": 3
+ },
+ {
+  "address": "99999 Commonwealth Ave, Boston, MA 02116",
+  "normalized": "99999 COMMONWEALTH AV, 02116",
+  "geography": "BOSTON",
+  "status": "NOT_FOUND",
+  "match_level": "NONE",
+  "candidates": 0,
+  "parcel": null,
+  "land_use": null,
+  "housing_issues": 0
+ },
+ {
+  "address": "10 School St, Boston, MA",
+  "normalized": "10 SCHOOL ST",
+  "geography": "BOSTON",
+  "status": "AMBIGUOUS",
+  "match_level": "NONE",
+  "candidates": 2,
+  "parcel": null,
+  "land_use": null,
+  "housing_issues": 0
+ },
+ {
+  "address": "1 City Hall Sq, Boston, MA 02201",
+  "normalized": "1 CITY HALL SQ, 02201",
+  "geography": "BOSTON",
+  "status": "NOT_FOUND",
+  "match_level": "NONE",
+  "candidates": 0,
+  "parcel": null,
+  "land_use": null,
+  "housing_issues": 0
+ }
+]
