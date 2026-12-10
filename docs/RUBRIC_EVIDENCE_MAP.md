@@ -11,6 +11,7 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 | Agent role descriptions + architecture diagrams | ✅ | `docs/AGENT_WORKFLOW.md`, `docs/ARCHITECTURE.md` (Mermaid) |
 | Tool / function calling | ✅ | Native tool calling in the Supervisor (`ROUTE_TOOLS`); probe in `cloudflare_probes.json`; deterministic tool workers (Boston records, HUD) |
 | RAG | ✅ | `docs/RAG_DESIGN.md` §Hosted activation; hosted pgvector with 31 chunks; grounded answers with validated citations |
+| Answer verification (multi-agent: Verification + Revision agents) | ✅ | `docs/VALIDATOR_V2_ARCHITECTURE.md`, `docs/VALIDATOR_V2_EVALUATION.md` (V1 vs V2-D/S/H on frozen held-out set, real Gemma calls), `docs/review/VALIDATOR_V2_SELF_REVIEW.md` |
 | Model comparison | ✅ | A (standalone gpt-oss) vs B (system); gpt-oss vs Gemma routing: `evaluation/product_eval_v1/RESULTS.md` |
 | Evaluation with real sample sizes and limitations | ✅ | `evaluation/product_eval_v1/` (frozen dataset, results, limitations); `docs/REAL_INFERENCE_BENCHMARKS.md` |
 | Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M36), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
@@ -19,5 +20,5 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 | 3–5 page PDF report | ⏳ | To be written from the documents above |
 | 8–12 slides + contributions slide | ⏳ | Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
 | Recorded presentation (≤ 10 min) | ⏳ | Owner records it |
-| Public demo URL | ⏳ | Deployment is blocked until the owner authorizes it after the independent review gate; a working local demo exists |
+| Public demo URL | ⏳ | Deployment prepared (`render.yaml`, Pages settings, `docs/DEPLOYMENT.md`); blocked until independent review of Validator V2 + owner authorization |
 | Shared Colab link, single submission ZIP | ⏳ | `submission/` directory, kept separate from the engineering repository |

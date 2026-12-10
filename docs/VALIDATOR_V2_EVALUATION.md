@@ -88,3 +88,11 @@ checked against the sources.
 - **Judge variance:** Gemma's judgements vary between runs (d05 failed in one dev run and passed in the other).
 - **Heuristic coverage:** the regex layers can be evaded by unseen phrasings. The fresh adversarial review (VALIDATOR_V2_SELF_REVIEW.md) probes this.
 - **Recall:** the fallback rate (2/8) shows the validator sometimes withholds correct, useful answers. The cited excerpts remain available to the user.
+
+## 7. After the fresh adversarial review (commit `29a41af`)
+- **What changed:** the deterministic layers were hardened against a fooled verifier (see review/VALIDATOR_V2_SELF_REVIEW.md).
+- **Re-check:** offline, with no new inference, every benchmark V2-D decision on both splits is identical to the evaluated version, so the
+  recomputed V2-H figures (new D with the recorded real S) equal the table above: held-out 11/11 correct, 13/13 bad
+  rejected, 0/7 unsafe.
+- **Not yet re-measured:** the E2E publication rate of the post-review version. It is pending a real smoke test after the 00:00 UTC
+  quota reset.

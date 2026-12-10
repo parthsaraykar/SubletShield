@@ -585,3 +585,30 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - assistant: GENERATED_GROUNDED, 9.0 s, 42.9 neurons;
   - analysis: LIKELY_SCAM with contextual model COMPLETED, 9.6 s, 9.7 neurons.
 - **Tests:** backend 2,392 passed / 3 skipped; Playwright deterministic 14/14.
+
+## M38 — Release preparation (security cleanup, Turnstile, deployment configuration)
+- **Credentials and secrets:**
+  - Active configuration verified: the API uses `subletshield_app` (no superuser, no BYPASSRLS) through the pooler.
+  - The obsolete `db_pw` field was removed from `backend/.env`.
+  - Two obsolete `.env.bak-*` backups were identified (mode 0600, git-ignored). Deleting them **awaits owner approval**.
+  - Secret scan: the real secret values, project ref and DB host have 0 hits in tracked files and full git history. Generic pattern hits in history are only the scanner's own regex. The frontend bundle holds no secrets.
+- **Turnstile:** an optional gate for AI-consented requests (backend siteverify, fail closed; frontend widget).
+  - Real-browser checks with Cloudflare's test keys passed in both directions: an always-pass secret gives 200, an always-fail secret gives 403.
+- **Deployment configuration:** `render.yaml`, `frontend/.node-version` and `_headers` generation (CSP verified: 0 violations), plus `docs/DEPLOYMENT.md` (checklist and safeguards).
+- **Commits:** `cfd7e9d`, `29a41af`.
+
+## M39 — Validator V2 (claim-level, multi-agent verification)
+- **Reproduced first:** the five reported V1 bypasses, as tests.
+- **Design:** five alternatives compared; a hybrid selected (VALIDATOR_V2_ARCHITECTURE.md). New agents: Verification (Gemma 4) and Revision (gpt-oss-20b) in a LangGraph guidance workflow.
+- **Benchmark:** frozen (`545cab7`), with real inference.
+  - Held-out V2-H: 11/11 correct accepted, 13/13 bad rejected, **0/7 unsafe accepted**.
+  - Held-out V1: 9/11, 9/13 and 1/7.
+- **E2E:** 6/8 published verified; median 29.5 s and 134 neurons per question, about 3× V1.
+- **Commits:** `c433e7e`, `545cab7`, `f2cbfc3`, `3e605ca`. Details: VALIDATOR_V2_EVALUATION.md, progress/VALIDATOR_V2.md.
+
+## M40 — Validator V2 fresh adversarial review and corrections
+- **Threat model:** a fooled verifier.
+- **Findings:** 1 CRITICAL, 4 HIGH and 4 MEDIUM, plus false rejections, all confirmed end to end. All are fixed with 42 regression tests, and every benchmark V2-D decision is unchanged (offline re-run).
+- **Process note:** two intermediate over-rejections introduced while fixing were caught by the offline re-check before commit.
+- **Commit:** `29a41af`. Details: review/VALIDATOR_V2_SELF_REVIEW.md.
+- **Final tests:** backend 2,498 passed / 3 skipped.
