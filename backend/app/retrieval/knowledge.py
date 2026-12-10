@@ -172,3 +172,40 @@ def retrieve_guidance(report_checks, retriever: KeywordRetriever | None = None, 
         return out[:limit], list(cits.values()), lim
     except Exception as e:  # noqa: BLE001
         return [], [], [f"Guidance retrieval failed ({type(e).__name__}); official guidance is linked below instead."]
+
+
+class PgHybridRetriever:
+    """Postgres retrieval: full-text (search_knowledge_chunks_text) + pgvector exact search
+    (match_knowledge_chunks_v2, filtered on model + pooling) fused with RRF. Without an embedding provider it
+    degrades to keyword-only and says so via `method`."""
+
+    def __init__(self, database_url: str, embedder=None, model: str = "@cf/baai/bge-small-en-v1.5",
+                 pooling: str = "mean"):
+        self.url, self.embedder, self.model, self.pooling = database_url, embedder, model, pooling
+
+    async def search(self, query: str, k: int = 3) -> list[Passage]:
+        import psycopg
+
+        async with await psycopg.AsyncConnection.connect(self.url, autocommit=True, connect_timeout=3) as conn:
+            meta = "select d.source_key, c.chunk_index, d.title, d.publisher, d.url from public.knowledge_chunks c " \
+                   "join public.knowledge_documents d on d.id = c.document_id where c.id = %s"
+            kw_rows = await (await conn.execute(
+                "select chunk_id, content, rank from public.search_knowledge_chunks_text(%s, %s)", (query, k * 2)
+            )).fetchall()
+            lists = [[await self._passage(conn, meta, cid, text, float(score), "KEYWORD_FTS")
+                      for cid, text, score in kw_rows]]
+            if self.embedder is not None:
+                vec = (await self.embedder.embed([query]))[0]
+                v_rows = await (await conn.execute(
+                    "select chunk_id, content, distance from public.match_knowledge_chunks_v2(%s::extensions.vector, "
+                    "%s, %s, %s)", (str(vec), self.model, self.pooling, k * 2))).fetchall()
+                lists.append([await self._passage(conn, meta, cid, text, 1 - float(d), "VECTOR")
+                              for cid, text, d in v_rows])
+        if len(lists) == 1:
+            return lists[0][:k]
+        return rrf(lists, top=k)
+
+    @staticmethod
+    async def _passage(conn, meta, cid, text, score, method) -> Passage:
+        sk, idx, title, pub, url = await (await conn.execute(meta, (cid,))).fetchone()
+        return Passage(sk, idx, title, pub, url, text, round(score, 4), method)

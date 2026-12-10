@@ -11,6 +11,7 @@ This is still a local approximation; hosted Supabase verification remains a depl
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -433,3 +434,24 @@ def test_postgres_quota_adapter_against_real_functions(db):
         return r1, r2, r3
     r1, r2, r3 = asyncio.run(go())
     assert r1 is not None and r2 is None and r3 is not None
+
+
+def test_real_corpus_ingestion_and_postgres_keyword_retrieval(db):
+    """Loads the actual kb-v1 corpus (authored note + cached Boston pages if present) into the test DB and queries
+    it through Postgres full-text search. No embeddings are fabricated (keyword path only)."""
+    import asyncio
+    import sys
+
+    sys.path.insert(0, str(ROOT / "backend"))
+    from app.retrieval.knowledge import PgHybridRetriever, default_retriever
+    from ingest_knowledge import load_database
+    r = default_retriever()
+    manifest = {"version": "kb-v1", "embedding": {"model": "@cf/baai/bge-small-en-v1.5"},
+                "documents": [{**d, "status": "INGESTED", "retrieved_at": "2026-12-10T00:00:00+00:00",
+                               "content_sha256": "0" * 64}
+                              for d in r.docs.values() if any(c["source_key"] == d["source_key"] for c in r.chunks)]}
+    chunks = [{**c, "sha256": c.get("sha256") or hashlib.sha256(c["text"].encode()).hexdigest()} for c in r.chunks]
+    dsn = f"host={HOST} port={PORT} dbname={db}"
+    load_database(manifest, chunks, dsn, embeddings=None)
+    res = asyncio.run(PgHybridRetriever(dsn).search("gift cards wiring money cryptocurrency", 2))
+    assert res and res[0].method == "KEYWORD_FTS" and "gift cards" in res[0].text.lower()
