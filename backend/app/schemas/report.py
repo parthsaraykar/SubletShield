@@ -65,6 +65,19 @@ class FiredRule(BaseModel):
     effect: RiskVerdict
 
 
+class GuidancePassage(BaseModel):
+    """A retrieved passage of consumer guidance (RAG). Context about warning signs — never proof about a person."""
+
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
+
+    citation_id: str
+    chunk_ref: str  # "<source_key>#<chunk_index>" in knowledge base version kb-v1
+    passage: str = Field(max_length=1200)
+    matched_for: str  # signal code / check outcome that triggered the query
+    retrieval_method: str
+    score: float
+
+
 class InputSummary(BaseModel):
     """Non-sensitive echo of the analysed listing. Conversation text is never echoed back."""
 
@@ -101,6 +114,7 @@ class AnalysisReport(BaseModel):
     next_actions: list[str]
     limitations: list[str]
     citations: list[Citation]
+    guidance: list[GuidancePassage] = Field(default_factory=list)
     input_summary: InputSummary
 
     def for_storage(self) -> dict:
@@ -141,6 +155,7 @@ class AnalysisReport(BaseModel):
         refs += [s.guidance_citation_id for s in self.checks.conversation.signals if s.guidance_citation_id]
         if self.checks.rent.benchmark and self.checks.rent.benchmark.citation_id:
             refs.append(self.checks.rent.benchmark.citation_id)
+        refs += [g.citation_id for g in self.guidance]
         dangling = set(refs) - cids
         if dangling:
             raise ValueError(f"unresolved citation ids: {sorted(dangling)}")
@@ -238,6 +253,7 @@ STORAGE_ALLOWLIST: dict = _k(
     "report_id", "created_at", "mode", "demo_scenario", "demonstration_notice", "ruleset_version", "verdict",
     "headline", "explanation", "fired_rules", "contradictions", "completeness", "missing_information",
     "questions_for_landlord", "next_actions", "limitations", "citations", "input_summary",
+    "guidance",
     checks=_k(
         property=_check("match_level", "candidate_count", "provenance", "housing_issues",
                         matched_record=_k("parcel_id", "address", "zip_code", "land_use", "residential_units",

@@ -1,0 +1,223 @@
+{
+ "version": "kb-v1",
+ "built_at": "2026-12-10T17:42:27+00:00",
+ "chunking": "section-aware (new chunk per heading), paragraph-aware, max 900 chars",
+ "embedding": {
+  "model": "@cf/baai/bge-small-en-v1.5",
+  "dimensions": 384,
+  "pooling": "mean"
+ },
+ "documents": [
+  {
+   "source_key": "ftc_rental_listing_scams_note",
+   "title": "Rental listing scams \u2014 guidance note (based on FTC Consumer Advice)",
+   "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+   "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "publication_date": null,
+   "ingestion_method": "authored_summary",
+   "usage_restrictions": "SubletShield-authored text; quoted fragments are from a U.S. federal government work and were verified verbatim via WebFetch on 2026-12-10 (automated fetching of the page itself returns HTTP 403/404).",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "content_sha256": "5e6cb1db6ab50b305e10d3577e436a8a3d25b08d20a7316d9e363a42fb2b47ac",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 244,
+     "sha256": "137cfea7b53c75afea880302b8bccc3f34fc162a617e36d1b90a2dc6f8155072"
+    },
+    {
+     "index": 1,
+     "chars": 354,
+     "sha256": "933b3e785048ecd0de5a42ff739937423d9e3e57d60e75f0d1a24837e3348412"
+    },
+    {
+     "index": 2,
+     "chars": 337,
+     "sha256": "02bccd0beb9288baf3afcba7d67affd9a2ed764027d4db58475bde33f9587562"
+    },
+    {
+     "index": 3,
+     "chars": 219,
+     "sha256": "5f235cd8e89e86845aabce14889709e7574a87916fb2eaa67268c275cfb5516c"
+    },
+    {
+     "index": 4,
+     "chars": 327,
+     "sha256": "048509f860a771226e777fc227364fc04cf40e1819e445efe631314585f8ebb7"
+    },
+    {
+     "index": 5,
+     "chars": 246,
+     "sha256": "72ad7e49d06df3bf98998e27cfcd503979d5cf9348f1aa2862ad726564a5e10d"
+    },
+    {
+     "index": 6,
+     "chars": 428,
+     "sha256": "e7c4f1a41c712bef7780556ce67bf2be79f6272f69ebeaf847d260c7164c50fe"
+    },
+    {
+     "index": 7,
+     "chars": 197,
+     "sha256": "2668f15483e83cda5dc1d9575e0f497c2219273dc44ef71d125d4692e1fe9df9"
+    }
+   ]
+  },
+  {
+   "source_key": "boston_top_ten_tenants_landlords",
+   "title": "Top ten things tenants and landlords need to know",
+   "publisher": "City of Boston",
+   "url": "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users.",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "content_sha256": "643e7810861e5ff3489bbec00a02c0587c488a791561723204bb99295d791e2b",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 868,
+     "sha256": "3072943babcafd21bfd486969ecc5313c676740c983fc4ca320bde585d524328"
+    },
+    {
+     "index": 1,
+     "chars": 881,
+     "sha256": "3c0208d8a7fd530b99a6be9512d63cc83ccba708dc06a23a9841ada6bf56076c"
+    },
+    {
+     "index": 2,
+     "chars": 793,
+     "sha256": "efe6aae059049ed5b683bb98404047d28b7bdee3f416d0dacdd605a0dbd774e4"
+    },
+    {
+     "index": 3,
+     "chars": 898,
+     "sha256": "637a0e9dd0f437c3c33a3912d26bf9b6e66aee8afd016701af08bcce96c447af"
+    },
+    {
+     "index": 4,
+     "chars": 443,
+     "sha256": "e8237aec38e86eec4a5e34be1d7d0ae20fcca61e76220f585f78ee891ef2554f"
+    },
+    {
+     "index": 5,
+     "chars": 744,
+     "sha256": "e0cbcabcffbb76a14f8c51155816222ed5dae416d76c053e96e9bcef7a93434b"
+    },
+    {
+     "index": 6,
+     "chars": 899,
+     "sha256": "b17ee8d2d71213389ac56124d73a0c56763f1af0b26270db5b2727689e4b566c"
+    },
+    {
+     "index": 7,
+     "chars": 864,
+     "sha256": "0b7c9a18d3c8f43d96727f61dddd9727d9df56fb9f83514d037ac37d077540f6"
+    },
+    {
+     "index": 8,
+     "chars": 816,
+     "sha256": "41e1aeeb24b40e391b87c15129592c5f4b8abb81ffba49a6ced59c660b96d344"
+    },
+    {
+     "index": 9,
+     "chars": 677,
+     "sha256": "76fc6f5d06266a0d3e290e419d4778a112f8a9040555308fae1edc60c4854b28"
+    }
+   ]
+  },
+  {
+   "source_key": "boston_broker_fees_law",
+   "title": "Broker fees: 3 things to know about the new law",
+   "publisher": "City of Boston Office of Housing Stability",
+   "url": "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only.",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "content_sha256": "28350c146787e3d6a73bd239908735f81f29f1baacc7c5f5d346fd8648dc745c",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 476,
+     "sha256": "1f639cf00c921c11a2eb4510d27a9f57f1a2bed2a6be93e60262e0e854e967fe"
+    },
+    {
+     "index": 1,
+     "chars": 542,
+     "sha256": "30ed2bceb5645c429a209181f82835d9a673356803b29f6ce5baaa031126defd"
+    },
+    {
+     "index": 2,
+     "chars": 101,
+     "sha256": "e42878b42be7f747dfe0e9e54f664fdadb6d8c7a92a575a2f6daf5bb62323923"
+    }
+   ]
+  },
+  {
+   "source_key": "boston_shared_living_resources",
+   "title": "Resources and support for shared living",
+   "publisher": "City of Boston",
+   "url": "https://www.boston.gov/departments/housing/resources-support-shared-living",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only.",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-10T17:42:27+00:00",
+   "content_sha256": "804492c65c3dd9f8db3483858dec8e104fca4b175bc60bee242fc23d4a686c5b",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 885,
+     "sha256": "3a219c4e41583a3a1d0d5b46fbfee5c1c0b692c4fcd80ea788276d79254a805d"
+    },
+    {
+     "index": 1,
+     "chars": 441,
+     "sha256": "138a827eace0fec3160ea51989616b14fcd05d69bd36d879f959f49d4f5a52d6"
+    },
+    {
+     "index": 2,
+     "chars": 646,
+     "sha256": "855c3b596580e964e26fd8c94ee074fb464b4a8bc7a4dcf18d2ab3f4ab0e8625"
+    },
+    {
+     "index": 3,
+     "chars": 248,
+     "sha256": "4032a695b26de19fe88cff6403f662c0901fb1f6f156b6c46dd442260159a41f"
+    },
+    {
+     "index": 4,
+     "chars": 357,
+     "sha256": "33858c46262bf4016ec96b360f6b684ac177d3fe1b399bd827c6c862e8e8ca93"
+    },
+    {
+     "index": 5,
+     "chars": 538,
+     "sha256": "61fe1958e9b789d787eb8f748ccc9214637474ea23432b7f155f94af0e12bd44"
+    },
+    {
+     "index": 6,
+     "chars": 674,
+     "sha256": "f95a3a16de7273d4b818c64fc29f937525bbf8c06fe4c34e9dfec65eac021a54"
+    },
+    {
+     "index": 7,
+     "chars": 900,
+     "sha256": "03931769fe59e852c8621b65886207cf963a1d485525c35f3064dce063e984e1"
+    },
+    {
+     "index": 8,
+     "chars": 900,
+     "sha256": "437164ce478e9ed53a875bfeb4a1ed8b6d25f8fca4097be776a0c0311146c609"
+    },
+    {
+     "index": 9,
+     "chars": 106,
+     "sha256": "86bb86e0b7aa0db453c95764e0cb4ddbf4193ae015085de6a041fb0bec7606ff"
+    }
+   ]
+  }
+ ]
+}

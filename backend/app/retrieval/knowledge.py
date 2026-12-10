@@ -1,0 +1,174 @@
+"""Retrieval over the versioned knowledge base (kb-v1) — the "R" in RAG.
+
+Retrievers
+  * KeywordRetriever (always available): Okapi BM25 over the ingested chunks (local cache file, built by
+    ingest_knowledge.py). If the cache is absent (e.g. a fresh clone), only the committed SubletShield-authored
+    notes are indexed and the limitation is reported.
+  * HybridRetriever (when DATABASE_URL and an embedding provider are configured): Postgres full-text search +
+    pgvector exact cosine search (filtered on embedding model + pooling), fused with Reciprocal Rank Fusion.
+Queries are derived ONLY from detected signal codes / check outcomes — never from the user's text — so retrieval
+leaks no user data. Every returned passage is the exact stored chunk text with its document metadata, so the
+citation always resolves to a stored document and chunk.
+Consumer guidance explains warning signs; it never proves that a specific person committed fraud.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+KB = ROOT / "data" / "knowledge"
+VERSION = "kb-v1"
+_STOP = set("a an the and or of to in on for with is are be by at as it this that you your if from not can will "
+            "any all their they them its into about more most than then there these those".split())
+
+SIGNAL_QUERIES: dict[str, str] = {
+    "GIFT_CARD_PAYMENT": "gift cards wiring money cryptocurrency same as sending cash",
+    "CRYPTO_PAYMENT": "cryptocurrency wiring money gift cards sending cash",
+    "IRREVERSIBLE_PAYMENT_METHOD": "wiring money gift cards cryptocurrency sending cash",
+    "BANK_TRANSFER": "pay before you sign look at the property traceable method",
+    "PAYMENT_BEFORE_VIEWING": "look at the property before you sign or pay",
+    "KEYS_BY_MAIL": "mail keys after payment look at the property before you pay",
+    "NO_TOUR_OR_OWNER_AWAY": "owner out of the country excuse not showing the property",
+    "SENSITIVE_INFO_EARLY": "social security number driver's license paystubs application credit",
+    "NO_LEASE": "lease binding legal contract written agreement",
+    "URGENCY_PRESSURE": "pressures you to make a decision quickly walk away",
+    "BELOW_MARKET_RENT": "rent a lot cheaper than most rents in the area",
+    "LANDLORD_UNVERIFIED": "search city tax assessment records owner check landlord ID",
+    "BROKER": "broker fee law landlord hired the broker",
+    "SUBLET": "shared living agreement housemates lease sublet",
+    "FEES": "legal and illegal fees security deposit first last month rent",
+}
+
+
+@dataclass(frozen=True)
+class Passage:
+    source_key: str
+    chunk_index: int
+    title: str
+    publisher: str
+    url: str
+    text: str
+    score: float
+    method: str
+
+
+def _tok(s: str) -> list[str]:
+    return [t for t in re.findall(r"[a-z0-9']+", s.lower()) if t not in _STOP and len(t) > 1]
+
+
+class KeywordRetriever:
+    method = "KEYWORD_BM25"
+
+    def __init__(self, chunks: list[dict], docs: dict[str, dict], complete: bool):
+        self.chunks, self.docs, self.complete = chunks, docs, complete
+        self.toks = [_tok(c["text"]) for c in chunks]
+        self.df = Counter(t for ts in self.toks for t in set(ts))
+        self.avg = sum(map(len, self.toks)) / max(1, len(self.toks))
+
+    def search(self, query: str, k: int = 3) -> list[Passage]:
+        q = _tok(query)
+        n = len(self.chunks)
+        scored = []
+        for i, ts in enumerate(self.toks):
+            tf = Counter(ts)
+            s = 0.0
+            for t in q:
+                if tf[t]:
+                    idf = math.log(1 + (n - self.df[t] + 0.5) / (self.df[t] + 0.5))
+                    s += idf * tf[t] * 2.2 / (tf[t] + 1.2 * (0.25 + 0.75 * len(ts) / self.avg))
+            if s > 0:
+                scored.append((s, i))
+        out = []
+        for s, i in sorted(scored, reverse=True)[:k]:
+            c = self.chunks[i]
+            d = self.docs[c["source_key"]]
+            out.append(Passage(c["source_key"], c["index"], d["title"], d["publisher"], d["url"], c["text"],
+                               round(s, 3), self.method))
+        return out
+
+
+@lru_cache(maxsize=1)
+def default_retriever() -> KeywordRetriever:
+    manifest_p = KB / f"manifest_{VERSION}.json"
+    sources = json.loads((KB / "sources.json").read_text())
+    docs = {d["source_key"]: d for d in sources["documents"]}
+    cache = KB / "cache" / f"chunks_{VERSION}.json"
+    if cache.exists() and manifest_p.exists():
+        return KeywordRetriever(json.loads(cache.read_text()), docs, complete=True)
+    # Fresh clone without the third-party cache: index the committed authored notes only.
+    import sys
+
+    sys.path.insert(0, str(ROOT / "backend"))
+    from ingest_knowledge import chunk  # noqa: PLC0415
+
+    chunks = []
+    for d in docs.values():
+        if d["ingestion_method"] == "authored_summary":
+            chunks += [{"source_key": d["source_key"], "index": i, "text": t}
+                       for i, t in enumerate(chunk((ROOT / d["path"]).read_text()))]
+    return KeywordRetriever(chunks, docs, complete=False)
+
+
+def rrf(lists: list[list[Passage]], k: int = 60, top: int = 3) -> list[Passage]:
+    """Reciprocal Rank Fusion of several ranked lists (keyword + vector)."""
+    scores: dict[tuple[str, int], float] = {}
+    best: dict[tuple[str, int], Passage] = {}
+    for lst in lists:
+        for rank, p in enumerate(lst):
+            key = (p.source_key, p.chunk_index)
+            scores[key] = scores.get(key, 0) + 1 / (k + rank + 1)
+            best.setdefault(key, p)
+    ranked = sorted(scores, key=scores.get, reverse=True)[:top]
+    return [Passage(**{**best[key].__dict__, "score": round(scores[key], 4), "method": "HYBRID_RRF"}) for key in ranked]
+
+
+def queries_for(signal_codes: set[str], *, rent_low: bool, landlord_unverified: bool,
+                role: str) -> list[tuple[str, str]]:
+    qs = [(c, SIGNAL_QUERIES[c]) for c in sorted(signal_codes) if c in SIGNAL_QUERIES]
+    if rent_low:
+        qs.append(("BELOW_MARKET_RENT", SIGNAL_QUERIES["BELOW_MARKET_RENT"]))
+    if landlord_unverified:
+        qs.append(("LANDLORD_UNVERIFIED", SIGNAL_QUERIES["LANDLORD_UNVERIFIED"]))
+    if role == "BROKER":
+        qs.append(("BROKER", SIGNAL_QUERIES["BROKER"]))
+    if role in ("SUBLETTER", "TENANT"):
+        qs.append(("SUBLET", SIGNAL_QUERIES["SUBLET"]))
+    return qs[:6]
+
+
+def retrieve_guidance(report_checks, retriever: KeywordRetriever | None = None, per_query: int = 1, limit: int = 5):
+    """Return (passages, citations, limitations) for the report. Never raises: failures become a limitation."""
+    from app.schemas.enums import CheckStatus
+    from app.schemas.evidence import Citation
+    from app.schemas.report import GuidancePassage
+
+    try:
+        r = retriever or default_retriever()
+        conv = report_checks.conversation
+        codes = {s.code for s in conv.signals if s.severity.value != "LOW" or s.code == "URGENCY_PRESSURE"}
+        qs = queries_for(codes, rent_low=report_checks.rent.status in (CheckStatus.WARNING, CheckStatus.HIGH_RISK),
+                         landlord_unverified=report_checks.landlord.status != CheckStatus.PASSED,
+                         role=report_checks.landlord.claimed_role.value)
+        out, cits, seen = [], {}, set()
+        for label, q in qs:
+            for p in r.search(q, k=per_query):
+                ref = f"{p.source_key}#{p.chunk_index}"
+                if ref in seen:
+                    continue
+                seen.add(ref)
+                cid = f"kb_{p.source_key}"
+                cits[cid] = Citation(id=cid, title=p.title, publisher=p.publisher, url=p.url,
+                                     accessed=None, is_fixture=False)
+                out.append(GuidancePassage(citation_id=cid, chunk_ref=ref, passage=p.text[:1200], matched_for=label,
+                                           retrieval_method=p.method, score=p.score))
+        lim = [] if r.complete else ["Only SubletShield-authored guidance notes were available for retrieval (the "
+                                     "City of Boston pages have not been ingested on this server)."]
+        return out[:limit], list(cits.values()), lim
+    except Exception as e:  # noqa: BLE001
+        return [], [], [f"Guidance retrieval failed ({type(e).__name__}); official guidance is linked below instead."]

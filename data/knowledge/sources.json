@@ -1,0 +1,23 @@
+{
+  "version": "kb-v1",
+  "documents": [
+    {"source_key": "ftc_rental_listing_scams_note", "title": "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+     "url": "https://consumer.ftc.gov/articles/rental-listing-scams", "publication_date": null,
+     "ingestion_method": "authored_summary", "path": "data/knowledge/authored/ftc_rental_listing_scams_note.md",
+     "usage_restrictions": "SubletShield-authored text; quoted fragments are from a U.S. federal government work and were verified verbatim via WebFetch on 2026-12-10 (automated fetching of the page itself returns HTTP 403/404)."},
+    {"source_key": "boston_top_ten_tenants_landlords", "title": "Top ten things tenants and landlords need to know",
+     "publisher": "City of Boston", "url": "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+     "publication_date": null, "ingestion_method": "automated",
+     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."},
+    {"source_key": "boston_broker_fees_law", "title": "Broker fees: 3 things to know about the new law",
+     "publisher": "City of Boston Office of Housing Stability",
+     "url": "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
+     "publication_date": null, "ingestion_method": "automated",
+     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."},
+    {"source_key": "boston_shared_living_resources", "title": "Resources and support for shared living",
+     "publisher": "City of Boston", "url": "https://www.boston.gov/departments/housing/resources-support-shared-living",
+     "publication_date": null, "ingestion_method": "automated",
+     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."}
+  ]
+}

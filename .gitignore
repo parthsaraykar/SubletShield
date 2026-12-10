@@ -38,3 +38,6 @@ docs/review/*.zip
 .DS_Store
 .idea/
 .vscode/
+
+# Fetched third-party page text (reuse terms not reviewed) — never committed
+data/knowledge/cache/

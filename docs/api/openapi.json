@@ -70,6 +70,13 @@
             "title": "Fired Rules",
             "type": "array"
           },
+          "guidance": {
+            "items": {
+              "$ref": "#/components/schemas/GuidancePassage"
+            },
+            "title": "Guidance",
+            "type": "array"
+          },
           "headline": {
             "title": "Headline",
             "type": "string"
@@ -139,6 +146,7 @@
           "next_actions",
           "limitations",
           "citations",
+          "guidance",
           "input_summary"
         ],
         "title": "AnalysisReport",
@@ -1139,6 +1147,47 @@
           "effect"
         ],
         "title": "FiredRule",
+        "type": "object"
+      },
+      "GuidancePassage": {
+        "additionalProperties": false,
+        "description": "A retrieved passage of consumer guidance (RAG). Context about warning signs \u2014 never proof about a person.",
+        "properties": {
+          "chunk_ref": {
+            "title": "Chunk Ref",
+            "type": "string"
+          },
+          "citation_id": {
+            "title": "Citation Id",
+            "type": "string"
+          },
+          "matched_for": {
+            "title": "Matched For",
+            "type": "string"
+          },
+          "passage": {
+            "maxLength": 1200,
+            "title": "Passage",
+            "type": "string"
+          },
+          "retrieval_method": {
+            "title": "Retrieval Method",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "citation_id",
+          "chunk_ref",
+          "passage",
+          "matched_for",
+          "retrieval_method",
+          "score"
+        ],
+        "title": "GuidancePassage",
         "type": "object"
       },
       "HealthResponse": {

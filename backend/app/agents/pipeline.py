@@ -25,6 +25,7 @@ from app.providers.base import (
     PropertyRecordsSource,
     RentBenchmarkSource,
 )
+from app.retrieval.knowledge import retrieve_guidance
 from app.risk import aggregate
 from app.risk.engine import RULESET_VERSION, RiskInputs, assess
 from app.schemas.checks import (
@@ -112,6 +113,9 @@ async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_sc
     contradictions = aggregate.detect_contradictions(checks)
     comp = aggregate.completeness(checks)
     verdict, fired = assess(RiskInputs(checks=checks, contradictions=contradictions, completeness=comp))
+    guidance, guidance_cits, guidance_lims = retrieve_guidance(checks)
+    for c in guidance_cits:
+        ctx.citations.setdefault(c.id, c)
 
     return AnalysisReport(
         report_id=str(uuid.uuid4()), created_at=datetime.now(UTC), mode=providers.mode,
@@ -121,7 +125,8 @@ async def run_analysis(listing: ListingInput, providers: ProviderSet, *, demo_sc
         contradictions=contradictions, completeness=comp, missing_information=comp.missing_user_inputs,
         questions_for_landlord=report_builder.questions_for_landlord(checks),
         next_actions=report_builder.next_actions(verdict, checks),
-        limitations=report_builder.limitations(checks, fixture),
+        limitations=report_builder.limitations(checks, fixture) + guidance_lims,
+        guidance=guidance,
         citations=sorted(ctx.citations.values(), key=lambda c: c.id),
         input_summary=InputSummary(
             address=x.address.raw if x.address else None, advertised_rent_usd=x.advertised_rent_usd,
