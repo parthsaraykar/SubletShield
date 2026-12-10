@@ -1,0 +1,24 @@
+PASS server_version  16.0
+PASS no_unrelated_public_tables  none
+PASS pgvector_available  ('vector', '0.5.0', None)
+PASS applied:20261210000001_init.sql
+PASS applied:20261210000002_phase2.sql
+PASS applied:20261210000003_quota_overage.sql
+PASS applied:20261210000004_quota_overage_by_reservation.sql
+PASS applied:20261210000005_service_role_policies.sql
+PASS pgvector_installed  ('0.5.0',)
+PASS schema_tables_present  all present
+PASS rls_enabled_everywhere  all tables
+PASS client_grants  [["anon", "knowledge_chunks", "SELECT"], ["anon", "knowledge_documents", "SELECT"], ["anon", "rent_benchmarks", "SELECT"], ["authenticated", "analyses", "DELETE"], ["authenticated", "analyses", "SELECT"], ["authenticated", "evidence", "SELECT"], ["authenticated", "knowledge_chunks", "SELECT"], ["aut
+PASS anon_cannot_read_analyses
+PASS anon_reads_public_guidance
+PASS cross_user_read_blocked
+PASS client_cannot_insert_reports
+PASS client_cannot_reserve_quota
+PASS owner_reads_own_analysis
+PASS quota_reserve_and_limit  True,True
+PASS fts_retrieval_query_runs  rows=0
+PASS vector_function_present
+  exit 0
+SECOND RUN (idempotent): applied lines = 0 ; exit 0
+(local dry run against a role WITHOUT BYPASSRLS — not hosted verification)

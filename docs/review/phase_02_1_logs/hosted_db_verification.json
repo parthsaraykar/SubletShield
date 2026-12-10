@@ -1,0 +1,85 @@
+{
+ "all_ok": true,
+ "checks": [
+  {
+   "check": "server_version",
+   "ok": true,
+   "detail": "16.0"
+  },
+  {
+   "check": "no_unrelated_public_tables",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "check": "pgvector_available",
+   "ok": true,
+   "detail": "('vector', '0.5.0', '0.5.0')"
+  },
+  {
+   "check": "pgvector_installed",
+   "ok": true,
+   "detail": "('0.5.0',)"
+  },
+  {
+   "check": "schema_tables_present",
+   "ok": true,
+   "detail": "all present"
+  },
+  {
+   "check": "rls_enabled_everywhere",
+   "ok": true,
+   "detail": "all tables"
+  },
+  {
+   "check": "client_grants",
+   "ok": true,
+   "detail": "[[\"anon\", \"knowledge_chunks\", \"SELECT\"], [\"anon\", \"knowledge_documents\", \"SELECT\"], [\"anon\", \"rent_benchmarks\", \"SELECT\"], [\"authenticated\", \"analyses\", \"DELETE\"], [\"authenticated\", \"analyses\", \"SELECT\"], [\"authenticated\", \"evidence\", \"SELECT\"], [\"authenticated\", \"knowledge_chunks\", \"SELECT\"], [\"aut"
+  },
+  {
+   "check": "anon_cannot_read_analyses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "anon_reads_public_guidance",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "cross_user_read_blocked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "client_cannot_insert_reports",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "client_cannot_reserve_quota",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "owner_reads_own_analysis",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "quota_reserve_and_limit",
+   "ok": true,
+   "detail": "True,True"
+  },
+  {
+   "check": "fts_retrieval_query_runs",
+   "ok": true,
+   "detail": "rows=0"
+  },
+  {
+   "check": "vector_function_present",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
