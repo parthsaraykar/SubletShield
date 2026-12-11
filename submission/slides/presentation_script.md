@@ -2,11 +2,17 @@
 
 **Format:** slides (`SubletShield_Slides.md`) plus a live screen recording of the app.
 
-**Before recording:**
-1. Start the backend and frontend locally (README "Local development"), or use the deployed site https://subletshield.pages.dev (AI needs the beta code and the human check).
-2. Enable AI only for the run, with consent ticked in the UI.
-3. Have one listing screenshot ready. Use a synthetic one, such as those in the dev benchmark; do not show a real person's data.
-4. Close other tabs and hide `backend/.env`, terminals that print environment values, and dashboards that show account ids.
+**Before recording** (local app; full inputs and expected results in `docs/OWNER_TESTING_GUIDE.md`):
+1. Start the backend and frontend:
+   `cd backend && SUBLETSHIELD_AI_ENABLED=true uv run uvicorn app.main:app --port 8000`
+   `cd frontend && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 3000`, then open http://localhost:3000.
+2. Check that AI is available: open http://127.0.0.1:8000/ready, then ask one assistant question with consent. If the
+   answer shows "AI is temporarily unavailable", record after the allowance frees. If you must record anyway, say on camera
+   that AI steps are unavailable and show the real recorded AI run from `evaluation/production_smoke/results/` as **recorded**
+   evidence, never as live.
+3. Inputs: screenshots `evaluation/production_smoke/inputs/ad.png` and `chat.png` (synthetic). The conversation text is
+   in step 2 of the demo below.
+4. Close other tabs and hide `backend/.env`, terminals that print environment values, and dashboards with account ids.
 
 | Section | Slides | Time | Cumulative |
 |---|---|---|---|
@@ -22,7 +28,7 @@
 ---
 
 ## 1. Hook and problem (0:00–0:45), slides 1–2
-> "Hi, I'm [name]. This is SubletShield: check before you rent. Students hunting for sublets are often asked by a stranger
+> "Hi, I'm Parth Saraykar. This is SubletShield: check before you rent. Students hunting for sublets are often asked by a stranger
 > to send a deposit before they can see the place. Scams copy real addresses, under-price the rent and ask for wires, gift
 > cards or payment apps. The evidence to catch them exists, in city records, HUD rent data and FTC and City guidance, but
 > it's scattered. And a plain chatbot can sound confident without evidence. My question: does a system of tools, retrieval
@@ -32,40 +38,37 @@
 > "Here's the flow you'll see live: enter a listing and a screenshot, get a report with five checks and a verdict, ask the
 > assistant a question, and inspect exactly which agents ran. AI runs only if you consent."
 
-## 3. Live demo (1:05–4:35), screen recording
-1. **Landing page (1:05–1:25).**
-   - Scroll once.
-   > "The landing page says what we check and, just as important, what we can't prove: a real address doesn't make a listing
-   > legitimate."
-2. **Check a listing with a screenshot (1:25–2:20).**
-   - Open **Check a listing**. Tick the AI consent box and upload the listing screenshot.
-   - Wait for extraction, which took about 10 s in real runs.
-   > "The Multimodal Extraction Agent, Gemma 4 vision, reads the screenshot into fields. Nothing is final until I confirm
-   > it, and fields it can't see stay empty instead of being guessed."
-   - Confirm the fields and paste the landlord messages, for example a deposit request by gift card before a viewing.
-     Submit.
-3. **Report (2:20–3:20).** Investigations took about 15 s on real infrastructure.
-   - Point to the verdict.
-   > "The verdict comes from versioned deterministic rules, not from the model. Here rule LS-1 fired: a direct scam
-   > indicator. LIKELY_SCAM is a risk assessment, not an accusation."
-   - Point to each check.
-   > "Property is checked against real City of Boston records. Rent is compared with HUD's FY2027 benchmark for this ZIP.
-   > Image search is UNKNOWN, because we don't pay for reverse image search, and UNKNOWN never counts as passed. The
-   > conversation check combines rules with the Scam Analysis Agent, which must quote the message it relies on."
-   - Scroll to the cited guidance and the questions to ask the landlord.
-4. **Ask the assistant (3:20–4:05).** In the assistant panel under the report, ask: *"Is it normal to pay a deposit before
-   viewing an apartment?"* A verified answer took about 30 s in the measurements. This question published verified in the
-   post-fix smoke test, but answers vary run to run, so **be ready for the fallback** and present it as the safety behaviour.
-   On the deployed site, tick AI, enter the beta code and complete the human check first.
-   > "While it checks: the Supervisor Agent routes the question with a native tool call, retrieval pulls authoritative
-   > passages, the Rental Guidance Agent drafts an answer, and Validator V2 checks every claim before anything is shown."
-   - Show the answer with its citations.
-   - **If the result is the excerpts fallback, say so:**
-   > "When a claim can't be verified, it falls back to cited excerpts instead of publishing."
-5. **Verification trace (4:05–4:35).**
-   - Expand the agent trace and the verification badge.
-   > "Each step shows the agent, the model, gpt-oss-20b or Gemma 4, the time and the validation status. The trace never
-   > stores my question or the model's reasoning."
+## 3. Live demo (1:05–4:35), screen recording of the local app
+1. **Home (1:05–1:20).** Show "Home starts with trust." and the preview card labelled *Illustration only*.
+   > "SubletShield checks a listing before you send money, and it is honest about what it can't prove: a real address
+   > doesn't make a listing legitimate."
+2. **Screenshots and messages (1:20–2:15).** Open **Check a listing**.
+   - In step 2, upload `ad.png` as the listing screenshot and `chat.png` as the chat screenshot.
+   - Tick the image-consent box and click **Read screenshots**. A real run took about 18 s.
+   > "Gemma 4, our vision model, reads the screenshots into fields. Every field is marked unconfirmed, nothing missing is
+   > guessed, and I decide who wrote each message."
+   - Set the speakers (Landlord / Me) and click **Use these values**.
+   - In step 1, change the address to `249 Commonwealth Ave, Boston, MA 02116`, a real public building, so the property
+     check uses real City records.
+   - In step 4, tick the optional AI check and the acknowledgement, then click **Check this listing**.
+3. **Report (2:15–3:20).** A real run took about 15 s.
+   > "The verdict, Likely scam, comes from versioned deterministic rules, not from a model. The most important finding is
+   > the deposit requested before viewing, and the next step is plain: don't send money."
+   - Open **The five checks**:
+   > "The property matches real City of Boston records, with housing-condition records shown separately, because they are
+   > not scam evidence. Rent is 28% of HUD's gross-rent benchmark, a warning, not proof. Photo search stays Not verified,
+   > because we don't pay for it, and unverified never counts as passed. The conversation check combines rules with the
+   > Scam Analysis Agent, Gemma, which must quote the message."
+   - Show the rent comparison bar, then **Detailed evidence → Messages as analysed** (your own lines are labelled *You*).
+4. **Ask about this report (3:20–4:05).** Click **Ask a follow-up question**, tick consent and ask: *"What does my report
+   mean, and what should I do next?"* Then, on **Ask SubletShield**, ask: *"Should I pay a deposit before viewing?"*
+   > "The Supervisor routes the question with a native tool call, retrieval pulls cited passages from pgvector and
+   > full-text search, gpt-oss drafts a direct answer, and Validator V2 checks every claim with an independent model."
+   - **If you get source excerpts instead, say so:**
+   > "When a claim can't be verified, it shows the cited sources instead of publishing."
+5. **Trace (4:05–4:35).** Expand **How this answer was produced**.
+   > "Each step shows the agent and the model: gpt-oss-20b for the supervisor, drafting and revision, and Gemma 4 for
+   > verification. Two different models from different vendors."
 
 ## 4. Architecture and agents (4:35–6:05), slides 4–5
 > "The backend is FastAPI with a LangGraph investigation graph. It validates, plans, fans out to five checks, aggregates,
@@ -92,6 +95,8 @@
 > "Against a standalone gpt-oss-20b on the held-out split, SubletShield never over-claimed ambiguous cases as scams: 0 of 4,
 > against 2 of 4. All its citations were verifiable, 6 of 6 against 0 of 18, and it used about a third of the neurons. But
 > the standalone model flagged 4 of 4 scams and we flagged 3 of 4. We missed one case and deliberately didn't tune on it.
+> The main technical insight from testing the real app: most weak answers were not caused by the validator but by
+> missing or irrelevant evidence, so we fixed retrieval and coverage instead of loosening safety rules.
 > End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. Separate
 > smoke tests: the first release check published 0 of 3, then 1 of 3 after fixes; after the production fixes, a fresh
 > 8-question set published 5 of 8 verified, with safe fallbacks for the rest. AI is a private beta for now. All of these are small,
