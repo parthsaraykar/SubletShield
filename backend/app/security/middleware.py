@@ -140,14 +140,33 @@ class SecurityMiddleware:
             )
             await send({"type": "http.response.body", "body": body})
 
+        async def drain(limit: int) -> None:
+            """P-12: read and DISCARD the request body (constant memory, bounded by the path limit and 30 s) before an
+            early 429/503. Answering while a large upload is still arriving let a proxy reset the connection, so the
+            client saw a network error instead of the 503 + Retry-After (measured in production: 2 of 12)."""
+            size = 0
+            try:
+                async with asyncio.timeout(30):
+                    while True:
+                        message = await receive()
+                        if message["type"] == "http.disconnect":
+                            return
+                        size += len(message.get("body", b""))
+                        if size > limit or not message.get("more_body", False):
+                            return
+            except TimeoutError:
+                return
+
         try:
             method, path = scope["method"], scope["path"]
             if method == "POST" and path in self.rate_paths and not self.limiter.allow(self._client_key(scope)):
+                await drain(self.path_limits.get(path, self.max_body))
                 await reject(429, "rate_limited", "Too many requests. Please wait a minute and try again.")
                 return
             sem = self.slots.get(path) if method == "POST" else None
             if sem is not None:
                 if sem.locked():
+                    await drain(self.path_limits.get(path, self.max_body))
                     await reject(
                         503, "server_busy", "The server is busy with other requests. Please try again in a few seconds."
                     )

@@ -101,3 +101,36 @@ async def test_timeout_returns_504_and_releases_slot():
     assert start["status"] == 504
     mw.app = ok_app
     assert (await call(mw))[0]["status"] == 200
+
+
+async def test_p12_busy_upload_body_is_drained_before_the_503_and_never_buffered():
+    """P-12: the rejected request's body is read to the end (chunk by chunk, discarded) BEFORE the 503 is sent."""
+    gate = asyncio.Event()
+
+    async def slow_app(scope, receive, send):
+        await receive()
+        await gate.wait()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"{}"})
+
+    mw = make(slow_app)
+    first = asyncio.create_task(call(mw))
+    await asyncio.sleep(0.01)
+    events, sent = [], []
+    chunks = [b"a" * 1000] * 5
+
+    async def receive():
+        i = sum(e == "chunk" for e in events)
+        events.append("chunk")
+        return {"type": "http.request", "body": chunks[i], "more_body": i < len(chunks) - 1}
+
+    async def send(m):
+        events.append(m["type"])
+        sent.append(m)
+
+    scope = {"type": "http", "method": "POST", "path": PATH, "headers": [], "client": ("1.2.3.4", 1)}
+    await mw(scope, receive, send)
+    assert events.index("http.response.start") > max(i for i, e in enumerate(events) if e == "chunk")
+    assert events.count("chunk") == 5 and sent[0]["status"] == 503
+    gate.set()
+    await first
