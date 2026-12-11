@@ -98,8 +98,8 @@ Until every ⏳ is closed, run as a **limited, access-controlled beta**: share t
 ## Access status and owner steps (checked 2026-12-10)
 | Account | Status | Owner action |
 |---|---|---|
-| Render | API key in `.env.deploy` works (team owner, 0 services) | none yet |
-| GitHub | **Blocked:** no `gh` CLI, no git remote, no credentials on this machine | 1) Create an **empty private** repo (no README). 2) Provide push access: install `gh` and run `gh auth login`, or add the remote yourself and run `git push -u origin main`. Render deploys from that repo. |
+| Render | API key works (workspace `tea-dcdhm2k9v7es73booli0`, 0 services). **Create-service via API returned 400 "repository URL is invalid or unfetchable"** (2026-12-11): Render has no access to the private repo. Nothing was created | Connect GitHub to Render: Render Dashboard → *New → Web Service* (or Account Settings → Git) → *Connect GitHub* → install the **Render** GitHub App on **only** `parthsaraykar/SubletShield`. Then the service can be created (API or *New → Blueprint*) |
+| GitHub | ✅ Private repo `parthsaraykar/SubletShield` (unauthenticated API → 404). `main` pushed over HTTPS with the macOS keychain credential; remote = local (`74e605b`). History secret scan: pattern scan (only test placeholders) + value scan of 9 real values: 0 hits | none |
 | Cloudflare Pages + Turnstile | **Blocked:** the existing token is Workers-AI-only (Pages/Turnstile return 403), which is correct least privilege | Create a **separate** API token with *Account → Cloudflare Pages: Edit* and *Account → Turnstile: Edit* (or do both steps in the dashboard). Do not widen the Workers AI token used by the backend. |
 | Supabase | Runtime role, RLS and TLS (`sslmode=require` enforced by the app) verified | Confirm the Data API is disabled |
 

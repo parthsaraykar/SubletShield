@@ -671,3 +671,14 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Decision:** the release gate is **not met**. Public AI answers stay disabled, and deterministic checks and cited-excerpt fallback are unaffected. No rules were tuned on these questions, and the frozen results are unchanged.
 - **Files:** `evaluation/validator_v2/results/e2e_release_smoke.json`, `docs/progress/RELEASE_FIXES.md`, `docs/DEPLOYMENT.md`, `submission/report/SubletShield_Report.md` (+PDF).
 - **Remaining:** owner decision on whether to accept excerpt-only AI answers for the beta, or authorize a diagnostic rerun that logs claim texts (~400 neurons).
+
+## M44 — GitHub push and Render preparation (2026-12-11)
+- **Remote:** `origin` = `https://github.com/parthsaraykar/SubletShield.git` on branch `main`. The repository is private: an unauthenticated GitHub API request returns 404. No `gh` CLI was used.
+- **Secret scan, full history:** no gitleaks or trufflehog was installed, so two checks were run instead:
+  - a pattern scan (DB URLs with passwords, Render/GitHub/Supabase/AWS/JWT/private-key and Turnstile formats) across all 58+ commits, where the only hits were test placeholders (`abcref`, `pw`, `example.com`);
+  - a value scan for all 9 secret values in `.env.deploy` and `backend/.env`, including the DB passwords raw and URL-decoded, across every commit and commit message: **0 hits**.
+  - No real email addresses are tracked. Only `.env.example` (localhost values) has ever been committed. `check-ignore` confirms `.env.deploy`, `backend/.env`, `.env.*` backups, `frontend/.env*` and review ZIPs/bundles are ignored.
+- **Push:** a normal push with no force. The remote `main` equals the local commit (verified with `rev-parse` and `ls-remote`).
+- **Render config change:** `render.yaml` now sets `SUBLETSHIELD_AI_ENABLED=false`, because the release smoke gate was not met (M43). The deterministic checks keep running.
+- **Render API:** the workspace was found with 0 services. `POST /v1/services` (plan `free`, given explicitly, AI off, runtime DB URL only, no Cloudflare credentials) returned **400 "repository URL is invalid or unfetchable"**, because Render is not connected to the private GitHub repo. No resource was created: the service count is still 0.
+- **Owner action:** install the Render GitHub App on this repository only.
