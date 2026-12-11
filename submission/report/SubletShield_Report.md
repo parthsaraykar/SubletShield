@@ -40,7 +40,9 @@ It returns a verdict (`CHECKS_PASSED`, `CAUTION` or `LIKELY_SCAM`) with per-chec
 sources. Stack: Next.js static export (Cloudflare Pages), FastAPI + Pydantic v2 + LangGraph (Render Free), Supabase
 Postgres + pgvector (Free), Cloudflare Workers AI (Free). Deployed on free tiers: **https://subletshield.pages.dev** (API
 `subletshield-api.onrender.com`; Turnstile on). The deterministic checks are open to everyone; AI features
-are an access-controlled beta (beta code + Turnstile) until the release gates pass (`docs/DEPLOYMENT.md`).
+are an access-controlled beta (beta code + Turnstile) until the release gates pass (`docs/DEPLOYMENT.md`). The final version
+(Pearl Glass UI, retrieval fixes) is demonstrated locally on the same hosted data and models; the public site runs the
+earlier build.
 
 ## 3. Multi-agent architecture
 

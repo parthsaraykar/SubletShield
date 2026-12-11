@@ -68,9 +68,10 @@ def trace_models(trace) -> list[str]:
     return sorted({(s.get("model") or "").split("/")[-1] for s in trace or [] if s.get("model")})
 
 
-def main(base: str, tag: str, only: set[str] | None) -> int:
-    data = json.loads((HERE / "dataset.json").read_text())
-    c = httpx.Client(base_url=base, timeout=180, headers={"origin": "https://subletshield.pages.dev"})
+def main(base: str, tag: str, only: set[str] | None, dataset: Path | None = None, origin: str = "https://subletshield.pages.dev",
+         outdir: Path | None = None) -> int:
+    data = json.loads((dataset or HERE / "dataset.json").read_text())
+    c = httpx.Client(base_url=base, timeout=300, headers={"origin": origin})
     out: dict = {"base": base, "tag": tag, "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                  "investigations": [], "screenshots": [], "questions": []}
     reports: dict = {}
@@ -128,7 +129,7 @@ def main(base: str, tag: str, only: set[str] | None) -> int:
         v = row["validation"] or {}
         print(q["id"], r.status_code, row["route"], row["answer_mode"], v.get("status"), v.get("rejection_codes"),
               f"{dt}s {n}n", row["models"])
-    (HERE / "results" / f"{tag}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    ((outdir or HERE / "results") / f"{tag}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     return 0
 
 
@@ -137,5 +138,9 @@ if __name__ == "__main__":
     ap.add_argument("--base", required=True)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--only", default="")
+    ap.add_argument("--dataset", default="")
+    ap.add_argument("--origin", default="https://subletshield.pages.dev")
+    ap.add_argument("--outdir", default="")
     a = ap.parse_args()
-    sys.exit(main(a.base, a.tag, set(a.only.split(",")) if a.only else None))
+    sys.exit(main(a.base, a.tag, set(a.only.split(",")) if a.only else None, Path(a.dataset) if a.dataset else None,
+                  a.origin, Path(a.outdir) if a.outdir else None))
