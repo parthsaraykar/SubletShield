@@ -110,7 +110,7 @@ async def build(manifest_path: Path) -> tuple[dict, list[dict]]:
             entry = {k: d[k] for k in ("source_key", "title", "publisher", "url", "publication_date",
                                        "ingestion_method", "usage_restrictions")}
             try:
-                if d["ingestion_method"] == "authored_summary":
+                if d["ingestion_method"] in ("authored_summary", "manual"):  # local text (manual: official API copy)
                     text = (ROOT / d["path"]).read_text()
                 else:
                     text = clean_html(await fetch_allowed(client, d["url"]))

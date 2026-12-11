@@ -116,6 +116,31 @@ def default_retriever() -> KeywordRetriever:
     return KeywordRetriever(chunks, docs, complete=False)
 
 
+_STOP = set("""a an and are as at be before by can could do does for from had has have how i if in is it its me my of
+on or should so than that the their them then there they this to was we what when where which who why will with would
+you your about any after also been being but did into just more most not only other our out over same some such too
+very am""".split())
+
+
+def _stem(w: str) -> str:
+    for suf in ("ings", "ing", "edly", "ied", "ies", "ed", "es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+# A few renter phrasings mapped onto the words the guidance itself uses (e.g. "viewing" vs "seeing / look at").
+_SYN = {"view": "see", "viewing": "see", "seeing": "see", "look": "see", "tour": "see", "visit": "see",
+        "sublease": "sublet", "subletting": "sublet", "sublessee": "sublet", "legitimate": "legit", "genuine": "legit",
+        "verify": "check", "confirm": "check", "authorization": "authoriz", "authorized": "authoriz",
+        "benchmark": "fmr", "fair": "fmr", "deposits": "deposit"}
+
+
+def _content_terms(s: str) -> set[str]:
+    """Distinct content-word stems (lower-cased, stopwords removed, light synonyms) to re-rank full-text candidates."""
+    return {_stem(_SYN.get(w, w)) for w in re.findall(r"[a-z]{3,}", s.lower()) if w not in _STOP}
+
+
 def rrf(lists: list[list[Passage]], k: int = 60, top: int = 3, per_source: int | None = None) -> list[Passage]:
     """Reciprocal Rank Fusion of several ranked lists (keyword + vector). `per_source` caps chunks per document so
     one long source cannot crowd out the others (activation finding)."""
@@ -288,15 +313,18 @@ class PgHybridRetriever:
                     "select c.id, d.source_key, c.chunk_index, d.title, d.publisher, d.url "
                     "from public.knowledge_chunks c join public.knowledge_documents d on d.id = c.document_id "
                     "where c.id = any(%s)", (ids,))).fetchall()}
-                out.append(self._fuse(kw_rows, v_rows, meta, k))
+                out.append(self._fuse(kw_rows, v_rows, meta, k, query))
         return out
 
-    def _fuse(self, kw_rows, v_rows, meta, k: int) -> list[Passage]:
+    def _fuse(self, kw_rows, v_rows, meta, k: int, query: str = "") -> list[Passage]:
         def passage(cid, text, score, method):
             sk, idx, title, pub, url = meta[cid]
             return Passage(sk, idx, title, pub, url, text, round(score, 4), method)
 
         kw = [passage(cid, text, float(r), "KEYWORD_FTS") for cid, text, r in kw_rows]
+        if query:  # Q-2 (local validation): prefer passages that cover MORE of the question's content words
+            q = _content_terms(query)
+            kw.sort(key=lambda p: (-len(q & _content_terms(f"{p.title} {p.text}")), -p.score))
         vl = [passage(cid, text, 1 - float(d), "VECTOR") for cid, text, d in v_rows]
         if not vl:  # keyword-only: keep the FTS label and ranking, apply only the per-source cap
             res, seen = [], {}

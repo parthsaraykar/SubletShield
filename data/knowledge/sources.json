@@ -1,23 +1,70 @@
 {
-  "version": "kb-v1",
-  "documents": [
-    {"source_key": "ftc_rental_listing_scams_note", "title": "Rental listing scams — guidance note (based on FTC Consumer Advice)",
-     "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
-     "url": "https://consumer.ftc.gov/articles/rental-listing-scams", "publication_date": null,
-     "ingestion_method": "authored_summary", "path": "data/knowledge/authored/ftc_rental_listing_scams_note.md",
-     "usage_restrictions": "SubletShield-authored text; quoted fragments are from a U.S. federal government work and were verified verbatim via WebFetch on 2026-12-10 (automated fetching of the page itself returns HTTP 403/404)."},
-    {"source_key": "boston_top_ten_tenants_landlords", "title": "Top ten things tenants and landlords need to know",
-     "publisher": "City of Boston", "url": "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
-     "publication_date": null, "ingestion_method": "automated",
-     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."},
-    {"source_key": "boston_broker_fees_law", "title": "Broker fees: 3 things to know about the new law",
-     "publisher": "City of Boston Office of Housing Stability",
-     "url": "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
-     "publication_date": null, "ingestion_method": "automated",
-     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."},
-    {"source_key": "boston_shared_living_resources", "title": "Resources and support for shared living",
-     "publisher": "City of Boston", "url": "https://www.boston.gov/departments/housing/resources-support-shared-living",
-     "publication_date": null, "ingestion_method": "automated",
-     "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."}
-  ]
+ "version": "kb-v1",
+ "documents": [
+  {
+   "source_key": "ftc_rental_listing_scams_note",
+   "title": "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+   "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+   "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "publication_date": null,
+   "ingestion_method": "authored_summary",
+   "path": "data/knowledge/authored/ftc_rental_listing_scams_note.md",
+   "usage_restrictions": "SubletShield-authored text; quoted fragments are from a U.S. federal government work and were verified verbatim via WebFetch on 2026-12-10 (automated fetching of the page itself returns HTTP 403/404)."
+  },
+  {
+   "source_key": "boston_top_ten_tenants_landlords",
+   "title": "Top ten things tenants and landlords need to know",
+   "publisher": "City of Boston",
+   "url": "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."
+  },
+  {
+   "source_key": "boston_broker_fees_law",
+   "title": "Broker fees: 3 things to know about the new law",
+   "publisher": "City of Boston Office of Housing Stability",
+   "url": "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."
+  },
+  {
+   "source_key": "boston_shared_living_resources",
+   "title": "Resources and support for shared living",
+   "publisher": "City of Boston",
+   "url": "https://www.boston.gov/departments/housing/resources-support-shared-living",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only."
+  },
+  {
+   "source_key": "boston_apartment_scams",
+   "title": "Apartment scams",
+   "publisher": "City of Boston Office of Consumer Affairs and Licensing",
+   "url": "https://www.boston.gov/departments/consumer-affairs/apartment-scams",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."
+  },
+  {
+   "source_key": "bu_subletting_in_boston",
+   "title": "Thinking of Subletting in Boston? Here's What You Need to Know",
+   "publisher": "Boston University (BU Today)",
+   "url": "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "University news article (2021) (student guidance, not legal advice; does not cite statute). Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."
+  },
+  {
+   "source_key": "ecfr_24cfr888_113_fmr",
+   "title": "24 CFR 888.113 — Fair market rents for existing housing: Methodology",
+   "publisher": "U.S. Department of Housing and Urban Development (Electronic Code of Federal Regulations)",
+   "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-VIII/part-888/subpart-A/section-888.113",
+   "publication_date": null,
+   "ingestion_method": "manual",
+   "path": "data/knowledge/official/ecfr_24cfr888_113.md",
+   "usage_restrictions": "U.S. federal regulation (public domain), retrieved through the official eCFR API (the eCFR website refuses automated page access)."
+  }
+ ]
 }

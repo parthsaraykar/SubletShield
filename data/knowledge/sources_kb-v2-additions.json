@@ -1,0 +1,33 @@
+{
+ "version": "kb-v2-additions",
+ "documents": [
+  {
+   "source_key": "boston_apartment_scams",
+   "title": "Apartment scams",
+   "publisher": "City of Boston Office of Consumer Affairs and Licensing",
+   "url": "https://www.boston.gov/departments/consumer-affairs/apartment-scams",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."
+  },
+  {
+   "source_key": "bu_subletting_in_boston",
+   "title": "Thinking of Subletting in Boston? Here's What You Need to Know",
+   "publisher": "Boston University (BU Today)",
+   "url": "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "University news article (2021) (student guidance, not legal advice; does not cite statute). Text kept in a git-ignored local cache and the database only; short attributed passages shown to users."
+  },
+  {
+   "source_key": "ecfr_24cfr888_113_fmr",
+   "title": "24 CFR 888.113 — Fair market rents for existing housing: Methodology",
+   "publisher": "U.S. Department of Housing and Urban Development (Electronic Code of Federal Regulations)",
+   "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-VIII/part-888/subpart-A/section-888.113",
+   "publication_date": null,
+   "ingestion_method": "manual",
+   "path": "data/knowledge/official/ecfr_24cfr888_113.md",
+   "usage_restrictions": "U.S. federal regulation (public domain), retrieved through the official eCFR API (the eCFR website refuses automated page access)."
+  }
+ ]
+}

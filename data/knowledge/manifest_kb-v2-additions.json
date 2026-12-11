@@ -1,0 +1,111 @@
+{
+ "version": "kb-v2-additions",
+ "built_at": "2026-12-11T17:35:39+00:00",
+ "chunking": "section-aware (new chunk per heading), paragraph-aware, max 900 chars",
+ "embedding": {
+  "model": "@cf/baai/bge-small-en-v1.5",
+  "dimensions": 384,
+  "pooling": "mean"
+ },
+ "documents": [
+  {
+   "source_key": "ecfr_24cfr888_113_fmr",
+   "title": "24 CFR 888.113 \u2014 Fair market rents for existing housing: Methodology",
+   "publisher": "U.S. Department of Housing and Urban Development (Electronic Code of Federal Regulations)",
+   "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-VIII/part-888/subpart-A/section-888.113",
+   "publication_date": null,
+   "ingestion_method": "manual",
+   "usage_restrictions": "U.S. federal regulation (public domain), retrieved through the official eCFR API (the eCFR website refuses automated page access).",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-11T17:35:39+00:00",
+   "content_sha256": "b20af8e12f6aaee5bd2cc7147bfb4ced680e5a480425283d6f39ae3a422b6f0e",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 418,
+     "sha256": "6f901eadd447016f75961507ee7fde234fb6632f90ef62edf4c139a7415da32b"
+    },
+    {
+     "index": 1,
+     "chars": 851,
+     "sha256": "841870f99e435d21faa34f9ad2e2105a1eb10f5d648ec802854f40c28b82ba20"
+    },
+    {
+     "index": 2,
+     "chars": 485,
+     "sha256": "a19760e8da04c39fd4faa998b403f9136c787a2cccf33c3a5e43526958c936f8"
+    },
+    {
+     "index": 3,
+     "chars": 888,
+     "sha256": "add869f5c7df7b4f5e183c097fadd576993d2a2b2a28433825fe417ee57293be"
+    },
+    {
+     "index": 4,
+     "chars": 731,
+     "sha256": "3b01418834f02aac9b27a990bd545cb0ba38b7c594ec86edc233ce97a12f6744"
+    },
+    {
+     "index": 5,
+     "chars": 516,
+     "sha256": "ecdec14b555e562e09420e24a97da0716473ebda94fa06d424f73c24f550d601"
+    },
+    {
+     "index": 6,
+     "chars": 849,
+     "sha256": "2cd41514be00f08bc3d7e2161b3f930e473a4f1a02eff0d6d85a68fe588258d9"
+    },
+    {
+     "index": 7,
+     "chars": 68,
+     "sha256": "e0053b71af490dfdf62e645fd21cc53bff296bff8715e82db9c52ba821a173e3"
+    },
+    {
+     "index": 8,
+     "chars": 704,
+     "sha256": "27029a680f35e089fca9f0dd354a9d49c262779f8d07d9b24fc44fa0a5eb0b16"
+    },
+    {
+     "index": 9,
+     "chars": 579,
+     "sha256": "35e2327731476cb77c6be597f948de0d0133635fda62871ac9afb1a72302f30b"
+    },
+    {
+     "index": 10,
+     "chars": 344,
+     "sha256": "6210017a028afa2ad01f688021c3d94c6c4a53eb83f6977b4150c9869ff5ef54"
+    },
+    {
+     "index": 11,
+     "chars": 844,
+     "sha256": "48f6bb19b4b4dc63e735d884eccdd1f9487a1098da60920ba07b70fb6d705221"
+    },
+    {
+     "index": 12,
+     "chars": 731,
+     "sha256": "bff1bc557132bead1fb96ad9c90dd813573b72b91490027c08d1a088cda2707f"
+    },
+    {
+     "index": 13,
+     "chars": 625,
+     "sha256": "e3d3b8ab3b85b11decd8d8a35358ceae531c2374e8121d46066f7e15dffd58df"
+    },
+    {
+     "index": 14,
+     "chars": 554,
+     "sha256": "f17bac83d1bff215e8a19d5837bc725565f543da9fd6ad61a59f8b0060d3cff1"
+    },
+    {
+     "index": 15,
+     "chars": 869,
+     "sha256": "6fa6e87d150953c04543db5232e3bbc55f1650c5c828595e0bd3b4630472b420"
+    },
+    {
+     "index": 16,
+     "chars": 458,
+     "sha256": "bacf60a026cd60a88a4a43f81eee9b68a89817c76975c886d18ada6601592cb5"
+    }
+   ]
+  }
+ ]
+}

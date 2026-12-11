@@ -24,7 +24,8 @@ from app.agents.validation.schemas import Evidence, StructuredAnswer, Validation
 from app.providers.base import ProviderError
 
 ROOT = Path(__file__).resolve().parents[3]
-GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v3.md"  # v2: frozen E2E run; v3: production sprint P-2
+# v2: frozen E2E run; v3: production sprint; v4: direct answer first (local validation)
+GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v4.md"
 REV_PROMPT = ROOT / "prompts" / "answer_revision_v2.md"
 MAX_REVISIONS = 1
 # Release fix R-2: 1,100 (+768 reasoning headroom) was measured too tight: a real draft used 1,780 of 1,868 completion
