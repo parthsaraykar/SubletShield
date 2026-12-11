@@ -344,7 +344,7 @@ export function ListingForm({ loading, onSubmit }: {
           </label>
         </div>
         {clientError && (
-          <Alert variant="destructive" data-testid="error"><AlertTitle>Analysis failed</AlertTitle><AlertDescription>{clientError}</AlertDescription></Alert>
+          <Alert variant="destructive" data-testid="error"><AlertTitle>Check the form</AlertTitle><AlertDescription>{clientError}</AlertDescription></Alert>
         )}
         <Button type="submit" disabled={loading} data-testid="run-listing">{loading ? "Analyzing…" : "Check this listing"}</Button>
       </form>

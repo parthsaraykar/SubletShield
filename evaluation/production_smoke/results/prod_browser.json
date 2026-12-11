@@ -1,0 +1,62 @@
+[
+ {
+  "name": "landing renders",
+  "ok": true,
+  "detail": "Spot rental scams before you send a deposit."
+ },
+ {
+  "name": "demo scenario: backend report + DEMONSTRATION banner",
+  "ok": true,
+  "detail": "FIXTURE LIKELY_SCAM"
+ },
+ {
+  "name": "AI consent is off by default",
+  "ok": true
+ },
+ {
+  "name": "live listing report (no AI)",
+  "ok": true,
+  "detail": "LIKELY_SCAM {\"property\":\"PASSED\",\"landlord\":\"UNKNOWN\",\"rent\":\"WARNING\",\"image\":\"UNKNOWN\",\"conversation\":\"HIGH_RISK\"}"
+ },
+ {
+  "name": "UI verdict label matches the API verdict",
+  "ok": true,
+  "detail": "✕ Likely scam / LIKELY_SCAM"
+ },
+ {
+  "name": "report shows citations section",
+  "ok": true
+ },
+ {
+  "name": "no probability shown",
+  "ok": true
+ },
+ {
+  "name": "assistant without AI: cited excerpts",
+  "ok": true,
+  "detail": "EXCERPTS_ONLY citations=4"
+ },
+ {
+  "name": "AI consent shows beta-code field and Turnstile widget",
+  "ok": true
+ },
+ {
+  "name": "submitting AI analysis without completing the human check is blocked with a message",
+  "ok": true,
+  "detail": "Analysis failedPlease complete the verification check first, or untick the AI check."
+ },
+ {
+  "name": "empty listing shows a validation message",
+  "ok": true,
+  "detail": "Analysis failedAdd at least one of: listing link, address, rent, landlord name, messages or a payment request."
+ },
+ {
+  "name": "screenshot without consent is not sent to AI",
+  "ok": true,
+  "detail": "NOT_REQUESTED"
+ },
+ {
+  "name": "mobile report renders without horizontal overflow",
+  "ok": true
+ }
+]
