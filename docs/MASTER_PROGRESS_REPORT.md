@@ -798,3 +798,44 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Performance:** home transfer 225 KB vs 201 KB; 27–32 ms of main-thread work over 5 idle seconds with the animation running (transform-only). GPU cost was not measured.
 - **Docs:** `BRAND_GUIDELINES.md`, `DESIGN_SYSTEM.md`, `UI_REDESIGN_REPORT.md`, `UI_ACCESSIBILITY_REVIEW.md`, `docs/redesign/after/` (20 screenshots) vs `docs/redesign/screenshots/` (before).
 - **Remaining:** owner visual review, then merge to `main` and deploy Pages from `main`. Not done: screen-reader and real-device testing; the native file-picker styling remains.
+
+## M49 — Local product validation and final academic package (2026-12-11)
+- **Objective:** a fully working local app on real infrastructure, a diagnosis of answer quality, and the final
+  submission package. No public deployment, no new features, no redesign.
+- **Global Python repair:** the owner asked "fix what you broke" after the M47 incident.
+  - Restored `opentelemetry-api==1.37.0` and `packaging` 25.0, set fastapi to 0.141.1, and removed a pip-installed `uv`
+    that shadowed `~/.local/bin/uv`.
+  - `pip check` now shows only the pre-existing werkzeug/openapi-core conflict.
+- **Local stack:** a uv environment for the backend (AI enabled through an env override; `backend/.env` is untouched),
+  Next.js dev on :3000, hosted Supabase/pgvector, live Boston records and the HUD FY2026 benchmarks.
+  - Development has no Turnstile secret or beta digest, so the local gate is open.
+  - Production protections are unchanged, and no bypass was added.
+- **Diagnosis (recorded before fixing):** poor answers came mainly from **retrieval and coverage**, not the validator.
+  - The deposit question retrieved heat and hot-water text.
+  - Nothing in the knowledge base covered subletting, authorization or the FMR definition.
+- **Fixes:**
+  - **Q-1, knowledge-base coverage:** added the City *Apartment scams* page, the BU subletting guide and the verbatim
+    24 CFR 888.113 text from the official eCFR API.
+  - **Q-2, re-ranking:** keyword hits are re-ranked by query-term coverage, with stemming and a synonym map, before RRF.
+  - **Q-3, prompt v4:** the answer opens with a direct answer, then why, then 1–3 steps, then sources.
+  - Validator V2 and the safety gates are unchanged.
+  - The new chunks are **not yet embedded** (that needs AI quota), so they are reachable through full-text search only.
+- **Tests:**
+  - backend: 2,619 passed and 3 skipped; ruff clean;
+  - offline local checks: 9/9 (`evaluation/local_validation/results/offline_checks.json`);
+  - the live AI tests B, C, F and G are pending, because Cloudflare returned 4006 (allowance used up) at 17:32 UTC.
+- **Academic package:**
+  - the report has real Pearl Glass screenshots (5 pages) and the deck screenshots were replaced (10 slides);
+  - the script, `OWNER_TESTING_GUIDE.md` and `RECORDING_GUIDE.md` are written for the local demo;
+  - **notebook:** clones nothing from GitHub, labels the offline and live sections, explains the choice of models, and
+    ran 15/15 code cells offline from the archive's code;
+  - `make_submission.sh` produces `submission/SubletShield_Final_Submission.zip` (about 17.8 MB):
+    - `Sanitized_Source_Code.zip` is the git-archive source, without the redesign screenshots;
+    - the secret guard, file-integrity checks and page counts (report 5, slides 10) all pass.
+- **Honest link status:**
+  - `Demo_Link.txt` says the public site predates the final changes and that its AI is beta-gated;
+  - the Colab and recording links are PENDING and must be filled in by the owner.
+- **Remaining:**
+  - embed the new chunks;
+  - run live tests B, C, F and G and compare them with earlier recorded examples;
+  - the owner records the video and uploads the notebook to Colab.
