@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     demo_scenarios_enabled: bool = True
     rate_limit_per_minute: int = Field(default=20, ge=1, le=10_000)
     trust_forwarded_for: bool = False  # enable only behind a trusted proxy (e.g. Render)
+    # Release fix R-4: on Render the rightmost X-Forwarded-For entry is a Cloudflare edge IP that varies per connection
+    # (measured: 59/60 parallel requests passed a 20/min limit), so per-client limits did not hold. When set (Render:
+    # "cf-connecting-ip", written by Cloudflare's edge), this header is the client key; otherwise the XFF logic applies.
+    trusted_client_ip_header: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,64}$")
     boston_data_enabled: bool = True  # live City of Boston records (no credentials needed)
     rent_benchmarks_enabled: bool = True  # committed HUD SAFMR snapshot
     # --- AI (Cloudflare Workers AI). Disabled unless explicitly enabled AND credentials are present. ---

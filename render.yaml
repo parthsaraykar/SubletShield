@@ -44,7 +44,9 @@ services:
       - key: SUBLETSHIELD_EXPLANATION_MODE
         value: template
       - key: SUBLETSHIELD_TRUST_FORWARDED_FOR
-        value: "true"                     # verify client-IP ordering after first deploy (see docs/DEPLOYMENT.md)
+        value: "true"                     # fallback only: on Render the rightmost entry is a Cloudflare edge IP
+      - key: SUBLETSHIELD_TRUSTED_CLIENT_IP_HEADER
+        value: cf-connecting-ip           # R-4: measured 2026-12-11; per-client limits did not hold with XFF alone
       - key: SUBLETSHIELD_CORS_ORIGINS
         sync: false                       # e.g. https://<project>.pages.dev
       - key: SUBLETSHIELD_DATABASE_URL

@@ -76,6 +76,7 @@ class SecurityMiddleware:
         limiter: SlidingWindowLimiter,
         rate_limited_paths: tuple[str, ...],
         trust_forwarded_for: bool,
+        client_ip_header: str | None = None,
         path_body_limits: dict[str, int] | None = None,
         path_slots: dict[str, int] | None = None,
         path_timeouts: dict[str, float] | None = None,
@@ -86,12 +87,19 @@ class SecurityMiddleware:
         self.limiter = limiter
         self.rate_paths = rate_limited_paths
         self.trust_xff = trust_forwarded_for
+        self.client_ip_header = client_ip_header.lower().encode("latin-1") if client_ip_header else None
         # Release review §7: bounded concurrency per heavy path, acquired BEFORE the body is buffered, so concurrent
         # uploads cannot multiply memory. Non-blocking: when full, answer 503 + Retry-After instead of queueing.
         self.slots = {path: asyncio.Semaphore(n) for path, n in (path_slots or {}).items()}
         self.timeouts = dict(path_timeouts or {})
 
     def _client_key(self, scope: Scope) -> str:
+        if self.client_ip_header:  # R-4: single-value header set by the trusted edge (Render: Cloudflare)
+            for k, v in scope.get("headers", []):
+                if k == self.client_ip_header:
+                    ip = v.decode("latin-1").strip()
+                    if ip and "," not in ip and len(ip) <= 64:
+                        return ip
         if self.trust_xff:
             # Use the RIGHTMOST address: it was appended by the trusted proxy (e.g. Render). The leftmost entries
             # are client-controlled and trivially spoofable (review M6).

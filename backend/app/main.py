@@ -77,6 +77,7 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
                                  limiter=SlidingWindowLimiter(settings.rate_limit_per_minute),
                                  rate_limited_paths=("/api/v1/analyses", "/api/v1/extractions", "/api/v1/assistant"),
                                  trust_forwarded_for=settings.trust_forwarded_for,
+                                 client_ip_header=settings.trusted_client_ip_header,
                                  path_body_limits={"/api/v1/extractions":
                                                    settings.max_images_per_analysis * MAX_IMAGE_BYTES + 1_000_000},
                                  path_slots={"/api/v1/extractions": settings.max_concurrent_uploads,

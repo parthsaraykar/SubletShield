@@ -89,3 +89,41 @@ def test_per_client_rate_limits_behind_trusted_proxy_cannot_be_spoofed(monkeypat
     assert post("1.1.1.1, 203.0.113.7") == 429  # forged leftmost entry does not change the key
     assert post("198.51.100.9") == 200  # a different client is unaffected
     get_settings.cache_clear()
+
+
+def test_trusted_client_ip_header_keys_clients_when_the_proxy_hop_varies(monkeypatch):
+    """Release fix R-4 (measured on Render: the rightmost XFF entry is a Cloudflare edge IP that varies per connection).
+    With SUBLETSHIELD_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip the edge-written header is the key, so one client is
+    limited across different edge hops and different clients stay separate."""
+    from starlette.testclient import TestClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setenv("SUBLETSHIELD_TRUST_FORWARDED_FOR", "true")
+    monkeypatch.setenv("SUBLETSHIELD_TRUSTED_CLIENT_IP_HEADER", "cf-connecting-ip")
+    monkeypatch.setenv("SUBLETSHIELD_RATE_LIMIT_PER_MINUTE", "2")
+    monkeypatch.setenv("SUBLETSHIELD_BOSTON_DATA_ENABLED", "false")
+    get_settings.cache_clear()
+    client = TestClient(create_app(get_settings()))
+    body = {"demo_scenario": "low_risk_verified"}
+
+    def post(cf, edge):
+        h = {"cf-connecting-ip": cf, "x-forwarded-for": f"{cf}, {edge}"} if cf else {"x-forwarded-for": edge}
+        return client.post("/api/v1/analyses", json=body, headers=h).status_code
+
+    assert [post("203.0.113.7", "104.22.0.1"), post("203.0.113.7", "104.22.0.2")] == [200, 200]
+    assert post("203.0.113.7", "104.22.0.3") == 429  # a new edge hop no longer gives a fresh limit
+    assert post("198.51.100.9", "104.22.0.1") == 200  # a different client is unaffected
+    assert post("203.0.113.7, 1.1.1.1", "104.22.0.4") == 200  # malformed (list) header is ignored: XFF fallback key
+    get_settings.cache_clear()
+
+
+def test_trusted_client_ip_header_rejects_invalid_names(monkeypatch):
+    import pytest
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(trusted_client_ip_header="X-Bad Header")
