@@ -153,9 +153,10 @@ async def run(listing: ExtractedListing, source: RentBenchmarkSource, ctx: Engin
             description=f"Rent is {pct}% of the comparison benchmark. " + (g[1] if g else ""),
             basis=["input:advertised_rent", f"benchmark:{bench.source_kind}"]))
     summary = {
-        CheckStatus.HIGH_RISK: f"The rent is far below the benchmark ({pct}%). This is a common scam lure, "
+        CheckStatus.HIGH_RISK: f"The rent is far below the benchmark ({pct}% of the benchmark). This is a common scam "
+                               "lure, "
                                "but not proof on its own.",
-        CheckStatus.WARNING: f"The rent is noticeably below the benchmark ({pct}%). Ask why.",
+        CheckStatus.WARNING: f"The rent is noticeably below the benchmark ({pct}% of the benchmark). Ask why.",
         CheckStatus.PASSED: f"The rent is in a plausible range ({pct}% of the benchmark).",
         CheckStatus.UNKNOWN: f"Only a general area index was available ({pct}% of it); it is not specific "
                              "enough to judge this rent.",
