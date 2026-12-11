@@ -11,8 +11,8 @@ export function BetaCodeField({ testId }: { testId: string }) {
   const [code, setCode] = useState(getBetaCode);
   if (!AI_BETA) return null;
   return (
-    <div className="mt-2 text-sm" data-testid={testId}>
-      <label htmlFor={id} className="font-medium">
+    <div className="mt-3 rounded-xl bg-white/60 p-3.5 text-[0.9375rem]" data-testid={testId}>
+      <label htmlFor={id} className="font-semibold text-ink">
         Beta access code (AI features are in a private beta)
       </label>
       <input
@@ -24,10 +24,10 @@ export function BetaCodeField({ testId }: { testId: string }) {
           setCode(e.target.value);
           setBetaCode(e.target.value);
         }}
-        className="mt-1 block h-9 w-full max-w-xs rounded-md border bg-background px-2"
+        className="glass-inset mt-1.5 block h-11 w-full max-w-xs rounded-[10px] px-3 text-ink outline-none focus-visible:border-jade-2 focus-visible:ring-3 focus-visible:ring-sage/70"
         aria-describedby={`${id}-hint`}
       />
-      <p id={`${id}-hint`} className="mt-1 text-xs text-muted-foreground">
+      <p id={`${id}-hint`} className="mt-1.5 text-[0.8125rem] text-ink-2">
         Without a code, untick AI to run the rule-based checks, which are available to everyone.
       </p>
     </div>

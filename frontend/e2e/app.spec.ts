@@ -4,6 +4,7 @@ const SHOTS = "../docs/screenshots";
 
 async function runDemo(page: Page, title: RegExp) {
   await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Try an example/ }).click();
   await page.getByRole("radio", { name: title }).check();
   const responsePromise = page.waitForResponse((r) => r.url().endsWith("/api/v1/analyses") && r.request().method() === "POST");
   await page.getByTestId("run-demo").click();
@@ -16,10 +17,12 @@ async function runDemo(page: Page, title: RegExp) {
 
 test("landing page shows branding, five checks and disclaimers @mobile", async ({ page }, info) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Spot rental scams");
-  await expect(page.getByText("Check Before You Rent")).toBeVisible();
-  for (const t of ["Property records", "Landlord authorization", "Rent comparison", "Photo reuse", "Conversation red flags"]) {
-    await expect(page.locator("[data-slot=card-title]", { hasText: t })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Home starts with trust");
+  await expect(page.getByText("Know what you're renting before you send money.").first()).toBeVisible();
+  // The hero preview is explicitly labelled as an illustration, never a live result.
+  await expect(page.getByText("Illustration only — not a real listing or a live result.")).toBeVisible();
+  for (const t of ["Share a listing or conversation", "Check the evidence", "Know what to do next"]) {
+    await expect(page.getByRole("heading", { name: t })).toBeVisible();
   }
   await expect(page.getByText(/not affiliated with the City of Boston/)).toBeVisible();
   await page.screenshot({ path: `${SHOTS}/landing-${info.project.name}.png`, fullPage: true });
@@ -44,7 +47,7 @@ test("high-risk demo renders the backend's report with demonstration labels @mob
 test("ambiguous demo shows unknown checks as 'Not verified' and caution", async ({ page }) => {
   const body = await runDemo(page, /Summer room sublet/);
   expect(body.verdict).toBe("CAUTION");
-  await expect(page.getByTestId("verdict-label")).toContainText("Caution");
+  await expect(page.getByTestId("verdict-label")).toContainText("Proceed with caution");
   await expect(page.getByTestId("check-RENT").getByTestId("status-badge")).toHaveText(/Not verified/);
   await expect(page.getByTestId("check-IMAGE").getByTestId("status-badge")).toHaveText(/Not verified/);
   await expect(page.getByTestId("completeness")).toContainText("not a probability");
@@ -102,6 +105,7 @@ test("client-side check: empty listing is not sent", async ({ page }) => {
 test("network failure shows a recoverable error", async ({ page }) => {
   await page.route("**/api/v1/analyses", (route) => route.abort("connectionrefused"));
   await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Try an example/ }).click();
   await page.getByTestId("run-demo").click();
   await expect(page.getByTestId("error")).toContainText("Could not reach the SubletShield server");
   await expect(page.getByTestId("report")).toHaveCount(0);

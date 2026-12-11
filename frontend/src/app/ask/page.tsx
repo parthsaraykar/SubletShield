@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import { AssistantPanel } from "@/components/assistant/assistant-panel";
 
-export const metadata: Metadata = { title: "Ask a rental question — SubletShield" };
+export const metadata: Metadata = { title: "Ask SubletShield" };
 
 export default function AskPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Ask a rental-safety question</h1>
-        <p className="mt-1 text-muted-foreground">
-          Deposits, sublets, brokers, verifying an owner — answered from cited consumer-protection sources.
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-12">
+      <header className="enter lg:pt-4">
+        <h1 className="t-title text-ink">Ask SubletShield.</h1>
+        <p className="t-lead mt-3">
+          Deposits, sublets, brokers, checking who owns a building — answered from cited consumer-protection sources.
         </p>
-      </div>
+        <p className="t-support mt-4">
+          General guidance is not evidence about a specific landlord. To check a particular listing, use{" "}
+          <a href="/analyze/" className="font-semibold text-jade underline decoration-jade/30">Investigate</a>.
+        </p>
+      </header>
       <AssistantPanel />
     </div>
   );

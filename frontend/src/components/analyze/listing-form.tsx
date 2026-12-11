@@ -1,17 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { BetaCodeField } from "@/components/site/beta-code-field";
 import { useHumanCheck } from "@/lib/turnstile";
 import { ApiError, api, type ExtractionDraft, type ListingInput } from "@/lib/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 const selectClass =
-  "h-9 w-full rounded-md border border-input bg-white px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "glass-inset h-11 w-full rounded-[10px] px-3 text-[0.9375rem] text-ink outline-none focus-visible:border-jade-2 focus-visible:bg-white focus-visible:ring-3 focus-visible:ring-sage/70";
 
 const RENTAL_TYPES = [
   ["UNSPECIFIED", "Not sure"],
@@ -78,12 +77,60 @@ export function toListing(f: FormState): ListingInput {
   };
 }
 
-function Field({ id, label, children, hint }: { id: string; label: string; children: React.ReactNode; hint?: string }) {
+function Field({ id, label, children, hint, optional, className }: {
+  id: string; label: string; children: React.ReactNode; hint?: string; optional?: boolean; className?: string;
+}) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
+    <div className={cn("space-y-1.5", className)}>
+      <label htmlFor={id} className="flex items-baseline gap-2 text-[0.9375rem] font-semibold text-ink">
+        {label}
+        {optional && <span className="text-[0.8125rem] font-normal text-ink-2">Optional</span>}
+      </label>
       {children}
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-[0.8125rem] leading-snug text-ink-2">{hint}</p>}
+    </div>
+  );
+}
+
+function Step({ n, title, lead, optional, children, id }: {
+  n: number; title: string; lead?: string; optional?: boolean; children: React.ReactNode; id: string;
+}) {
+  return (
+    <section className="glass-elevated rounded-3xl p-5 sm:p-7" aria-labelledby={`${id}-h`}>
+      <div className="mb-5 flex items-start gap-3.5">
+        <span className="tnum grid size-8 shrink-0 place-items-center rounded-full bg-jade font-display text-sm font-bold text-white">{n}</span>
+        <div>
+          <h2 id={`${id}-h`} className="t-section">{title}{optional && <span className="ml-2 align-middle text-[0.8125rem] font-medium text-ink-2">Optional</span>}</h2>
+          {lead && <p className="t-support mt-0.5">{lead}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function UploadZone({ id, name, label, hint }: { id: string; name: string; label: string; hint: string }) {
+  const [previews, setPreviews] = useState<{ url: string; name: string }[]>([]);
+  useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-[0.9375rem] font-semibold text-ink">{label}</label>
+      <div className="relative rounded-2xl border-2 border-dashed border-jade/25 bg-white/45 p-4 transition-colors focus-within:border-jade-2 hover:border-jade/45">
+        <input id={id} name={name} type="file" accept="image/png,image/jpeg,image/webp" multiple aria-describedby={`${id}-hint`}
+          className="block w-full text-[0.875rem] text-ink-2 file:mr-3 file:min-h-10 file:rounded-[10px] file:border-0 file:bg-white file:px-3.5 file:font-semibold file:text-ink file:shadow-sm"
+          onChange={(e) => setPreviews(Array.from(e.target.files ?? []).slice(0, 4).map((f) => ({ url: URL.createObjectURL(f), name: f.name })))} />
+        <p id={`${id}-hint`} className="mt-2 text-[0.8125rem] text-ink-2">{hint}</p>
+        {previews.length > 0 && (
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label={`${label} selected`}>
+            {previews.map((p) => (
+              <li key={p.url} className="overflow-hidden rounded-lg border border-white/80 bg-white shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
+                <img src={p.url} alt={`Preview of ${p.name}`} className="h-16 w-20 object-cover" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
@@ -151,69 +198,70 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
   }
 
   return (
-    <div className="space-y-3 rounded-lg border bg-white p-4" data-testid="screenshot-import">
-      <p className="font-medium">Optional: read details from screenshots</p>
-      <form onSubmit={read} className="space-y-3">
-        <div className="grid gap-3 md:grid-cols-3">
-          <Field id="ls" label="Listing screenshots"><input id="ls" name="listing_screenshots" type="file" accept="image/png,image/jpeg,image/webp" multiple className="text-sm" /></Field>
-          <Field id="cs" label="Chat screenshots"><input id="cs" name="chat_screenshots" type="file" accept="image/png,image/jpeg,image/webp" multiple className="text-sm" /></Field>
-          <Field id="ph" label="Listing photos"><input id="ph" name="photos" type="file" accept="image/png,image/jpeg,image/webp" multiple className="text-sm" /></Field>
+    <div className="space-y-4" data-testid="screenshot-import">
+      <form onSubmit={read} className="space-y-4">
+        <div className="grid gap-4 md:grid-cols-3">
+          <UploadZone id="ls" name="listing_screenshots" label="Listing screenshots" hint="The ad: price, address, details." />
+          <UploadZone id="cs" name="chat_screenshots" label="Chat screenshots" hint="Messages with the landlord." />
+          <UploadZone id="ph" name="photos" label="Listing photos" hint="Kept for your records; reverse search is not available." />
         </div>
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
-          <span>
-            I agree to send these images to Cloudflare Workers AI to read the text. Images are cleaned of metadata,
-            processed in memory and not stored. Cover personal details (names, phone numbers, IDs) first.
-          </span>
-        </label>
-        {consent && <BetaCodeField testId="beta-code-screenshots" />}
-        {humanOn && <div ref={humanAttach} data-testid="human-check-screenshots" />}
-        {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI reading or try again later.</p>}
-        <Button type="submit" variant="outline" disabled={busy} data-testid="read-screenshots">
+        <div className="rounded-2xl border border-mist bg-mist/20 p-4">
+          <label className="flex items-start gap-3 text-[0.9375rem] text-ink">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 size-4 accent-jade" />
+            <span>
+              I agree to send these images to Cloudflare Workers AI to read the text. Images are cleaned of metadata,
+              processed in memory and not stored. Cover personal details (names, phone numbers, IDs) first.
+            </span>
+          </label>
+          {consent && <BetaCodeField testId="beta-code-screenshots" />}
+          {humanOn && <div ref={humanAttach} className="mt-3" data-testid="human-check-screenshots" />}
+          {humanFailed && <p role="alert" className="mt-2 text-[0.875rem] text-risk">The verification check could not load. Untick AI reading or try again later.</p>}
+        </div>
+        <button type="submit" className="btn-glass" disabled={busy} data-testid="read-screenshots">
           {busy ? "Reading…" : "Read screenshots"}
-        </Button>
+        </button>
       </form>
-      {err && <p className="text-sm text-red-700">{err}</p>}
+      {err && <p role="alert" className="text-[0.9375rem] text-risk">{err}</p>}
       {draft && (
-        <div className="space-y-2 text-sm" data-testid="extraction-draft">
-          <p>
+        <div className="glass-data enter space-y-3 rounded-2xl p-4 text-[0.9375rem]" data-testid="extraction-draft">
+          <p className="text-ink">
             <strong>Status:</strong> {draft.status.replaceAll("_", " ").toLowerCase()} · {draft.images_processed} of{" "}
             {draft.images_received} image(s) read{draft.dropped_fields ? ` · ${draft.dropped_fields} unsupported value(s) discarded` : ""}
           </p>
-          {draft.rejected_images.length > 0 && <p className="text-amber-800">Rejected: {draft.rejected_images.join("; ")}</p>}
+          {draft.rejected_images.length > 0 && <p className="text-caution">Rejected: {draft.rejected_images.join("; ")}</p>}
           {draft.fields.length > 0 && (
-            <ul className="space-y-1">
+            <ul className="divide-y divide-ink/8 rounded-xl border border-ink/8 bg-white/70">
               {draft.fields.map((f, i) => (
-                <li key={i}>
-                  <strong>{f.name.replaceAll("_", " ")}:</strong> {String(f.value)}{" "}
-                  <span className="text-muted-foreground">(from {f.source_ref}: “{f.source_text}” — unconfirmed)</span>
+                <li key={i} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 px-3.5 py-2.5">
+                  <span><strong className="capitalize">{f.name.replaceAll("_", " ")}:</strong> {String(f.value)}</span>
+                  <span className="text-[0.8125rem] text-ink-2">from {f.source_ref}: “{f.source_text}” — unconfirmed</span>
                 </li>
               ))}
             </ul>
           )}
           {conflicts.length > 0 && (
-            <p className="text-amber-800" role="status" data-testid="extraction-conflicts">
+            <p className="tint-caution rounded-xl border px-3.5 py-2.5" role="status" data-testid="extraction-conflicts">
               The screenshots disagree on: {conflicts.map((n) => n.replaceAll("_", " ")).join(", ")}. These are not filled
               in automatically; choose the right value in the form.
             </p>
           )}
           {draft.conversation_turns.length > 0 && (
-            <div className="space-y-1">
-              <p className="font-medium">Messages read from chat screenshots — check who wrote each one:</p>
+            <div className="space-y-2">
+              <p className="font-semibold text-ink">Messages read from chat screenshots — check who wrote each one:</p>
               {draft.conversation_turns.map((t, i) => (
-                <div key={t.id} className="flex items-start gap-2">
-                  <select aria-label={`Speaker of message ${i + 1}`} className="h-8 rounded border px-2 text-xs" value={turnRoles[i]}
+                <div key={t.id} className="flex items-start gap-2.5">
+                  <select aria-label={`Speaker of message ${i + 1}`} className={cn(selectClass, "h-9 w-auto shrink-0 text-[0.8125rem]")} value={turnRoles[i]}
                     onChange={(e) => setTurnRoles((r) => r.map((x, j) => (j === i ? e.target.value : x)))}>
                     <option value="LANDLORD">Landlord</option><option value="STUDENT">Me</option><option value="UNKNOWN">Not sure</option>
                   </select>
-                  <span>{t.content} <span className="text-xs text-muted-foreground">(model guess: {t.speaker.toLowerCase()})</span></span>
+                  <span className="pt-1.5">{t.content} <span className="text-[0.8125rem] text-ink-2">(model guess: {t.speaker.toLowerCase()})</span></span>
                 </div>
               ))}
             </div>
           )}
-          <ul className="list-disc pl-5 text-muted-foreground">{draft.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
+          <ul className="list-disc pl-5 text-[0.875rem] text-ink-2">{draft.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
           {(draft.fields.length > 0 || draft.conversation_turns.length > 0) && (
-            <Button type="button" onClick={apply} data-testid="apply-extraction">Use these values (you can still edit them)</Button>
+            <button type="button" className="btn-primary" onClick={apply} data-testid="apply-extraction">Use these values (you can still edit them)</button>
           )}
         </div>
       )}
@@ -231,6 +279,12 @@ export function ListingForm({ loading, onSubmit }: {
     useHumanCheck(f.ai_consent);
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF((s) => ({ ...s, [k]: e.target instanceof HTMLInputElement && e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  const uid = useId();
+  // Step 3 is optional: collapsed by default, but opened whenever it holds values (e.g. applied from screenshots).
+  const [step3Toggled, setStep3Open] = useState(false);
+  const step3HasValues = !!(f.landlord_name || f.deposit || f.payment_method || f.claimed_role !== "UNKNOWN" ||
+    f.before_viewing || f.toured || f.confirmed || f.no_photos || f.not_contacted);
+  const step3Open = step3Toggled || step3HasValues;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -251,53 +305,79 @@ export function ListingForm({ loading, onSubmit }: {
 
   return (
     <div className="space-y-5">
-      <ScreenshotImport onApply={(patch) => setF((s) => ({ ...s, ...patch }))} />
-      <form onSubmit={submit} className="space-y-5">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="md:col-span-2">
-            <Field id="listing_url" label="Listing link" hint="Saved as text only — we do not open the link.">
-              <Input id="listing_url" type="url" maxLength={2048} placeholder="https://…" value={f.listing_url} onChange={set("listing_url")} />
-            </Field>
-          </div>
-          <Field id="address" label="Address" hint="Include the ZIP code or neighborhood; only City of Boston records are checked.">
-            <Input id="address" maxLength={200} placeholder="123 Example St, Boston, MA 02115" value={f.address} onChange={set("address")} />
+      <Step n={1} id="s1" title="Listing details" lead="Whatever you have — every field is optional, but more details mean more checks.">
+        <div className="grid gap-4 md:grid-cols-6">
+          <Field id="address" label="Property address" className="md:col-span-4" hint="Include the ZIP code. Only City of Boston records are checked.">
+            <Input id="address" maxLength={200} placeholder="123 Example St, Boston, MA 02115" value={f.address} onChange={set("address")} aria-describedby="address-hint" />
           </Field>
-          <Field id="zip_code" label="ZIP code"><Input id="zip_code" inputMode="numeric" pattern="\d{5}" maxLength={5} value={f.zip_code} onChange={set("zip_code")} /></Field>
-          <Field id="rent" label="Monthly rent (USD)"><Input id="rent" type="number" min={1} max={100000} value={f.rent} onChange={set("rent")} /></Field>
-          <Field id="utilities" label="Utilities included in the rent?">
-            <select id="utilities" className={selectClass} value={f.utilities} onChange={set("utilities")}>
-              <option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
-            </select>
+          <Field id="zip_code" label="ZIP code" className="md:col-span-2">
+            <Input id="zip_code" inputMode="numeric" pattern="\d{5}" maxLength={5} value={f.zip_code} onChange={set("zip_code")} />
           </Field>
-          <Field id="bedrooms" label="Bedrooms in the unit"><Input id="bedrooms" type="number" min={0} max={10} value={f.bedrooms} onChange={set("bedrooms")} /></Field>
-          <Field id="rental_type" label="Rental type">
+          <Field id="rent" label="Monthly rent" className="md:col-span-2" hint="In US dollars.">
+            <Input id="rent" type="number" min={1} max={100000} className="tnum" value={f.rent} onChange={set("rent")} aria-describedby="rent-hint" />
+          </Field>
+          <Field id="rental_type" label="Rental type" className="md:col-span-2">
             <select id="rental_type" className={selectClass} value={f.rental_type} onChange={set("rental_type")}>
               {RENTAL_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </Field>
+          <Field id="bedrooms" label="Bedrooms" className="md:col-span-1">
+            <Input id="bedrooms" type="number" min={0} max={10} value={f.bedrooms} onChange={set("bedrooms")} />
+          </Field>
+          <Field id="utilities" label="Utilities included?" className="md:col-span-1">
+            <select id="utilities" className={selectClass} value={f.utilities} onChange={set("utilities")}>
+              <option value="">Not sure</option><option value="yes">Yes</option><option value="no">No</option>
+            </select>
+          </Field>
+          <Field id="listing_url" label="Listing link" optional className="md:col-span-6" hint="Saved as text only — we do not open the link.">
+            <Input id="listing_url" type="url" maxLength={2048} placeholder="https://…" value={f.listing_url} onChange={set("listing_url")} aria-describedby="listing_url-hint" />
+          </Field>
+        </div>
+      </Step>
+
+      <Step n={2} id="s2" title="Screenshots and messages" lead="Paste the conversation, or let AI read screenshots (optional, with your consent).">
+        <div className="space-y-6">
+          <ScreenshotImport onApply={(patch) => setF((s) => ({ ...s, ...patch }))} />
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="space-y-1.5 md:col-span-2">
+              <label htmlFor="messages_text" className="block text-[0.9375rem] font-semibold text-ink">Messages from the landlord</label>
+              <Textarea id="messages_text" rows={6} maxLength={20000} value={f.messages_text} onChange={set("messages_text")}
+                aria-describedby="messages-hint" placeholder={"Landlord: The apartment is available…\nMe: Can I see it first?"} />
+              <p id="messages-hint" className="text-[0.8125rem] leading-snug text-ink-2">
+                Start lines with “Landlord:” or “Me:” so your own messages are never mistaken for the landlord’s. Remove
+                passwords, ID numbers and bank details first.
+              </p>
+            </div>
+            <Field id="messages_source" label="Who wrote these messages?">
+              <select id="messages_source" className={selectClass} value={f.messages_source} onChange={set("messages_source")}>
+                <option value="UNKNOWN">Not sure / mixed without labels</option>
+                <option value="LANDLORD_ONLY">Only the landlord</option>
+                <option value="FULL_CONVERSATION">Both of us (lines are labelled)</option>
+              </select>
+            </Field>
+          </div>
+        </div>
+      </Step>
+
+      <details className="glass-elevated group rounded-3xl" open={step3Open} onToggle={(e) => setStep3Open((e.target as HTMLDetailsElement).open)}>
+        <summary className="flex min-h-20 items-center gap-3.5 p-5 sm:px-7">
+          <span className="tnum grid size-8 shrink-0 place-items-center rounded-full bg-jade font-display text-sm font-bold text-white">3</span>
+          <span className="flex-1">
+            <span className="t-section block">The landlord and payment <span className="ml-1 align-middle text-[0.8125rem] font-medium text-ink-2">Optional</span></span>
+            <span className="t-support block">Who you are dealing with, what they asked for, and what you have already done.</span>
+          </span>
+          <svg className="chevron shrink-0 text-ink-2" width="18" height="18" viewBox="0 0 16 16" aria-hidden>
+            <path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+        <div className="grid gap-4 px-5 pb-6 sm:px-7 md:grid-cols-2">
           <Field id="landlord_name" label="Landlord or agent name"><Input id="landlord_name" maxLength={120} value={f.landlord_name} onChange={set("landlord_name")} /></Field>
           <Field id="claimed_role" label="They say they are the…">
             <select id="claimed_role" className={selectClass} value={f.claimed_role} onChange={set("claimed_role")}>
               {ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </Field>
-          <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="messages_text">Messages from the landlord</Label>
-            <Textarea id="messages_text" rows={6} maxLength={20000} value={f.messages_text} onChange={set("messages_text")}
-              placeholder={"Landlord: The apartment is available…\nMe: Can I see it first?"} />
-            <p className="text-xs text-muted-foreground">
-              Start lines with “Landlord:” or “Me:” so your own messages are never mistaken for the landlord’s. Remove
-              passwords, ID numbers and bank details first.
-            </p>
-          </div>
-          <Field id="messages_source" label="Who wrote these messages?">
-            <select id="messages_source" className={selectClass} value={f.messages_source} onChange={set("messages_source")}>
-              <option value="UNKNOWN">Not sure / mixed without labels</option>
-              <option value="LANDLORD_ONLY">Only the landlord</option>
-              <option value="FULL_CONVERSATION">Both of us (lines are labelled)</option>
-            </select>
-          </Field>
-          <Field id="deposit" label="Deposit asked (USD)"><Input id="deposit" type="number" min={0} max={100000} value={f.deposit} onChange={set("deposit")} /></Field>
+          <Field id="deposit" label="Deposit asked (USD)"><Input id="deposit" type="number" min={0} max={100000} className="tnum" value={f.deposit} onChange={set("deposit")} /></Field>
           <Field id="payment_method" label="Payment they asked for">
             <select id="payment_method" className={selectClass} value={f.payment_method} onChange={set("payment_method")}>
               {PAY_METHODS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -313,41 +393,48 @@ export function ListingForm({ loading, onSubmit }: {
               <option value="">Not yet / not sure</option><option value="yes">Yes</option><option value="no">No</option>
             </select>
           </Field>
-          <Field id="confirmed" label="Confirmed with the owner/manager using contact details you found yourself?"
+          <Field id="confirmed" label="Confirmed with the owner/manager using contact details you found yourself?" className="md:col-span-2"
             hint="We record your answer, but SubletShield cannot verify it.">
-            <select id="confirmed" className={selectClass} value={f.confirmed} onChange={set("confirmed")}>
+            <select id="confirmed" className={selectClass} value={f.confirmed} onChange={set("confirmed")} aria-describedby="confirmed-hint">
               <option value="">Not yet / not sure</option><option value="yes">Yes</option><option value="no">No</option>
             </select>
           </Field>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.no_photos} onChange={set("no_photos")} /> The listing has no photos</label>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.not_contacted} onChange={set("not_contacted")} /> I haven&apos;t contacted the landlord yet</label>
+          <label className="flex min-h-11 items-center gap-3 text-[0.9375rem] text-ink"><input type="checkbox" className="size-4 accent-jade" checked={f.no_photos} onChange={set("no_photos")} /> The listing has no photos</label>
+          <label className="flex min-h-11 items-center gap-3 text-[0.9375rem] text-ink"><input type="checkbox" className="size-4 accent-jade" checked={f.not_contacted} onChange={set("not_contacted")} /> I haven&apos;t contacted the landlord yet</label>
         </div>
-        <div className="rounded-md border border-sky-200 bg-sky-50/60 p-3 text-sm" data-testid="ai-consent-box">
-          <label className="flex items-start gap-2">
-            <input type="checkbox" className="mt-1" checked={f.ai_consent} onChange={set("ai_consent")} data-testid="ai-consent" />
-            <span>
-              <strong>Optional AI check:</strong> send the pasted messages to <strong>Cloudflare Workers AI</strong> (an
-              external provider) for a contextual review of warning signs. Emails, phone numbers, ID and account numbers
-              are removed automatically first, but this removal is not perfect. Nothing is stored by SubletShield.
-              Without this, only rule-based checks run and the conversation result stays “Not verified”.
-            </span>
-          </label>
-          {f.ai_consent && <BetaCodeField testId="beta-code-analysis" />}
-          {humanOn && <div ref={humanAttach} className="mt-2" data-testid="human-check-analysis" />}
-          {humanFailed && <p className="mt-1 text-xs text-red-700">The verification check could not load. Untick the AI check or try again later.</p>}
-        </div>
-        <div className="rounded-md border bg-muted/40 p-3 text-sm">
-          <p><strong>Privacy:</strong> your input is analysed in memory and not stored. Results are an automated risk screening, not legal advice or a verdict about any person.</p>
-          <label className="mt-2 flex items-start gap-2">
-            <input type="checkbox" required className="mt-1" checked={f.ack} onChange={set("ack")} />
-            <span>I understand this is a limited preview and that no result guarantees a listing is safe.</span>
-          </label>
-        </div>
-        {clientError && (
-          <Alert variant="destructive" data-testid="error"><AlertTitle>Check the form</AlertTitle><AlertDescription>{clientError}</AlertDescription></Alert>
-        )}
-        <Button type="submit" disabled={loading} data-testid="run-listing">{loading ? "Analyzing…" : "Check this listing"}</Button>
-      </form>
+      </details>
+
+      <Step n={4} id="s4" title="Review and run the check">
+        <form onSubmit={submit} className="space-y-4" aria-describedby={`${uid}-privacy`}>
+          <div className="rounded-2xl border border-mist bg-mist/20 p-4 text-[0.9375rem] text-ink" data-testid="ai-consent-box">
+            <label className="flex items-start gap-3">
+              <input type="checkbox" className="mt-1 size-4 accent-jade" checked={f.ai_consent} onChange={set("ai_consent")} data-testid="ai-consent" />
+              <span>
+                <strong>Optional AI check:</strong> send the pasted messages to <strong>Cloudflare Workers AI</strong> (an
+                external provider) for a contextual review of warning signs. Emails, phone numbers, ID and account numbers
+                are removed automatically first, but this removal is not perfect. Nothing is stored by SubletShield.
+                Without this, only rule-based checks run and the conversation result stays “Not verified”.
+              </span>
+            </label>
+            {f.ai_consent && <BetaCodeField testId="beta-code-analysis" />}
+            {humanOn && <div ref={humanAttach} className="mt-3" data-testid="human-check-analysis" />}
+            {humanFailed && <p role="alert" className="mt-2 text-[0.875rem] text-risk">The verification check could not load. Untick the AI check or try again later.</p>}
+          </div>
+          <div className="rounded-2xl bg-white/55 p-4 text-[0.9375rem] text-ink" id={`${uid}-privacy`}>
+            <p><strong>Privacy:</strong> your input is analysed in memory and not stored. Results are an automated risk screening, not legal advice or a verdict about any person.</p>
+            <label className="mt-3 flex items-start gap-3">
+              <input type="checkbox" required className="mt-1 size-4 accent-jade" checked={f.ack} onChange={set("ack")} />
+              <span>I understand this is a limited preview and that no result guarantees a listing is safe.</span>
+            </label>
+          </div>
+          {clientError && (
+            <Alert variant="destructive" data-testid="error"><AlertTitle>Check the form</AlertTitle><AlertDescription>{clientError}</AlertDescription></Alert>
+          )}
+          <button type="submit" className="btn-primary w-full sm:w-auto sm:px-8" disabled={loading} data-testid="run-listing">
+            {loading ? "Checking…" : "Check this listing"}
+          </button>
+        </form>
+      </Step>
     </div>
   );
 }
