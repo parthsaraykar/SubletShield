@@ -43,17 +43,26 @@
  {
   "name": "submitting AI analysis without completing the human check is blocked with a message",
   "ok": true,
-  "detail": "Analysis failedPlease complete the verification check first, or untick the AI check."
+  "detail": "Check the formPlease complete the verification check first, or untick the AI check."
  },
  {
   "name": "empty listing shows a validation message",
   "ok": true,
-  "detail": "Analysis failedAdd at least one of: listing link, address, rent, landlord name, messages or a payment request."
+  "detail": "Check the formAdd at least one of: listing link, address, rent, landlord name, messages or a payment request."
  },
  {
   "name": "screenshot without consent is not sent to AI",
   "ok": true,
   "detail": "NOT_REQUESTED"
+ },
+ {
+  "name": "report export (JSON) matches the API report",
+  "ok": true,
+  "detail": "subletshield-report-DEMO-0d0a8b25.json verdict=LIKELY_SCAM"
+ },
+ {
+  "name": "print / save-as-PDF button present",
+  "ok": true
  },
  {
   "name": "mobile report renders without horizontal overflow",

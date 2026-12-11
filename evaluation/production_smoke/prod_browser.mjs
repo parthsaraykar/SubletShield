@@ -110,6 +110,22 @@ await journey("validation-and-upload", { viewport: { width: 1280, height: 900 } 
   await p.screenshot({ path: `${outDir}/06-validation-upload-no-consent.png`, fullPage: true });
 });
 
+await journey("export", { viewport: { width: 1280, height: 900 }, acceptDownloads: true }, async (p) => {
+  await p.goto(BASE + "/analyze/");
+  await p.getByRole("radio", { name: /Overseas 'owner'/ }).check();
+  const r = p.waitForResponse((x) => x.url() === API + "/api/v1/analyses", { timeout: 120000 });
+  await p.getByTestId("run-demo").click();
+  const api = await (await r).json();
+  await p.getByTestId("report").waitFor();
+  const dl = p.waitForEvent("download");
+  await p.getByTestId("download-report").click();
+  const file = await dl; const path = await file.path();
+  const saved = JSON.parse(fs.readFileSync(path, "utf8"));
+  rec("report export (JSON) matches the API report", saved.verdict === api.verdict && saved.report_id === api.report_id
+      && /-DEMO-/.test(file.suggestedFilename()), `${file.suggestedFilename()} verdict=${saved.verdict}`);
+  rec("print / save-as-PDF button present", await p.getByRole("button", { name: /Print/ }).isVisible());
+});
+
 await journey("mobile", { ...devices["Pixel 7"] }, async (p) => {
   await p.goto(BASE + "/analyze/");
   await p.getByRole("radio", { name: /Summer room sublet/ }).check();
