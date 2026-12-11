@@ -31,6 +31,12 @@ img = base64.b64encode(pathlib.Path(fig).read_bytes()).decode()
 figure = (f'<figure><img src="data:image/png;base64,{img}"/><figcaption>Figure 1. System and deployment '
           f"architecture (free tier). Full diagrams: architecture/diagrams.md.</figcaption></figure>")
 body = re.sub(r"(<h2>3\. Multi-agent architecture</h2>)", figure + r"\1", body, count=1)
+if len(sys.argv) > 4:  # optional product screenshot figure, placed at the end of section 2
+    shot = base64.b64encode(pathlib.Path(sys.argv[4]).read_bytes()).decode()
+    fig1 = (f'<figure class="wide"><img src="data:image/png;base64,{shot}"/><figcaption>Figure 2. The redesigned '
+            "interface (Pearl Glass): a demonstration report (desktop) and the investigation workspace (phone). "
+            "Real screenshots of the application.</figcaption></figure>")
+    body = re.sub(r"(<h2>9\. Evaluation</h2>)", fig1 + r"\1", body, count=1)
 css = """
 body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.3pt; line-height: 1.28; color: #111; }
 h1 { font-size: 17pt; margin: 0 0 2pt; } h2 { font-size: 11pt; margin: 7pt 0 2pt; border-bottom: 1px solid #ccc; }
@@ -39,7 +45,7 @@ li { margin: 1pt 0; } li ul { margin-top: 0; }
 table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: 4pt 0; page-break-inside: avoid; }
 th, td { border: 1px solid #bbb; padding: 2pt 4pt; vertical-align: top; } th { background: #f0f0f0; }
 code { font-size: 8.2pt; background: #f5f5f5; padding: 0 2px; }
-figure { margin: 6pt auto; text-align: center; page-break-inside: avoid; } figure img { width: 66%; }
+figure { margin: 6pt auto; text-align: center; page-break-inside: avoid; } figure img { width: 50%; } figure.wide img { width: 58%; }
 figcaption { font-size: 8pt; color: #444; } .sub { color: #444; font-size: 9.5pt; margin-bottom: 6pt; }
 blockquote { margin: 4pt 0; padding: 3pt 8pt; border-left: 3px solid #999; color: #333; background: #fafafa; }
 h2 { page-break-after: avoid; }

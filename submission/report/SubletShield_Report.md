@@ -95,9 +95,11 @@ Source: `evaluation/product_eval_v1/RESULTS.md`; `evaluation/product_eval_v1/res
 
 ## 5. Retrieval-augmented generation
 
-The knowledge base (`docs/RAG_DESIGN.md`, kb-v1) holds 4 sources and 31 chunks in hosted pgvector, each with a 384-d
-`bge-small-en-v1.5` mean-pooled vector: an authored summary of FTC guidance with verified short quotes (the FTC page returns
-403 to automated clients) and three City of Boston pages (not committed; reuse terms not reviewed). Postgres full-text and
+The knowledge base (`docs/RAG_DESIGN.md`) holds 7 sources and 62 chunks in hosted pgvector (384-d `bge-small-en-v1.5`,
+mean-pooled): an authored summary of FTC guidance with verified quotes (the FTC page returns 403 to scripts), four City of
+Boston pages incl. "Apartment scams", a Boston University subletting guide, and 24 CFR 888.113 (what an FMR is) fetched
+through the official eCFR API. The last three were added after local testing found no evidence for subletting,
+authorization and benchmark questions; full-text candidates are now also re-ranked by question-term coverage. Postgres full-text and
 exact pgvector cosine search are fused by Reciprocal Rank Fusion (k = 60). Four changes each fixed a measured failure
 (D-48): OR-semantics full-text search (a natural question had matched 0 chunks), the BGE query prefix, at most 2 chunks per
 source, and batched multi-query retrieval (removing a 10 s timeout). Without consent only keyword search runs; with the
@@ -143,17 +145,14 @@ selected (`docs/VALIDATOR_V2_ARCHITECTURE.md`):
    output fails closed.
 5. **Hard-gate decision:** only VERIFIED answers are published; at most one Revision, otherwise cited excerpts.
 
-**Fooled-verifier review.** A fresh adversarial review assumed a verifier that always says ENTAILED. It found 1 critical,
-4 high and 4 medium issues, all fixed with regression tests (`docs/review/VALIDATOR_V2_SELF_REVIEW.md`). Every benchmark
-decision of the deterministic layer was unchanged afterwards.
+**Fooled-verifier review** (a verifier that always says ENTAILED): 1 critical, 4 high, 4 medium issues, all fixed with
+regression tests; deterministic benchmark decisions unchanged.
 
 ## 8. Data sources
 
 - **City of Boston (Analyze Boston CKAN API, live):** property assessment, SAM addresses and housing-condition records.
-- **HUD FY2027 Small Area Fair Market Rents:** 36 Boston ZIPs × 0–4 bedrooms = 180 rows, effective 2026-10-01 (Federal
-  Register FR-6553-N-03), 0 mismatches on read-back. ZIPs 02146 and 02219 are absent from HUD's list (rent UNKNOWN). The
-  file was downloaded manually because huduser.gov serves a WAF challenge to scripts, which was not circumvented
-  (`docs/DATA_SOURCE_FEASIBILITY.md`). SAFMRs are program gross-rent standards, not asking rents; used for entire units only.
+- **HUD FY2027 Small Area Fair Market Rents:** 36 Boston ZIPs × 0–4 bedrooms (180 rows, effective 2026-10-01), downloaded
+  manually (huduser.gov blocks scripts; not circumvented). Gross-rent program standards, not asking rents; entire units only.
 - **Knowledge base:** §5. Fixture scenarios are fictional, labelled demonstrations and never enter live results.
 
 ## 9. Evaluation
@@ -225,30 +224,25 @@ prompts) published **5/8** verified, with gpt-oss-20b and Gemma in every trace a
 155 neurons; `evaluation/production_smoke/`). These small sets are not accuracy measurements; public AI remains a beta.
 
 **Other measurements.** On an 8-screenshot dev set, field extraction was 12/12, prompt-injection compliance 8/8 and
-warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine end-to-end investigation scenarios on real
-infrastructure took 1.3–14.5 s; in the no-consent, AI-disabled, budget-exhausted and database-unreachable scenarios the
-deterministic verdict for the scam conversation was still LIKELY_SCAM. Software tests (not accuracy evidence): backend
-2,617 passed / 3 skipped; Playwright 15/15; on the deployed site 15/15 browser journeys and 27/28 deterministic API checks
-(the miss was a wrong expectation; `docs/PRODUCTION_FEATURE_MATRIX.md`).
+warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine real end-to-end investigations took 1.3–14.5 s; with
+no consent, AI disabled, budget exhausted or the database unreachable, the scam conversation still scored LIKELY_SCAM. Software tests (not accuracy evidence): backend 2,619
+passed; Playwright 32/32 incl. axe WCAG 2.2 AA (`docs/PRODUCTION_FEATURE_MATRIX.md`).
 
-**Evaluation limitations.** Samples are small (24 scenarios, 12 questions, 48 validator cases, 8 E2E questions) and
-self-authored (the author wrote both the cases and the rules); key-point coverage and A's refusal detection are
-keyword-based; A's prompt was written once and not optimised; temperature 0 is not deterministic on Workers AI.
+**Evaluation limitations.** Small, self-authored samples (24 scenarios, 12 questions, 48 validator cases, 8 E2E
+questions); keyword-based scoring; A's prompt was not optimised; temperature 0 is not deterministic on Workers AI.
 
 ## 10. Security, privacy and free-tier operation
 
 Threats are tracked with STRIDE in `docs/THREAT_MODEL.md`. AI is off by default and needs explicit per-request consent;
 without it no request reaches Workers AI (verified). Outbound text is PII-redacted at a single choke point (pattern-based
 and imperfect; text inside images is not redacted); uploads are validated and re-encoded, stripping metadata; raw
-conversations are not stored by default. The API connects as a least-privilege role (`subletshield_app`: no BYPASSRLS, no
-access to user-data tables); RLS is enabled on every table, and the hosted verifier passed 32/32 checks, then 28/28 after
-migration 0008 (`docs/HOSTED_DATABASE_VERIFICATION.md`). Outbound HTTP uses an HTTPS host allow-list without redirects;
+conversations are not stored by default. The API connects as a least-privilege role (`subletshield_app`, no BYPASSRLS); RLS is
+on for every table (hosted verifier 28/28, `docs/HOSTED_DATABASE_VERIFICATION.md`). Outbound HTTP uses an HTTPS host allow-list without redirects;
 CORS is allow-listed; requests are rate-limited; a scan of tracked files and full git history found 0 secret hits.
 
 **Free tier** (`docs/INFERENCE_COST_ANALYSIS.md`). Workers AI gives 10,000 neurons per day; the app caps itself at 8,000
-per day and 1,500 per analysis, with atomic Postgres reservations settled on reported neurons. Measured costs are about 8
-neurons per AI-assisted investigation and a median of about 44 per V1 question, i.e. about 1,000 investigations or 180 V1
-questions per day (calculated, not load-tested), or about 60 questions per day with Validator V2. When the budget runs out,
+per day and 1,500 per analysis, with atomic Postgres reservations settled on reported neurons. Measured costs: about 8–20
+neurons per AI-assisted investigation and about 155 per verified answer (calculated capacity, not load-tested). When the budget runs out,
 AI steps become UNKNOWN or excerpts and the deterministic checks continue. Observed provider limitation: Workers AI
 refused requests (HTTP 429, code 4006) while the UTC day's usage was about 3,020 neurons and the last 24 hours about
 10,551 (as in the open cloudflare-docs issue #34137), so the app also enforces a rolling 24-hour guard of 9,000. IP limits and the optional Turnstile check reduce
@@ -258,14 +252,14 @@ abuse but cannot stop a distributed attacker from draining the free budget.
 
 No real-world accuracy estimate exists; real-user and consented real-listing evaluation is future work. Landlord
 authorization has no independent source, so live verdicts currently stop at CAUTION. Image reverse search needs a billing
-decision. The corpus is small (4 sources) and Massachusetts and FTC pages block automated access. Validator V2's lexical
+decision. The corpus is small (7 sources, 62 chunks) and several Massachusetts legal-aid and FTC pages block automated access. Validator V2's lexical
 rules can be evaded by novel phrasings and its LLM judge is fallible; about 30 s per verified answer is the main UX cost.
 Supabase Auth flows are not exercised and nothing has been load-tested. Next steps: a larger dev set seeded from h-s3, a
 labelled retrieval benchmark (recall@k), the planned E1–E4 ablations, calibrated thresholds, and opening AI beyond the beta.
 
 ## 12. AI-assistance disclosure
 
-This is a single-author project. **The project owner** defined the product and its non-negotiable safety rules, set the
+This is a single-author project. **Parth Saraykar** defined the product and its non-negotiable safety rules, set the
 requirements, made the architecture and model decisions, created and controls all accounts and data (Cloudflare, Supabase,
 the HUD download), gated every phase on review, and reviewed the results.
 
@@ -273,7 +267,5 @@ the HUD download), gated every phase on review, and reviewed the results.
 **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology between phases. Implementation
 claims are backed by executed tests and recorded runs in the repository. There are no other team members.
 
-*Evidence index:* `docs/AGENT_WORKFLOW.md`, `docs/VALIDATOR_V2_ARCHITECTURE.md`, `docs/VALIDATOR_V2_EVALUATION.md`,
-`docs/REAL_MODEL_ACTIVATION.md`, `docs/REAL_INFERENCE_BENCHMARKS.md`, `docs/INFERENCE_COST_ANALYSIS.md`,
-`docs/RAG_DESIGN.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`, `docs/DECISION_LOG.md` (D-41 to D-48), `docs/THREAT_MODEL.md`,
-`evaluation/product_eval_v1/RESULTS.md`, `evaluation/validator_v2/results/*.json`.
+*Evidence index:* `docs/AGENT_WORKFLOW.md`, `docs/VALIDATOR_V2_EVALUATION.md`, `docs/DECISION_LOG.md`,
+`docs/PRODUCTION_FEATURE_MATRIX.md`, `evaluation/product_eval_v1/RESULTS.md`, `evaluation/*/results/`.

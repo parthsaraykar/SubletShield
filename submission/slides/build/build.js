@@ -13,8 +13,9 @@ const C = { navy: "0F2A3F", teal: "0E7C7B", tealLt: "D8EFEE", amber: "E8A33D", r
 const HEAD = "Cambria", BODY = "Calibri";
 const img = (n) => path.join(DIR, "img", n);
 const ALT = {
-  "landing.png": "SubletShield landing page: Spot rental scams before you send a deposit",
-  "report.png": "SubletShield report on real infrastructure: Likely scam verdict with evidence coverage and per-check results",
+  "landing.png": "SubletShield home page (Pearl Glass): Home starts with trust. Know what you're renting before you send money.",
+  "report.png": "SubletShield report: Likely scam verdict with the most important finding, the next step and other findings",
+  "report_wide.png": "SubletShield report: Likely scam verdict with the most important finding and the next step",
   "arch.png": "System and deployment architecture: browser, Cloudflare Pages frontend, FastAPI and LangGraph backend on Render, Supabase Postgres with pgvector, Cloudflare Workers AI, City of Boston and HUD data",
 };
 
@@ -34,7 +35,7 @@ const slides = [
     T(0.6, 2.55, 5.2, 0.9, "A multi-agent, tool-assisted rental scam risk check for students (Boston first)", { size: 15, color: C.white }),
     T(0.6, 3.75, 5.2, 0.9, "Parth Saraykar · single-author Generative AI project and startup MVP\nDemo: subletshield.pages.dev (AI in private beta) · December 2026", { size: 11, color: "C9D6DE" }),
     I(6.35, 0.85, 3.2, 1.9, "landing.png", { frame: true }),
-    I(6.35, 2.95, 3.2, 1.9, "report.png", { frame: true }),
+    I(6.35, 2.95, 3.2, 1.9, "report_wide.png", { frame: true }),
   ] },
   { els: [
     title("The problem: pay first, check never"),
@@ -61,7 +62,7 @@ const slides = [
     ]),
     I(5.55, 1.1, 4.0, 2.96, "report.png", { frame: true }),
     T(5.55, 4.15, 4.0, 0.75, "AI runs only with explicit consent. Without it, every deterministic check still runs. LIKELY_SCAM is a risk assessment, not an accusation.", { size: 11, color: C.ink }),
-    caption("Real UI, real infrastructure: docs/screenshots/real/ (desktop and mobile)."),
+    caption("Real screenshots of the redesigned app (Pearl Glass): docs/redesign/after/."),
   ] },
   { els: [
     title("Architecture"),

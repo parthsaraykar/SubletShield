@@ -1,0 +1,190 @@
+[
+ {
+  "case": "A manual Boston listing",
+  "http": 200,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "PASSED",
+   "landlord": "UNKNOWN",
+   "rent": "PASSED",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address matches a Boston property record (APT 7-30 UNITS). 10 housing-condition record(s) were found; the",
+   "landlord": "No landlord name, role or verification steps were provided, so authorization could not be assessed.",
+   "rent": "The rent is in a plausible range (82% of the benchmark).",
+   "image": "Photos could not be checked for reuse. This data source is not configured in this deployment.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "model_status": "NOT_REQUESTED",
+  "answer_mode": null,
+  "trace": [],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "D benign conversation",
+  "http": 200,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "PASSED",
+   "landlord": "UNKNOWN",
+   "rent": "PASSED",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address matches a Boston property record (APT 7-30 UNITS). 10 housing-condition record(s) were found; the",
+   "landlord": "No landlord name, role or verification steps were provided, so authorization could not be assessed.",
+   "rent": "The rent is in a plausible range (82% of the benchmark).",
+   "image": "Photos could not be checked for reuse. This data source is not configured in this deployment.",
+   "conversation": "No known warning patterns were detected by the rule-based check. Contextual AI analysis was not performed beca"
+  },
+  "model_status": "NOT_REQUESTED",
+  "answer_mode": null,
+  "trace": [],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E ambiguous / incomplete",
+  "http": 200,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "2 different properties match this address, so none was chosen. Add the ZIP code or unit number.",
+   "landlord": "No landlord name, role or verification steps were provided, so authorization could not be assessed.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "image": "Photos could not be checked for reuse. This data source is not configured in this deployment.",
+   "conversation": "No known warning patterns were detected by the rule-based check. Contextual AI analysis was not performed beca"
+  },
+  "model_status": "NOT_REQUESTED",
+  "answer_mode": null,
+  "trace": [],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "H unsupported rental type",
+  "http": 422,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "model_status": null,
+  "answer_mode": null,
+  "trace": [],
+  "error": [
+   {
+    "field": "listing.rental_type",
+    "message": "Input should be 'ENTIRE_UNIT', 'PRIVATE_ROOM', 'SHARED_ROOM', 'SHORT_TERM_SUBLET' or 'UNSPECIFIED'"
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "H missing data (empty listing)",
+  "http": 422,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "model_status": null,
+  "answer_mode": null,
+  "trace": [],
+  "error": [
+   {
+    "field": "",
+    "message": "Value error, Listing must include at least one of: URL, address, rent, landlord name, messages or payment requests."
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "H malformed JSON",
+  "http": 422,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "model_status": null,
+  "answer_mode": null,
+  "trace": [],
+  "error": [
+   {
+    "field": "1",
+    "message": "JSON decode error"
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "H AI requested while quota guard is active",
+  "http": 200,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided",
+   "landlord": "No landlord name, role or verification steps were provided, so authorization could not be assessed.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "image": "Photos could not be checked for reuse. This data source is not configured in this deployment.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "model_status": "QUOTA_EXHAUSTED",
+  "answer_mode": null,
+  "trace": [],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "H assistant AI requested while quota guard is active",
+  "http": 200,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "model_status": null,
+  "answer_mode": "EXCERPTS_ONLY",
+  "trace": [
+   [
+    "supervisor",
+    "FALLBACK",
+    "model routing unavailable (QuotaExhausted): deterministic router"
+   ],
+   [
+    "retriever",
+    "FALLBACK",
+    "4 passages; query embedding unavailable (QuotaExhausted); keyword-only retrieval"
+   ],
+   [
+    "rental_guidance",
+    "FAILED",
+    "QuotaExhausted: "
+   ],
+   [
+    "revision",
+    "FAILED",
+    "QuotaExhausted: "
+   ]
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "H invalid upload",
+  "http": 200,
+  "rejected": [
+   "listing_screenshot 1: Only JPEG, PNG and WebP images are accepted."
+  ],
+  "fails": []
+ }
+]
