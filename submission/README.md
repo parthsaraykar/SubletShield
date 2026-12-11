@@ -1,8 +1,8 @@
-# SubletShield: final submission package (DRAFT)
+# SubletShield: final submission package (candidate, 2026-12-11)
 
-This directory holds **drafts** of the academic deliverables. It is kept separate from the engineering repository
-content. Every number in the drafts is copied from a repository file and cited; anything not in the repository is
-marked **TBD**. Results come from small, synthetic, designer-authored datasets and are **not** real-world accuracy.
+Author: **Parth Saraykar**. This directory holds the academic deliverables, kept separate from the engineering content.
+Every number is copied from a repository file and cited; links that do not exist yet are marked **PENDING** (never
+invented). Results come from small, synthetic, designer-authored datasets and are **not** real-world accuracy.
 
 ## Required final structure (the submitted ZIP)
 
@@ -24,18 +24,23 @@ SubletShield_Submission/
 | Item | Draft in this directory | Status | Owner action |
 |---|---|---|---|
 | `SubletShield_Demo.ipynb` | `notebook/SubletShield_Demo.ipynb` | Ready. The offline cells were executed locally (see below); the real-inference cells were **not** run | Set `REPO_URL` in the setup cell, open it in Colab, add the two Colab Secrets, run once with `RUN_REAL = True` |
-| `Colab_Link.txt` | none | **TBD placeholder** | Upload the notebook to Colab, share it as "anyone with the link can view", paste the URL |
+| `Colab_Link.txt` | `Colab_Link.txt` | **PENDING (owner)** | Upload `notebook/SubletShield_Demo.ipynb` to Colab and share it as "anyone with the link can view"; readers upload `source/SubletShield-source.zip` to Colab's file panel (no GitHub access needed); paste the URL |
 | `SubletShield_Report.pdf` | `report/SubletShield_Report.md` | Draft, about 2,300 words of prose plus 5 tables | Fill in the author name and demo URL; convert, e.g. `pandoc report/SubletShield_Report.md -o SubletShield_Report.pdf` (needs a PDF engine), then check that it is 3–5 pages |
 | `SubletShield_Presentation.pptx/.pdf` | `slides/SubletShield_Slides.md` (Marp, 10 slides, speaker notes as HTML comments) | Draft | Fill in the name; export, e.g. `npx @marp-team/marp-cli slides/SubletShield_Slides.md --pptx` (or `--pdf`) |
 | `Demo_Link.txt` | `Demo_Link.txt` | **Done:** https://subletshield.pages.dev (free tier; public AI off until the release gates pass) | none |
-| `Recorded_Presentation_Link.txt` | `slides/presentation_script.md` (script, ≤ 10 min, with timings and the live demo) | **TBD placeholder** | Record it, upload as unlisted, paste the URL |
+| `Recorded_Presentation_Link.txt` | `slides/presentation_script.md` (script, ≤ 10 min, with timings and the live demo) | **PENDING (owner)** | Record it, upload as unlisted, paste the URL |
 | `architecture/` | `architecture/diagrams.md` (3 Mermaid diagrams) | Draft | Optionally render to PNG/SVG (e.g. `npx @mermaid-js/mermaid-cli -i diagrams.md`) |
 | `evaluation/` | `evaluation/evidence_tables.md` | Draft | Copy `evaluation/product_eval_v1/results/*.json`, `evaluation/validator_v2/results/*.json` and `evaluation/product_eval_v1/RESULTS.md` next to it |
 | `source/` | none | To be produced | Run the `git archive` command below |
 
-The remaining **TBD** values are the author name, the Colab URL and the recording URL. Two more items are not filled in:
-the run-1 total neurons of the Validator V2 E2E run (not in the committed files), and repository access for graders.
-`REPO_URL` points at the **private** GitHub repository, so graders need access before the notebook can clone it.
+**Status (2026-12-11).**
+- **Author:** Parth Saraykar.
+- **Report:** final, 5 pages.
+- **Slides:** 10, with PPTX and PDF validated.
+- **Notebook:** executed 15/15 code cells from the sanitized source archive in a clean Python 3.12 environment (`notebook/SubletShield_Demo_executed_offline.ipynb`).
+- **Source archive:** `source/SubletShield-source.zip`, built with `sh submission/tools/make_submission.sh` from a commit. It contains no secrets or env files. Owner names in recorded public data are redacted, and the recordings are labelled as replay fixtures, not live data.
+- **Submission candidate:** `SubletShield_Submission.zip`.
+- **Genuinely outstanding:** the Colab link and the recording link (files marked PENDING).
 
 ## How `source/` is produced (from git, excluding secrets)
 

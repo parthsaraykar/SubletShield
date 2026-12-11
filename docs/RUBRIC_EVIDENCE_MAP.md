@@ -14,10 +14,10 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 | Answer verification (multi-agent: Verification + Revision agents) | ✅ | `docs/VALIDATOR_V2_ARCHITECTURE.md`, `docs/VALIDATOR_V2_EVALUATION.md` (V1 vs V2-D/S/H on frozen held-out set, real Gemma calls), `docs/review/VALIDATOR_V2_SELF_REVIEW.md`. Release smoke tests, reported separately: 0/3, then 1/3 after fixes R-1 to R-3 (`evaluation/validator_v2/results/e2e_release_smoke*.json`; diagnosis in `docs/progress/RELEASE_FIXES.md` §6; M43, M45) |
 | Model comparison | ✅ | A (standalone gpt-oss) vs B (system); gpt-oss vs Gemma routing: `evaluation/product_eval_v1/RESULTS.md` |
 | Evaluation with real sample sizes and limitations | ✅ | `evaluation/product_eval_v1/` (frozen dataset, results, limitations); `docs/REAL_INFERENCE_BENCHMARKS.md` |
-| Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M46), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
+| Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M47), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
 | Security and privacy | ✅ | `docs/THREAT_MODEL.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`, review in `docs/review/` |
-| Executable Colab notebook | ✅ (offline) / ⏳ (real cells) | `submission/notebook/SubletShield_Demo.ipynb` (offline cells executed locally; real-inference cells use Colab Secrets, not yet run; REPO_URL/Colab link TBD) |
-| 3–5 page PDF report | ✅ | `submission/SubletShield_Report.pdf` (5 pages; source `submission/report/SubletShield_Report.md`; author name TBD by owner) |
+| Executable Colab notebook | ✅ (offline) / ⏳ (link) | `submission/notebook/SubletShield_Demo.ipynb`: runs from the sanitized archive `submission/source/SubletShield-source.zip` without GitHub access; 15/15 code cells in a clean Python 3.12 environment (`..._executed_offline.ipynb`). Real-inference cells need Colab Secrets. Colab link: owner |
+| 3–5 page PDF report | ✅ | `submission/SubletShield_Report.pdf` (5 pages, author Parth Saraykar) |
 | 8–12 slides + contributions slide | ✅ | `submission/SubletShield_Presentation.pptx` + `.pdf` (10 slides, validated, speaker notes) · script `submission/slides/presentation_script.md`; Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
 | Recorded presentation (≤ 10 min) | ⏳ | Owner records it |
 | Public demo URL | ✅ | https://subletshield.pages.dev (free tier; API https://subletshield-api.onrender.com). Deterministic features verified in production (`docs/PRODUCTION_FEATURE_MATRIX.md`); AI is an access-controlled beta (beta code + Turnstile), verified on real infrastructure with the same code; production AI run = owner action (`docs/PRODUCTION_FUNCTIONAL_VERIFICATION.md` §5) |
@@ -25,3 +25,4 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 
 | Production functionality verification | ✅ / 🟡 | `docs/PRODUCTION_FEATURE_MATRIX.md` (26 features, 4 evidence levels), `docs/PRODUCTION_FUNCTIONAL_VERIFICATION.md`, `docs/PRODUCTION_PERFORMANCE.md`, `evaluation/production_smoke/` (expectations written before running; production and real-infrastructure results) |
 | Frontend inventory for redesign | ✅ | `docs/FRONTEND_INVENTORY.md` |
+| Submission package | 🟡 | `submission/SubletShield_Submission.zip` (candidate; Colab and recording links PENDING) |

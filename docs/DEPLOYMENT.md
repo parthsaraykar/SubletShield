@@ -138,3 +138,10 @@ Order once access exists: push to GitHub, create the Render Blueprint (the env v
   2. Supabase Data API disabled (owner);
   3. explaining the Cloudflare allocation gap (Q-1);
   4. a fresh post-fix AI smoke result.
+
+## Quota guard (2026-12-11, `docs/QUOTA_INVESTIGATION.md`)
+- **Provider limitation:** Workers AI refused requests (HTTP 429, code 4006) while the UTC day's usage was about 3,020 and the last 24 hours about 10,551 (cloudflare-docs issue #34137).
+- **Daily cap:** the 8,000/day UTC cap stays.
+- **Rolling guard:** a rolling 24-hour guard of 9,000 (`SUBLETSHIELD_AI_ROLLING_24H_NEURON_LIMIT`, migration 0009, applied to the hosted database).
+- **Refused calls:** provider refusals now settle at 0.
+- **Manual production AI verification:** `docs/MANUAL_AI_VERIFICATION.md`.

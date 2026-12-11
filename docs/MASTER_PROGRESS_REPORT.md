@@ -755,3 +755,23 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - latency rose (median 34.6 s per question vs 29.5 s frozen);
   - lexical safety rules remain evadable by paraphrase;
   - entity-owner names that embed a person's name (family trusts) remain in the recorded fixtures (pre-existing; owner decision before sharing the repository).
+
+## M47 — Quota investigation, rolling guard, academic finalisation (2026-12-11)
+- **Quota:** provider refusal HTTP 429 / **4006**, with no 3036 seen.
+  - The owner's dashboard shows the UTC day at about 3,020 (ledger 3,046–3,136, < 1% apart) and the last 24 hours at about 10,551. This matches the open cloudflare-docs#34137, so it is documented as a **provider limitation** (`docs/QUOTA_INVESTIGATION.md`).
+  - **Audit:** every inference goes through the ledger; no retries; UTC boundaries correct; the ledger is consistent.
+- **Fixed:** refused calls were settled at the full estimate (about 1,980 phantom neurons). `ProviderRefused` now settles at 0.
+- **Added:** a rolling 24-hour guard of 9,000 (migration 0009, read-only SECURITY DEFINER, applied to the hosted database; the runtime role can still not read the quota table). The UTC-day cap is unchanged. Tests: 5 unit + 1 database; backend 2,617 passed; database tests 37 passed. Deployed `df0c23e`.
+- **Probes:** the recurring availability probe was stopped; one minimal probe at 16:37 UTC got 4006.
+- **Security:** trust boundary checked (DNS → Cloudflare; forged `CF-Connecting-IP` refused on the public and origin hostnames). Beta + Turnstile unchanged; no bypass added (the owner declined P-5).
+- **Academic:**
+  - author Parth Saraykar; report final (5 pages); slides and script updated (private beta; fresh set 5/8).
+  - Owner names in recorded public data and probes redacted (individuals and private entities; public bodies kept), with a provenance README. Frozen benchmark untouched.
+  - **Sanitized source archive:** `submission/tools/make_submission.sh`, cut from a commit; 0 secrets; 0 known names.
+  - **Notebook from the archive:** 15/15 code cells in a clean environment.
+  - **Submission candidate ZIP**, with the Colab and recording links marked PENDING.
+- **Incident:** during the first archive run, the notebook's install cell (a bare `pip`) installed the locked backend dependencies into the owner's **global Python 3.12** (52 package records, including upgrades of `opentelemetry-api` to 1.46.1 and `packaging` to 26.4 that conflict with the installed `mlflow` / `opentelemetry-sdk`).
+  - The cell now uses `sys.executable -m pip` (with an `ensurepip` fallback).
+  - The rerun wrote 0 global records.
+  - The global environment was not changed again; the owner decides on any repair.
+- **Docs:** `QUOTA_INVESTIGATION.md`, `MANUAL_AI_VERIFICATION.md`, `docs/redesign/` (README + 8 current-UI screenshots).

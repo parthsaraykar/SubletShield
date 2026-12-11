@@ -60,7 +60,7 @@ These are synthetic, sanitized inputs. Addresses are public buildings with entit
 | Restricted database account | Render has only the runtime-role URL (`subletshield_app`, checked when the service was created); the admin URL is never on Render |
 | TLS to the database | the app appends `sslmode=require` to remote URLs (config validator + test; client-side `ssl_in_use=True` verified earlier) |
 | Per-client rate limit | 60-request burst → 20 × 200, 40 × 429; forged `CF-Connecting-IP` → refused by Cloudflare's edge (403 `server: cloudflare`) |
-| Direct Render access | `subletshield-api.onrender.com` is served through Cloudflare (`server: cloudflare`); AI needs the beta code + Turnstile regardless of IP. **Not verified:** whether Render's origin can be reached bypassing Cloudflare (IP limits would then be spoofable; the AI gates would not) |
+| Direct Render access / trust boundary | DNS: `subletshield-api.onrender.com` → CNAME `gcp-us-west1-1.origin.onrender.com` → CNAME `…cdn.cloudflare.net` → 216.24.57.x (Render's RS-1125 range, served by Cloudflare). Every response carries `server: cloudflare` and `cf-ray`; plain HTTP → 301 to HTTPS. A forged `CF-Connecting-IP` is refused (403 by Cloudflare) on both the public and the origin hostname; the origin hostname without our Host header → 404. No public path bypasses Cloudflare was found. **Residual (not verifiable externally):** a host inside Render's private network could send arbitrary headers; there are no other services in the workspace. IP limits are not authentication: AI is protected by the beta code + Turnstile regardless of IP; CORS is not treated as authentication |
 | CORS | the Pages origin is allowed; others get 400. CORS is **not** treated as authentication |
 | Upload limits | > 5 MB image rejected; invalid type rejected; 1 concurrent upload → 503 + Retry-After (P-12) |
 | Logs | Render logs searched for 9 distinctive inputs (message text, addresses, rents, the beta-code prefix): **0 matches**; positive control (API paths): 20/20 matches. Access logs hold method, path, status, duration and request id only |
@@ -109,7 +109,7 @@ It is **not** a measurement of the fixes. The post-fix AI measurement is pending
 
 **Diagnostics** (`evaluation/validator_v2/diag_smoke.py`; captures raw model output and validator internals): `results/e2e_release_smoke_diagnostic.json`.
 
-## 5. Owner run: production AI through the deployed website (about 10 minutes, about 700 neurons)
+## 5. Owner run: production AI through the deployed website (superseded by `docs/MANUAL_AI_VERIFICATION.md`) (about 10 minutes, about 700 neurons)
 Turnstile refuses automated browsers by design. Use a normal browser at https://subletshield.pages.dev, when Cloudflare's allocation is available. The beta code is `SUBLETSHIELD_BETA_ACCESS_CODE` in the git-ignored `.env.deploy`.
 
 1. **Analyze → Check a listing:**
