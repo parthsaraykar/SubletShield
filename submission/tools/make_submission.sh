@@ -1,28 +1,45 @@
 #!/bin/sh
-# Build (1) the sanitized source archive used by the Colab notebook (no GitHub access needed) and
-# (2) the submission candidate ZIP. Run from the repository root:  sh submission/tools/make_submission.sh
+# Build (1) the sanitized source archive (used by the Colab notebook; no GitHub access needed) and
+# (2) SubletShield_Final_Submission.zip. Run from the repository root:  sh submission/tools/make_submission.sh
 # The source archive is cut from a COMMIT (git archive), so untracked files (.env, .env.deploy, caches, node_modules,
 # virtual environments) can never be included. Large screenshots, review bundles and the submission folder are left out.
 set -eu
 REV="${1:-HEAD}"
 OUT=submission/source
 mkdir -p "$OUT"
-rm -f "$OUT/SubletShield-source.zip" submission/SubletShield_Submission.zip
+rm -f "$OUT/SubletShield-source.zip"
 git archive --format=zip --prefix=SubletShield/ -o "$OUT/SubletShield-source.zip" "$REV" -- . \
   ':(exclude)docs/screenshots' ':(exclude)docs/review' ':(exclude)submission' ':(exclude)frontend/public'
 echo "source archive: $OUT/SubletShield-source.zip ($(git rev-parse --short "$REV"))"
 
 # Links: real values only; otherwise an explicit PENDING marker (never a fabricated URL).
-[ -f submission/Demo_Link.txt ] || echo "https://subletshield.pages.dev" > submission/Demo_Link.txt
-[ -f submission/Colab_Link.txt ] || echo "PENDING: upload notebook/SubletShield_Demo.ipynb to Colab and paste the share link here" > submission/Colab_Link.txt
-[ -f submission/Recorded_Presentation_Link.txt ] || echo "PENDING: record using slides/presentation_script.md and paste the unlisted link here" > submission/Recorded_Presentation_Link.txt
+for f in Demo_Link.txt Colab_Link.txt Recorded_Presentation_Link.txt; do
+  [ -f "submission/$f" ] || { echo "missing submission/$f" >&2; exit 1; }
+done
 
-cd submission
-zip -q -r SubletShield_Submission.zip \
-  README.md SubletShield_Report.pdf SubletShield_Presentation.pptx SubletShield_Presentation.pdf \
-  Demo_Link.txt Colab_Link.txt Recorded_Presentation_Link.txt \
-  notebook/SubletShield_Demo.ipynb notebook/SubletShield_Demo_executed_offline.ipynb \
-  report/SubletShield_Report.md slides/SubletShield_Slides.md slides/presentation_script.md \
-  architecture evaluation source/SubletShield-source.zip
-echo "submission candidate: submission/SubletShield_Submission.zip"
-unzip -l SubletShield_Submission.zip | tail -1
+STAGE=$(mktemp -d)/SubletShield_Final_Submission
+mkdir -p "$STAGE/evidence/results" "$STAGE/evidence/architecture" "$STAGE/evidence/docs"
+cp submission/README.md submission/SubletShield_Report.pdf submission/SubletShield_Presentation.pptx \
+   submission/SubletShield_Presentation.pdf submission/Colab_Link.txt submission/Demo_Link.txt \
+   submission/Recorded_Presentation_Link.txt "$STAGE/"
+cp submission/notebook/SubletShield_Demo.ipynb "$STAGE/SubletShield_Demo.ipynb"
+cp submission/notebook/SubletShield_Demo_executed_offline.ipynb "$STAGE/evidence/"
+# Sanitized_Source_Code.zip IS the git-archive source zip (upload it to Colab's /content as-is).
+cp "$OUT/SubletShield-source.zip" "$STAGE/Sanitized_Source_Code.zip"
+cp submission/report/SubletShield_Report.md submission/slides/presentation_script.md "$STAGE/evidence/"
+cp -R submission/architecture/. "$STAGE/evidence/architecture/"
+cp submission/evaluation/evidence_tables.md "$STAGE/evidence/"
+cp docs/OWNER_TESTING_GUIDE.md docs/RECORDING_GUIDE.md docs/QUOTA_INVESTIGATION.md "$STAGE/evidence/docs/"
+for d in validator_v2 product_eval_v1 production_smoke local_validation; do
+  [ -d "evaluation/$d/results" ] && mkdir -p "$STAGE/evidence/results/$d" && cp evaluation/$d/results/*.json "$STAGE/evidence/results/$d/"
+done
+
+# Secret guard: refuse to package env files or credential-looking strings.
+if (cd "$STAGE" && find . -name '.env*' | grep -q .); then echo "env file in stage" >&2; exit 1; fi
+if grep -rIlE '(CLOUDFLARE_API_TOKEN|SUPABASE_SERVICE_ROLE_KEY|TURNSTILE_SECRET)[[:space:]]*=[[:space:]]*[A-Za-z0-9_-]{12,}' "$STAGE"; then
+  echo "credential-looking assignment in stage" >&2; exit 1; fi
+
+rm -f submission/SubletShield_Final_Submission.zip submission/SubletShield_Submission.zip
+(cd "$(dirname "$STAGE")" && zip -q -r "$OLDPWD/submission/SubletShield_Final_Submission.zip" SubletShield_Final_Submission)
+echo "final package: submission/SubletShield_Final_Submission.zip"
+unzip -l submission/SubletShield_Final_Submission.zip | tail -1
