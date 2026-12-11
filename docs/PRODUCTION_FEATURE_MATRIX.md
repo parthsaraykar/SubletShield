@@ -1,0 +1,51 @@
+# Production feature verification matrix (2026-12-11)
+
+**Deployed commits:**
+- Backend on Render: `2da8693` and later (code-identical to `f0923f8`).
+- Frontend on Cloudflare Pages: `f0923f8`.
+
+**URLs:**
+- Site: https://subletshield.pages.dev
+- API: https://subletshield-api.onrender.com
+
+**Evidence levels.** Only level 4 counts as *production functionality verified*.
+
+| Level | Meaning | Evidence |
+|---|---|---|
+| 1 | Implemented in source code | — |
+| 2 | Passes mocked tests | Backend 2,611 passed / 3 skipped; Playwright 15/15 locally |
+| 3 | Works locally with real infrastructure (real Workers AI, Supabase, Boston and HUD data; same code) | `evaluation/production_smoke/results/local_realinfra*.json` |
+| 4 | Works in the deployed production environment | `evaluation/production_smoke/results/prod_*.json`, `docs/screenshots/production/` |
+
+**Why production AI is not at level 4.** AI on the public site is in an **access-controlled beta**. A request needs explicit consent, a beta code and a human-solved Turnstile check. Turnstile, correctly, refuses automated browsers (headless and headed both tried), so AI journeys on the deployed site need one manual run by the owner (`docs/PRODUCTION_FUNCTIONAL_VERIFICATION.md` §5). The server side of these gates *is* verified in production: missing, wrong and forged beta codes and tokens are all refused.
+
+**AI allocation on 2026-12-11.** From about 16:04 UTC, Cloudflare reported that the account's daily free allocation (10,000 neurons) was used up (HTTP 429, code 4006). The app's own ledger showed about 3,046 at that point (§ Quota row).
+
+| # | Feature | Expected behaviour | Frontend | Backend endpoint | Dependencies | Status | Highest level | Observed in production / evidence | Defects found → fixed | Remaining |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Landing, navigation | Branding, five checks, disclaimers | `app/page.tsx` | — | Pages | **WORKING** | 4 | `prod_browser.json` "landing renders"; screenshot 01 | — | — |
+| 2 | Demo scenarios | Labelled DEMONSTRATION; fixture data only | `analysis-panel` | `GET /api/v1/demo-scenarios`, `POST /api/v1/analyses` | Render | **WORKING** | 4 | mode FIXTURE + banner; screenshot 02 | — | — |
+| 3 | Manual listing input + validation | Field-level errors; ≥ 1 substantive field | `listing-form` | `POST /api/v1/analyses` | — | **WORKING** | 4 | 422 with field messages (empty, negative rent, bad enum); client check titled "Check the form" | **P-13** misleading "Analysis failed" title | — |
+| 4 | Listing URL | Stored as text; private-network URLs rejected; **never fetched** | `listing-form` | same | — | **WORKING** (URL accepted/validated); **automated URL extraction INTENTIONALLY_UNAVAILABLE** | 4 | A1 200 (stored), A2 422 (169.254.169.254) | — | No listing scraping (site terms; SSRF) |
+| 5 | Screenshot upload validation | JPEG/PNG/WebP only, ≤ 5 MB each, ≤ 4 images, metadata stripped, 1 concurrent upload | `ScreenshotImport` | `POST /api/v1/extractions` | — | **WORKING** | 4 | invalid file rejected with reason; 20 MB image "exceeds 5 MB"; 3 parallel → 503 + Retry-After | **P-12** connection reset instead of 503 (2/12) → body drained first (1/15 residual, a LibreSSL client TLS error) | Residual client-side TLS errors under concurrent large uploads (curl) |
+| 6 | Screenshot AI extraction (Gemma 4) | Structured fields, unconfirmed until applied; nothing invented | `ScreenshotImport` | same | Workers AI, consent, beta, Turnstile | **PARTIALLY_WORKING** | 3 | Real Gemma: X1 8 fields from 2 images (address, rent, bedrooms, type, name, role, deposit, Zelle), all `MODEL_EXTRACTED_UNCONFIRMED`; X2 blurry/incomplete: no invented address for the incomplete ad | **P-9** conflicting values across screenshots were silently resolved → listed and not auto-filled | Production AI run by owner |
+| 7 | Boston property verification | Record lookup; existence ≠ legitimacy; violations separate | `report-view` | analyses | Analyze Boston CKAN | **WORKING** | 4 | C1 PASSED, C2 WARNING ("could not find… may be wrong or invented, or a spelling difference"), C3 ambiguous → UNKNOWN, C4 outside Boston → UNKNOWN, C5 condo building → PASSED, C6 mixed-case record → PASSED | **P-6** case-sensitive street filter missed most mixed-case records (e.g. 688 "Boylston ST" rows) | Source outage → UNKNOWN (tested with mocks, not induced in production) |
+| 8 | Housing-condition records | RentSmart + violations shown as housing issues, **not** scam indicators | `report-view` | analyses | CKAN | **WORKING** | 4 | 10 RentSmart records listed under "Housing-condition records (not scam indicators)" (screenshot 03) | P-6 (violations filter casing) | — |
+| 9 | Landlord authorization consistency | Matching name ≠ authorization; mismatch ≠ fraud | report | analyses | records | **WORKING** (consistency check); **independent authorization INTENTIONALLY_UNAVAILABLE** | 4 | always UNKNOWN without independent evidence ("could not independently verify") | — | No authoritative source exists |
+| 10 | HUD FY2027 rent benchmark | ZIP- and bedroom-specific SAFMR; never an asking-rent estimate; UNKNOWN for rooms or unsupported ZIPs | report | analyses | HUD snapshot | **WORKING** | 4 | studio/1BR/3BR PASSED; 2BR $1,150 = 28% of $4,130 → WARNING (capped: benchmark includes utilities); private room, missing bedrooms, ZIP 90210 → UNKNOWN; missing rent → 422 (no substantive field) | **P-10** ZIP-only input never reached the benchmark (all UNKNOWN); **P-11** "(28%)" after "below" read as "28% below" | — |
+| 11 | Photo reverse search | Unavailable without billing | report | — | — | **INTENTIONALLY_UNAVAILABLE** (NOT_CONFIGURED) | 4 | IMAGE = UNKNOWN "not configured in this deployment" | — | Needs a paid API |
+| 12 | Conversation analysis, rules | Context, speaker and negation aware | report | analyses | — | **WORKING** | 4 | E1–E8: payment-before-viewing, gift cards, credentials, multi-message → HIGH_RISK; urgency → WARNING; benign, negated and renter-mentions-gift-cards → not HIGH_RISK | — | — |
+| 13 | Conversation analysis, AI (Gemma 4, Scam Analysis Agent) | Quotes the actual message; renter's warnings not attributed to the landlord | report | analyses | Workers AI, consent, beta, Turnstile | **PARTIALLY_WORKING** | 3 | I1–I3, A1 → `model=COMPLETED`, HIGH_RISK; B2 (renter mentions scams) not HIGH_RISK; B1 benign → UNKNOWN (uncertain interpretation) | — | Production AI run by owner |
+| 14 | Deterministic risk engine + report | Versioned rules; no probabilities; AI cannot override | report | analyses | — | **WORKING** | 4 | UI verdict = API verdict; "not a probability"; fired rules listed; A5 injection → LIKELY_SCAM | — | — |
+| 15 | Report export | JSON download (DEMO- prefix for demos); print / save as PDF | report | — | — | **WORKING** | 4 | downloaded JSON verdict and id = API report; print button present | — | Print dialog itself not automatable |
+| 16 | Rental assistant without AI | Cited excerpts; nothing sent to a model | `assistant-panel` | `POST /api/v1/assistant` | Supabase FTS | **WORKING** | 4 | EXCERPTS_ONLY with 4 citations (screenshot 04) | — | — |
+| 17 | Rental assistant with AI (gpt-oss-20b + Gemma 4, Validator V2, revision) | Verified answer or safe fallback | `assistant-panel` | same | Workers AI, pgvector, consent, beta, Turnstile | **PARTIALLY_WORKING** | 3 | 5/8 verified on real infrastructure (G1, G3, G4, G5, A2); fallbacks G2 (scope), G6 (truncation), A3 (generation failed) | **P-1** safety false positives, **P-2** prompts, **P-3** verification latency, **P-7** segment ids, **P-8** scope false positive | Production AI run by owner; latency ~35 s median |
+| 18 | Semantic RAG (pgvector + FTS, RRF) | Real semantic retrieval with provenance | report / assistant | both | Supabase pgvector, bge-small | **PARTIALLY_WORKING** | 3 (semantic), 4 (FTS) | Real infrastructure: `retriever=postgres-hybrid methods=HYBRID_RRF`; production without consent: FTS only | — | Embeddings require consent → owner run |
+| 19 | Multi-agent orchestration | Supervisor (gpt-oss tool call) → retrieval → Rental Guidance (gpt-oss) → Validator V2 (deterministic + Gemma verification) → Revision (gpt-oss) → publish/fallback; plus Extraction (Gemma) and Scam Analysis (Gemma) | traces | all | LangGraph | **PARTIALLY_WORKING** | 3 | traces list `gpt-oss-20b` and `gemma-4-26b-a4b-it` on every AI answer | — | Production AI run by owner |
+| 20 | Private AI beta gate | AI-consented requests need a beta code (SHA-256 compared in constant time); non-AI unaffected | `BetaCodeField` | all AI paths | — | **WORKING** | 4 | no code / wrong code → 403 `beta_access_required`; field shown on consent | new (P-4) | — |
+| 21 | Turnstile | Missing, invalid and replayed tokens refused; real human tokens accepted | `useHumanCheck` | all AI paths | Cloudflare Turnstile | **PARTIALLY_WORKING** | 4 (rejections) | no token → 403; forged token → 403 via siteverify; widget renders after consent | — | Acceptance of a real human token and replay rejection: owner run (automation is refused by design) |
+| 22 | Per-client rate limits | 20/min per client behind Cloudflare | — | middleware | CF-Connecting-IP | **WORKING** | 4 | burst 60 → 20 × 200 + 40 × 429; forged CF-Connecting-IP refused by Cloudflare's edge | R-4 (earlier) | — |
+| 23 | CORS | Pages origin only (not authentication) | — | middleware | — | **WORKING** | 4 | Pages origin allowed; others 400 | — | — |
+| 24 | Quota (8,000/day app cap, atomic reservations) | Global and per-analysis caps; AI → UNKNOWN when exhausted | — | quota | Supabase | **PARTIALLY_WORKING** | 4 | Per-call settlement matches Cloudflare's reported neurons exactly. **Cloudflare's allocation (10,000) was exhausted while the app ledger read ≈ 3,046 for the UTC day**; every AI step then failed closed (UNKNOWN / excerpts) | Discrepancy documented, cause unverified (Cloudflare usage window or other account usage) | Owner: check Cloudflare usage |
+| 25 | Mobile | Usable on phones | all | — | — | **WORKING** | 4 | no horizontal overflow on the mobile report (Pixel 7) | — | — |
+| 26 | Saved reports / accounts | Not stored by default | — | — | — | **INTENTIONALLY_UNAVAILABLE** | — | reports are returned, not stored | — | — |

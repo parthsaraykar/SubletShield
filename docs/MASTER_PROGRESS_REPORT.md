@@ -722,3 +722,36 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - **Script and evidence tables:** updated.
   - **Links:** `submission/Demo_Link.txt` added; `REPO_URL` set in the notebooks.
 - **Release gate:** public AI stays **off**. It needs owner sign-off on the smoke result, the Supabase Data API confirmation, and the `ACCUSATION` policy question.
+
+## M46 — Production functionality sprint (2026-12-11)
+- **Objective:** make every implemented core feature work and be reachable on the deployed site, without redesign or new product features. Evidence levels are kept distinct (source code / mocked / real infrastructure / production).
+- **Defects fixed** (`docs/progress/PRODUCTION_COMPLETION.md`; commits `25c178d` → `5244036`):
+  - **P-1 Structural safety classification.** Risk statements and payment reassurance; accusation needs a specific referent or a quantified group of people (a regression on frozen dev d23 was caught and fixed); the mislabelled whole-text "guarantee" rule was removed. Frozen V2-D replay: 0/48 decisions differ.
+  - **P-2 Prompts.** `rental_guidance_v3`, `answer_revision_v2`.
+  - **P-3 Verification.** Concurrent verification shards.
+  - **P-4 Private AI beta.** A beta code (digest) plus Turnstile, and a start-up guard.
+  - **P-6 Boston street-name casing.** CKAN filters are case-sensitive; the data mixes casings per record.
+  - **P-7 Segment ids** renumbered before validation.
+  - **P-8 Gerund subjects** are generic, not listing-specific.
+  - **P-9 UI:** conflicting extracted values are not auto-filled.
+  - **P-10 ZIP-only HUD benchmark.**
+  - **P-11 Rent ratio wording.**
+  - **P-12 Drain the request body** before an early 429/503.
+  - **P-13 UI:** "Check the form" title.
+- **Not applied:** P-5 (an automation key for production AI smoke tests), blocked by the auto-mode classifier as oversight-sensitive. Owner decision.
+- **Production verification:**
+  - deterministic API checks 27/28 (the failure is my wrong expectation);
+  - browser journeys 15/15 (including export, mobile, beta and Turnstile gates);
+  - security: beta / Turnstile / consent / rate-limit / CORS / upload / log-privacy probes passed.
+- **Real infrastructure, same code** (local server, real Workers AI / pgvector / Boston / HUD):
+  - investigations 6/6 as expected (one expectation of mine wrong);
+  - Gemma extraction worked;
+  - assistant 5/8 verified with both LLMs in each trace, 3 safe fallbacks, no unsafe publication.
+- **Open: Q-1.** Cloudflare reported its 10,000-neuron daily allocation exhausted (HTTP 429 / 4006) while the app ledger read ≈ 3,046 for the UTC day. Per-call settlement matches Cloudflare's reported neurons. Cause unverified (possible non-UTC window: 7,646 neurons were used on 2026-12-10 19:00–21:00 UTC). Every AI step failed closed. The post-fix AI measurement is pending the allocation's return.
+- **Tests:** backend 2,611 passed / 3 skipped; ruff clean; frontend lint + tsc clean; Playwright 15/15.
+- **New docs:** `PRODUCTION_FEATURE_MATRIX.md`, `PRODUCTION_FUNCTIONAL_VERIFICATION.md`, `PRODUCTION_PERFORMANCE.md`, `FRONTEND_INVENTORY.md`, `progress/PRODUCTION_COMPLETION.md`.
+- **Limitations:**
+  - production AI is not level-4 verified (Turnstile needs a human; owner run documented);
+  - latency rose (median 34.6 s per question vs 29.5 s frozen);
+  - lexical safety rules remain evadable by paraphrase;
+  - entity-owner names that embed a person's name (family trusts) remain in the recorded fixtures (pre-existing; owner decision before sharing the repository).

@@ -8,11 +8,18 @@
 | Bot protection (Turnstile widget, managed mode, hostname `subletshield.pages.dev`) | site key in the Pages build; secret only on Render and in the git-ignored `.env.deploy` | Free |
 | Database | existing Supabase project, runtime role `subletshield_app` only | Free |
 
-**Public AI is OFF** (`SUBLETSHIELD_AI_ENABLED=false`): the public site runs the deterministic checks, and AI steps report
-UNKNOWN. The Cloudflare AI credentials are **not** stored on Render. Turning AI on means adding them and setting the flag
-to `true`, which happens only after the owner signs off on the release gates below.
+**AI access (2026-12-11): access-controlled beta.** `SUBLETSHIELD_AI_ENABLED=true` with `SUBLETSHIELD_PUBLIC_DEPLOYMENT=true`.
+- **Requirements:** every AI-consented request needs an **`X-Beta-Access` code**, compared against its SHA-256 digest `SUBLETSHIELD_AI_BETA_CODE_SHA256`, **and** a human-solved Turnstile token.
+- **Fail-safe:** the start-up guard refuses AI on a public deployment without Turnstile and (a beta digest or `SUBLETSHIELD_AI_PUBLIC_ACCESS=true`).
+- **Without AI:** everyone can run the rule-based checks and get cited excerpts.
+- **Credentials:** the Workers AI token on Render is the least-privilege Workers-AI-only token.
+- **The beta code** is `SUBLETSHIELD_BETA_ACCESS_CODE` in the git-ignored `.env.deploy`. Give it only to authorised testers.
+- **Rotating the code:** set a new digest (several comma-separated digests are allowed).
+- **Going public:** owner decision. Set `SUBLETSHIELD_AI_PUBLIC_ACCESS=true` and remove the digest, then rebuild the frontend without `NEXT_PUBLIC_AI_BETA`.
 
-**Redeploying the frontend:** `cd frontend && NEXT_PUBLIC_API_BASE_URL=https://subletshield-api.onrender.com NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site key> npm run build && npx wrangler@4 pages deploy out --project-name subletshield --branch main` (with `CLOUDFLARE_API_TOKEN` = the deploy token and `CLOUDFLARE_ACCOUNT_ID`).
+Frontend build for the beta: `NEXT_PUBLIC_AI_BETA=1` (shows the code field).
+
+**Redeploying the frontend:** `cd frontend && NEXT_PUBLIC_AI_BETA=1 NEXT_PUBLIC_API_BASE_URL=https://subletshield-api.onrender.com NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site key> npm run build && npx wrangler@4 pages deploy out --project-name subletshield --branch main` (with `CLOUDFLARE_API_TOKEN` = the deploy token and `CLOUDFLARE_ACCOUNT_ID`).
 **Redeploying the backend:** push to `main`, then trigger a manual deploy (`autoDeployTrigger: off`).
 
 **Gate:** deploy only after (1) the independent source-code review of Validator V2 is complete and (2) the owner
@@ -93,7 +100,7 @@ authorizes deployment. No billing anywhere. All provider facts below were checke
 **Not claimed:** IP-based limits and Turnstile reduce abuse; they cannot prevent a distributed attacker from using up the free
 AI budget. When the budget runs out, the deterministic checks keep working.
 
-## Release gates (status 2026-12-11)
+## Release gates (status 2026-12-11, production sprint; see PRODUCTION_FEATURE_MATRIX.md)
 | Gate | Status |
 |---|---|
 | New critical safety regressions resolved | ✅ `test_release_fixes.py` (fooled-verifier simulation) |
@@ -119,3 +126,15 @@ Until every ⏳ is closed, run as a **limited, access-controlled beta**: share t
 | Supabase | Runtime role, RLS and TLS (`sslmode=require` enforced by the app) verified | Confirm the Data API is disabled |
 
 Order once access exists: push to GitHub, create the Render Blueprint (the env vars from `render.yaml`; runtime DB URL only), check `/health` and `/ready`, create the Pages project (`NEXT_PUBLIC_API_BASE_URL`), create the Turnstile widget (site key in Pages, secret in Render), set `SUBLETSHIELD_CORS_ORIGINS`, then verify the proxy, TLS and Turnstile. Run as a private beta until every gate is green.
+
+## Production sprint status (2026-12-11)
+- **Commits:** backend live at `2da8693`; Pages built from `f0923f8` (same backend code).
+- **Production verification:**
+  - deterministic API checks 27/28 (the one failure is a wrong expectation);
+  - browser journeys 15/15;
+  - security probes: `docs/PRODUCTION_FUNCTIONAL_VERIFICATION.md`.
+- **Public unrestricted AI: NOT enabled.** Remaining gates:
+  1. owner run of production AI through the website (Turnstile needs a human; §5 of the verification doc);
+  2. Supabase Data API disabled (owner);
+  3. explaining the Cloudflare allocation gap (Q-1);
+  4. a fresh post-fix AI smoke result.
