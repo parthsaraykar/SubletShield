@@ -1,4 +1,19 @@
-# Deployment guide and release gate (prepared 2026-12-10; NOT deployed)
+# Deployment guide and release gate
+
+## Live deployment (2026-12-11), all free tier
+| Part | URL / id | Plan |
+|---|---|---|
+| Frontend (Cloudflare Pages, direct upload of `frontend/out`) | **https://subletshield.pages.dev** | Free |
+| Backend (Render web service `srv-dce0r8uk1f9s73a6d8f0`, Oregon) | **https://subletshield-api.onrender.com** (`/health`, `/ready`) | **free** (confirmed in the API response) |
+| Bot protection (Turnstile widget, managed mode, hostname `subletshield.pages.dev`) | site key in the Pages build; secret only on Render and in the git-ignored `.env.deploy` | Free |
+| Database | existing Supabase project, runtime role `subletshield_app` only | Free |
+
+**Public AI is OFF** (`SUBLETSHIELD_AI_ENABLED=false`): the public site runs the deterministic checks, and AI steps report
+UNKNOWN. The Cloudflare AI credentials are **not** stored on Render. Turning AI on means adding them and setting the flag
+to `true`, which happens only after the owner signs off on the release gates below.
+
+**Redeploying the frontend:** `cd frontend && NEXT_PUBLIC_API_BASE_URL=https://subletshield-api.onrender.com NEXT_PUBLIC_TURNSTILE_SITE_KEY=<site key> npm run build && npx wrangler@4 pages deploy out --project-name subletshield --branch main` (with `CLOUDFLARE_API_TOKEN` = the deploy token and `CLOUDFLARE_ACCOUNT_ID`).
+**Redeploying the backend:** push to `main`, then trigger a manual deploy (`autoDeployTrigger: off`).
 
 **Gate:** deploy only after (1) the independent source-code review of Validator V2 is complete and (2) the owner
 authorizes deployment. No billing anywhere. All provider facts below were checked on the official docs on 2026-12-10.
@@ -78,7 +93,7 @@ authorizes deployment. No billing anywhere. All provider facts below were checke
 **Not claimed:** IP-based limits and Turnstile reduce abuse; they cannot prevent a distributed attacker from using up the free
 AI budget. When the budget runs out, the deterministic checks keep working.
 
-## Release gates (status 2026-12-10)
+## Release gates (status 2026-12-11)
 | Gate | Status |
 |---|---|
 | New critical safety regressions resolved | ✅ `test_release_fixes.py` (fooled-verifier simulation) |
@@ -87,11 +102,11 @@ AI budget. When the budget runs out, the deterministic checks keep working.
 | Follow-up safety | ✅ vetted suggestions only |
 | Render runtime resources verified | ✅ clean clone: build, resource check, server endpoints |
 | Upload concurrency bounded | ✅ slots before buffering; peak 335 MB at the default 2 (`SUBLETSHIELD_MAX_CONCURRENT_UPLOADS=1` → 233 MB) |
-| Production Turnstile enabled and verified | ⏳ needs production keys (the code path is verified with test keys) |
+| Production Turnstile enabled and verified | ✅ the widget renders in production after AI consent (CSP allows it). The API refuses AI-consented requests with no token (403) and with a well-formed forged token (403, via Cloudflare `siteverify`). Requests without AI consent are unaffected (200) |
 | Supabase Data API disabled | ⏳ owner confirmation |
 | Restricted DB account + TLS | ✅ runtime role; the app enforces `sslmode=require` on remote URLs (client-side `ssl_in_use=True`; `pg_stat_ssl` reports the internal pooler hop) |
-| Trusted proxy configuration | ⏳ verify after the first deploy (see Render step 4) |
-| Real post-fix inference smoke test | ❌ **ran 2026-12-11 00:06 UTC on fresh quota: 0/3 published verified, 3/3 fail-closed to cited excerpts** (`evaluation/validator_v2/results/e2e_release_smoke.json`, 394 neurons). Both agents ran (gpt-oss generation and revision, Gemma verification). Public AI answers stay **off**; deterministic checks are unaffected |
+| Trusted proxy configuration | ✅ after fix R-4. On Render the rightmost X-Forwarded-For entry is a Cloudflare edge IP, so the limit did **not** hold before the fix (59/60 and 49/60 of a parallel burst passed a 20/min limit). With `SUBLETSHIELD_TRUSTED_CLIENT_IP_HEADER=cf-connecting-ip`, exactly **20/60** passed (40 × 429). A client-supplied `CF-Connecting-IP` is refused by Cloudflare's edge (403, `server: cloudflare`). **Not verified:** whether Render's origin can be reached bypassing Cloudflare. IP limits reduce abuse; they do not prevent it |
+| Real inference smoke test | 🟡 the first run (00:06 UTC) published 0/3 verified. Diagnosis and fixes R-1 to R-3 are in `docs/progress/RELEASE_FIXES.md` §6. The post-fix run (`e2e_release_smoke_postfix.json`) published **1/3 verified**; the other 2 revisions still broke a rule and fell back to cited excerpts. All stages ran with both LLMs. **Owner decision required** before public AI |
 
 Until every ⏳ is closed, run as a **limited, access-controlled beta**: share the URL privately and keep Turnstile on.
 

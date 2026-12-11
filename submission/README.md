@@ -27,15 +27,15 @@ SubletShield_Submission/
 | `Colab_Link.txt` | none | **TBD placeholder** | Upload the notebook to Colab, share it as "anyone with the link can view", paste the URL |
 | `SubletShield_Report.pdf` | `report/SubletShield_Report.md` | Draft, about 2,300 words of prose plus 5 tables | Fill in the author name and demo URL; convert, e.g. `pandoc report/SubletShield_Report.md -o SubletShield_Report.pdf` (needs a PDF engine), then check that it is 3–5 pages |
 | `SubletShield_Presentation.pptx/.pdf` | `slides/SubletShield_Slides.md` (Marp, 10 slides, speaker notes as HTML comments) | Draft | Fill in the name; export, e.g. `npx @marp-team/marp-cli slides/SubletShield_Slides.md --pptx` (or `--pdf`) |
-| `Demo_Link.txt` | none | **TBD placeholder** | Deploy per `docs/DEPLOYMENT.md`, **only after** the Validator V2 review and your authorization; paste the Pages URL |
+| `Demo_Link.txt` | `Demo_Link.txt` | **Done:** https://subletshield.pages.dev (free tier; public AI off until the release gates pass) | none |
 | `Recorded_Presentation_Link.txt` | `slides/presentation_script.md` (script, ≤ 10 min, with timings and the live demo) | **TBD placeholder** | Record it, upload as unlisted, paste the URL |
 | `architecture/` | `architecture/diagrams.md` (3 Mermaid diagrams) | Draft | Optionally render to PNG/SVG (e.g. `npx @mermaid-js/mermaid-cli -i diagrams.md`) |
 | `evaluation/` | `evaluation/evidence_tables.md` | Draft | Copy `evaluation/product_eval_v1/results/*.json`, `evaluation/validator_v2/results/*.json` and `evaluation/product_eval_v1/RESULTS.md` next to it |
 | `source/` | none | To be produced | Run the `git archive` command below |
 
-The **TBD** values in the drafts are: the author name, the demo URL, the Colab URL, the recording URL, the GitHub repository URL
-(`REPO_URL` in the notebook), the run-1 total neurons of the Validator V2 E2E run (not in the committed files), and the
-post-review E2E publication rate of Validator V2 (not yet re-measured).
+The remaining **TBD** values are the author name, the Colab URL and the recording URL. Two more items are not filled in:
+the run-1 total neurons of the Validator V2 E2E run (not in the committed files), and repository access for graders.
+`REPO_URL` points at the **private** GitHub repository, so graders need access before the notebook can clone it.
 
 ## How `source/` is produced (from git, excluding secrets)
 

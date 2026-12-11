@@ -682,3 +682,43 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Render config change:** `render.yaml` now sets `SUBLETSHIELD_AI_ENABLED=false`, because the release smoke gate was not met (M43). The deterministic checks keep running.
 - **Render API:** the workspace was found with 0 services. `POST /v1/services` (plan `free`, given explicitly, AI off, runtime DB URL only, no Cloudflare credentials) returned **400 "repository URL is invalid or unfetchable"**, because Render is not connected to the private GitHub repo. No resource was created: the service count is still 0.
 - **Owner action:** install the Render GitHub App on this repository only.
+
+## M45 — Free-tier deployment, smoke-failure diagnosis, fixes R-1 to R-4 (2026-12-11)
+- **Deployment (all free):**
+  - **Frontend:** https://subletshield.pages.dev, a Pages project created by API and deployed by direct upload with `wrangler@4`, using the new least-privilege deploy token (verified: Pages and Turnstile APIs return 200).
+  - **Backend:** https://subletshield-api.onrender.com, Render service `srv-dce0r8uk1f9s73a6d8f0`. The plan is **free**, confirmed in the API response.
+  - **Turnstile:** a managed widget for `subletshield.pages.dev`.
+  - **Backend environment:** AI is off, CORS allows only the Pages origin, and the only database credential is the runtime-role URL. No Cloudflare AI credentials are on Render.
+- **Production checks:**
+  - `/health` returns ok. `/ready` reports AI disabled and Postgres FTS retrieval, so the database is reachable from Render.
+  - **CORS:** the Pages origin is allowed; any other origin gets 400.
+  - **Headers:** the CSP and security headers are served.
+  - **Browser (Chromium):** the demo scenario returns `LIKELY_SCAM`; AI consent defaults to off; a live listing check returns LIVE `LIKELY_SCAM`, with property WARNING from real Boston records, conversation HIGH_RISK and the unavailable checks UNKNOWN.
+  - **Turnstile:** the widget renders after AI consent. The API refuses requests with no token or a forged token (403).
+  - **Secrets:** a value scan of the frontend build found 0 secrets.
+- **Smoke-failure diagnosis:**
+  - The diagnostic harness `evaluation/validator_v2/diag_smoke.py` captured the raw model responses and the validator internals (`results/e2e_release_smoke_diagnostic.json`).
+  - **Root cause:** in mode H, a safety or deterministic rejection skipped semantic verification, so the single revision missed unsupported claims.
+  - **Contributing cause:** the generation token limit; one draft used 1,780 of 1,868 tokens, and truncated JSON surfaced as a `JSONDecodeError`.
+  - **Not causes:** quota. The probable false positives (`PAYMENT_INSTRUCTION` on a gerund warning, `ACCUSATION` on a generic caution) were left unchanged, because weakening safety is not authorized.
+  - **Upstream event:** one Gemma read timeout at 30.5 s, which failed closed.
+  - Full table: `docs/progress/RELEASE_FIXES.md` §6.
+- **Fixes:**
+  - **R-1** (full feedback before the revision; status unchanged; default off, so the V2-D replay of the frozen benchmark shows 0/48 decisions differ).
+  - **R-2** (generation limit raised from 1,100 to 1,800 tokens).
+  - **R-3** (truncation reported by name).
+  - **R-4** (per-client rate limits keyed on `CF-Connecting-IP`).
+  - **Tests:** backend **2,552 passed / 3 skipped**; ruff clean.
+- **Post-fix smoke test** (`e2e_release_smoke_postfix.json`, 3 dev questions, 442.9 neurons):
+  - **1/3 published verified.** d-q1 used the R-1 feedback and was verified after its revision.
+  - d-q2 and d-q3: the revisions still violated `ACCUSATION` and `SCOPE_MISMATCH`, and fell back to cited excerpts.
+  - Every stage ran with real gpt-oss-20b and gemma-4-26b.
+  - n=3: not an accuracy claim.
+- **Neurons today:** about 394 (first smoke test) + 443 (diagnostic) + 443 (post-fix), roughly 1,280 of the 8,000 cap.
+- **Proxy fix in production:** the 60-request burst gave 20 × 200 and 40 × 429. A forged `CF-Connecting-IP` is refused by Cloudflare's edge.
+- **Academic artifacts:**
+  - **Report:** the smoke paragraph and deployment status were updated; still 5 pages.
+  - **Slide 8:** shows "1/3 after targeted fixes (0/3 before)". Slide 9 and the speaker notes were updated, and the deck validator passed.
+  - **Script and evidence tables:** updated.
+  - **Links:** `submission/Demo_Link.txt` added; `REPO_URL` set in the notebooks.
+- **Release gate:** public AI stays **off**. It needs owner sign-off on the smoke result, the Supabase Data API confirmation, and the `ACCUSATION` policy question.

@@ -170,7 +170,7 @@ docs/VALIDATOR_V2_EVALUATION.md, docs/review/VALIDATOR_V2_SELF_REVIEW.md.
 **Assistant end to end with V2 (8 questions):**
 - 6/8 published fully verified; 2/8 fell back to excerpts
 - median 29.5 s and 134.2 neurons per question
-- **Post-fix release smoke test (separate, 3 questions): 0/3 verified; all fell back to cited excerpts**
+- **Release smoke tests (separate, 3 questions): 0/3 verified, then 1/3 after targeted fixes (no safety rule relaxed)**
 
 **Caveat:** these are designer-authored synthetic sets, so they are **not real-world accuracy**.
 

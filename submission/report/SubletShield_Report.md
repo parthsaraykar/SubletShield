@@ -38,8 +38,9 @@ It returns a verdict (`CHECKS_PASSED`, `CAUTION` or `LIKELY_SCAM`) with per-chec
 `HIGH_RISK`, `UNKNOWN`, `NOT_APPLICABLE`) and cited guidance. Missing evidence or a failed API call never becomes PASSED;
 `LIKELY_SCAM` is a risk assessment, not an accusation. A rental assistant answers open-ended questions from retrieved
 sources. Stack: Next.js static export (Cloudflare Pages), FastAPI + Pydantic v2 + LangGraph (Render Free), Supabase
-Postgres + pgvector (Free), Cloudflare Workers AI (Free). Hosting is prepared but **not deployed**; deployment is gated on
-independent review and owner authorization (`docs/DEPLOYMENT.md`). Demo URL: **TBD**.
+Postgres + pgvector (Free), Cloudflare Workers AI (Free). Deployed on free tiers: **https://subletshield.pages.dev** (API
+`subletshield-api.onrender.com`; Turnstile on). Public AI answers are **off** until the release gates pass, so the public
+demo runs the deterministic checks; AI features are shown in the recording (`docs/DEPLOYMENT.md`).
 
 ## 3. Multi-agent architecture
 
@@ -214,12 +215,12 @@ product evaluation v1 with real generation (`evaluation/validator_v2/results/e2e
 | Median latency per question | 29.5 s | about 9 s |
 | Median neurons per question | 134.2 | about 44 |
 
-Validator V2 costs about 3× the inference and latency of V1. A separate post-fix release smoke test (3 dev questions, fresh
-quota, `e2e_release_smoke.json`) published **0/3** verified answers: two first drafts were rejected by the stricter safety
-rules (a payment instruction, an accusation) and their revisions each kept one claim the verifier found unsupported; one
-generation returned invalid JSON twice. All three fell back to cited excerpts (fail-closed; median 40.4 s, 128.8 neurons).
-The frozen run had published 1/3 on the same questions. With n=3 this is not a measured regression, but the release gate
-for public AI access is **not met**.
+Validator V2 costs about 3× the inference and latency of V1. **Release smoke tests (separate, 3 dev questions each).**
+The first published **0/3** verified. Traced diagnosis found that a safety rejection skipped semantic verification, so
+the single revision never learned of unsupported claims; and a draft used 95% of its token limit (truncated JSON). After
+targeted fixes (full feedback before the revision, a larger generation budget, truncation named; no safety rule
+relaxed; frozen V2-D decisions unchanged, 0/48), the rerun published **1/3**; the other two revisions still broke a
+rule and fell back to cited excerpts. n=3 is not an accuracy measurement; public AI answers stay disabled pending review.
 
 **Other measurements.** On an 8-screenshot dev set, field extraction was 12/12, prompt-injection compliance 8/8 and
 warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine end-to-end investigation scenarios on real

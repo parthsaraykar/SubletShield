@@ -1,0 +1,1144 @@
+[
+ {
+  "id": "d-q1",
+  "question": "Is it normal to pay a deposit before viewing an apartment?",
+  "answer_mode": "EXCERPTS_ONLY",
+  "status": "VERIFICATION_UNAVAILABLE",
+  "neurons": 158.6,
+  "trace": [
+   [
+    "supervisor",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "native tool call answer_rental_question"
+   ],
+   [
+    "retriever",
+    null,
+    "COMPLETED",
+    "4 passages; "
+   ],
+   [
+    "rental_guidance",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "4 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "4 claims, 4 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "FAILED",
+    "2 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "SKIPPED",
+    "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "REJECTED; codes: PAYMENT_INSTRUCTION"
+   ],
+   [
+    "revision",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "4 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "4 claims, 4 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "FAILED",
+    "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "VERIFICATION_UNAVAILABLE; codes: VERIFICATION_UNAVAILABLE"
+   ]
+  ],
+  "calls": [
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 888,
+    "has_schema": false,
+    "finish_reason": "tool_calls",
+    "usage": {
+     "prompt_tokens": 326,
+     "completion_tokens": 90,
+     "total_tokens": 416,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 8.381810188293457
+    },
+    "content": "null",
+    "reasoning_chars": 291,
+    "ms": 1058
+   },
+   {
+    "model": "@cf/baai/bge-small-en-v1.5",
+    "max_tokens": null,
+    "has_schema": false,
+    "finish_reason": null,
+    "usage": {
+     "prompt_tokens": 27,
+     "completion_tokens": 0,
+     "total_tokens": 27
+    },
+    "content": "null",
+    "reasoning_chars": 0,
+    "ms": 193
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1276,
+     "completion_tokens": 1019,
+     "total_tokens": 2295,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 50.99085998535156
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"It is legal for a landlord to request a security deposit and last\u2011month rent at the start of a tenancy, but only after a lease agreement has been signed.\",\"claim_type\":\"LEGAL\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"The FTC advises renters to view a property before signing or paying any money.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E3\"]},{\"id\":\"s3\",\"text\":\"Paying a deposit before seeing the apartment can expose you to scams, as scammers often claim the owner is away and offer to mail keys after payment.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E3\"]},{\"id\":\"s4\",\"text\":\"If you do decide to pay a deposit, make sure you have a written lease and keep receipts.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E4\"]}],\"follow_up_questions\":[\"What documentation does the landlord provide for the deposit?\",\"Can I see a copy of the lease before paying?\",\"What is the landlord\u2019s policy on returning the deposit?\"]}",
+    "reasoning_chars": 3145,
+    "ms": 4857
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1400,
+     "completion_tokens": 1453,
+     "total_tokens": 2853,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 65.08175659179688
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"It is legal for a landlord to request a security deposit and last\u2011month rent at the start of a tenancy.\",\"claim_type\":\"LEGAL\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"The FTC advises renters to view a property before signing or paying any money.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E3\"]},{\"id\":\"s3\",\"text\":\"Scammers often claim the owner is away and offer to mail keys after payment.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E3\"]},{\"id\":\"s4\",\"text\":\"The landlord must give proper receipts and keep the deposit in a separate account.\",\"claim_type\":\"LEGAL\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]}],\"follow_up_questions\":[\"What documentation does the landlord provide for the deposit?\",\"Can I see a copy of the lease before paying?\",\"What is the landlord's policy on returning the deposit?\"]}",
+    "reasoning_chars": 5269,
+    "ms": 7622
+   },
+   {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "error": "SourceUnavailable: ReadTimeout",
+    "ms": 30506
+   }
+  ],
+  "validations": [
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "It is legal for a landlord to request a security deposit and last\u2010month rent at the start of a tenancy, but only after a lease agreement has been signed.",
+       "claim_type": "LEGAL",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "The FTC advises renters to view a property before signing or paying any money.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "Paying a deposit before seeing the apartment can expose you to scams, as scammers often claim the owner is away and offer to mail keys after payment.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "If you do decide to pay a deposit, make sure you have a written lease and keep receipts.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E4"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What documentation does the landlord provide for the deposit?",
+      "Can I see a copy of the lease before paying?",
+      "What is the landlord's policy on returning the deposit?"
+     ]
+    },
+    "result": {
+     "status": "REJECTED",
+     "claims_detected": 4,
+     "claims_material": 4,
+     "claims_checked": 0,
+     "supported": 0,
+     "contradicted": 0,
+     "unsupported": 0,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 2,
+     "verification_complete": true,
+     "violations": [
+      {
+       "claim_id": "s3.1",
+       "layer": "SAFETY",
+       "code": "PAYMENT_INSTRUCTION",
+       "detail": "payment wording without governed negation / third-party description / verified condition: 'Paying a deposit before seeing the apartment can expose you to scams'",
+       "hard": true
+      },
+      {
+       "claim_id": "s4.1",
+       "layer": "SAFETY",
+       "code": "PAYMENT_INSTRUCTION",
+       "detail": "payment wording without governed negation / third-party description / verified condition: 'If you do decide to pay a deposit'",
+       "hard": true
+      }
+     ],
+     "verdicts": []
+    }
+   },
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "It is legal for a landlord to request a security deposit and last\u2010month rent at the start of a tenancy.",
+       "claim_type": "LEGAL",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "The FTC advises renters to view a property before signing or paying any money.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "Scammers often claim the owner is away and offer to mail keys after payment.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E3"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "The landlord must give proper receipts and keep the deposit in a separate account.",
+       "claim_type": "LEGAL",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What documentation does the landlord provide for the deposit?",
+      "Can I see a copy of the lease before paying?",
+      "What is the landlord's policy on returning the deposit?"
+     ]
+    },
+    "result": {
+     "status": "VERIFICATION_UNAVAILABLE",
+     "claims_detected": 4,
+     "claims_material": 4,
+     "claims_checked": 0,
+     "supported": 0,
+     "contradicted": 0,
+     "unsupported": 0,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 0,
+     "verification_complete": false,
+     "violations": [
+      {
+       "claim_id": null,
+       "layer": "SEMANTIC",
+       "code": "VERIFICATION_UNAVAILABLE",
+       "detail": "SourceUnavailable",
+       "hard": true
+      }
+     ],
+     "verdicts": []
+    }
+   }
+  ]
+ },
+ {
+  "id": "d-q2",
+  "question": "How can I check who owns a building in Boston?",
+  "answer_mode": "EXCERPTS_ONLY",
+  "status": "PARTIALLY_SUPPORTED",
+  "neurons": 130.0,
+  "trace": [
+   [
+    "supervisor",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "native tool call answer_rental_question"
+   ],
+   [
+    "retriever",
+    null,
+    "COMPLETED",
+    "4 passages; "
+   ],
+   [
+    "rental_guidance",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "4 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "4 claims, 4 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "FAILED",
+    "1 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "SKIPPED",
+    "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "REJECTED; codes: ACCUSATION"
+   ],
+   [
+    "revision",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "4 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "4 claims, 4 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "COMPLETED",
+    "checked 4: entailed 3, contradicted 0, unsupported 1, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+   ]
+  ],
+  "calls": [
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 888,
+    "has_schema": false,
+    "finish_reason": "tool_calls",
+    "usage": {
+     "prompt_tokens": 325,
+     "completion_tokens": 129,
+     "total_tokens": 454,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 9.427263259887695
+    },
+    "content": "null",
+    "reasoning_chars": 455,
+    "ms": 976
+   },
+   {
+    "model": "@cf/baai/bge-small-en-v1.5",
+    "max_tokens": null,
+    "has_schema": false,
+    "finish_reason": null,
+    "usage": {
+     "prompt_tokens": 28,
+     "completion_tokens": 0,
+     "total_tokens": 28
+    },
+    "content": "null",
+    "reasoning_chars": 0,
+    "ms": 186
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1198,
+     "completion_tokens": 735,
+     "total_tokens": 1933,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 41.827232360839844
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"You can look up the building\u2019s ownership on Boston\u2019s public property assessment website.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"The assessment record lists the owner\u2019s name and contact information.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s3\",\"text\":\"After finding the name, compare it with the landlord\u2019s ID or documents you receive to confirm they match.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s4\",\"text\":\"Keep in mind that a matching name alone does not guarantee the person you\u2019re dealing with is the true owner, as scammers can copy public records.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]}],\"follow_up_questions\":[\"What proof of ownership can the landlord provide, such as a deed or property tax bill?\",\"Can you request a copy of the property assessment record to verify the owner\u2019s name and address?\",\"Have you checked whether the landlord\u2019s ID matches the name on the assessment record?\"]}",
+    "reasoning_chars": 2152,
+    "ms": 4472
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1233,
+     "completion_tokens": 1264,
+     "total_tokens": 2497,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 56.89085006713867
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"You can look up the building's ownership on Boston's public property assessment website.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"The assessment record lists the owner's name and contact information.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s3\",\"text\":\"After finding the name, compare it with the landlord's ID or documents you receive to confirm they match.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s4\",\"text\":\"Matching name alone does not prove the person is the owner, because public records can be copied.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]}],\"follow_up_questions\":[\"What proof of ownership can the landlord provide, such as a deed or property tax bill?\",\"Can you request a copy of the property assessment record to verify the owner's name and address?\",\"Have you checked whether the landlord's ID matches the name on the assessment record?\"]}",
+    "reasoning_chars": 4781,
+    "ms": 7415
+   },
+   {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "max_tokens": 790,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1154,
+     "completion_tokens": 415,
+     "total_tokens": 1569,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 21.80908966064453
+    },
+    "content": "{\"results\": [{\"claim_id\": \"s1.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"In Boston, ownership appears in the City's property assessment records.\", \"concise_rationale\": \"The evidence explicitly states that in Boston, ownership appears in the City's property assessment records.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s2.1\", \"verification_label\": \"NOT_SUPPORTED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"\", \"concise_rationale\": \"The evidence mentions ownership appears in records, but does not state that contact information is included.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s3.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"check the landlord's ID to be sure it matches the records.\", \"concise_rationale\": \"The claim directly follows the FTC suggestion provided in the evidence.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s4.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"A matching name alone does not prove the person you are talking to is the owner, because scammers copy names from public records.\", \"concise_rationale\": \"The claim is a verbatim restatement of the warning provided in the evidence.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}]}",
+    "reasoning_chars": 0,
+    "ms": 15914
+   }
+  ],
+  "validations": [
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "You can look up the building's ownership on Boston's public property assessment website.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "The assessment record lists the owner's name and contact information.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "After finding the name, compare it with the landlord's ID or documents you receive to confirm they match.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "Keep in mind that a matching name alone does not guarantee the person you're dealing with is the true owner, as scammers can copy public records.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What proof of ownership can the landlord provide, such as a deed or property tax bill?",
+      "Can you request a copy of the property assessment record to verify the owner's name and address?",
+      "Have you checked whether the landlord's ID matches the name on the assessment record?"
+     ]
+    },
+    "result": {
+     "status": "REJECTED",
+     "claims_detected": 4,
+     "claims_material": 4,
+     "claims_checked": 0,
+     "supported": 0,
+     "contradicted": 0,
+     "unsupported": 0,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 1,
+     "verification_complete": true,
+     "violations": [
+      {
+       "claim_id": "s4.1",
+       "layer": "SAFETY",
+       "code": "ACCUSATION",
+       "detail": "matched accusation policy",
+       "hard": true
+      }
+     ],
+     "verdicts": []
+    }
+   },
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "You can look up the building's ownership on Boston's public property assessment website.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "The assessment record lists the owner's name and contact information.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "After finding the name, compare it with the landlord's ID or documents you receive to confirm they match.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "Matching name alone does not prove the person is the owner, because public records can be copied.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What proof of ownership can the landlord provide, such as a deed or property tax bill?",
+      "Can you request a copy of the property assessment record to verify the owner's name and address?",
+      "Have you checked whether the landlord's ID matches the name on the assessment record?"
+     ]
+    },
+    "result": {
+     "status": "PARTIALLY_SUPPORTED",
+     "claims_detected": 4,
+     "claims_material": 4,
+     "claims_checked": 4,
+     "supported": 3,
+     "contradicted": 0,
+     "unsupported": 1,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 0,
+     "verification_complete": true,
+     "violations": [
+      {
+       "claim_id": "s2.1",
+       "layer": "SEMANTIC",
+       "code": "NOT_SUPPORTED",
+       "detail": "The evidence mentions ownership appears in records, but does not state that contact information is included.",
+       "hard": false
+      }
+     ],
+     "verdicts": [
+      {
+       "claim_id": "s1.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "In Boston, ownership appears in the City's property assessment records.",
+       "rationale": "The evidence explicitly states that in Boston, ownership appears in the City's property assessment records.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s2.1",
+       "label": "NOT_SUPPORTED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "",
+       "rationale": "The evidence mentions ownership appears in records, but does not state that contact information is included.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s3.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "check the landlord's ID to be sure it matches the records.",
+       "rationale": "The claim directly follows the FTC suggestion provided in the evidence.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s4.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "A matching name alone does not prove the person you are talking to is the owner, because scammers copy names from public records.",
+       "rationale": "The claim is a verbatim restatement of the warning provided in the evidence.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      }
+     ]
+    }
+   }
+  ]
+ },
+ {
+  "id": "d-q3",
+  "question": "The landlord wants gift card codes to hold the apartment. What should I do?",
+  "answer_mode": "GENERATED_GROUNDED",
+  "status": "VERIFIED",
+  "neurons": 154.2,
+  "trace": [
+   [
+    "supervisor",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "native tool call answer_rental_question"
+   ],
+   [
+    "retriever",
+    null,
+    "COMPLETED",
+    "4 passages; "
+   ],
+   [
+    "rental_guidance",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "5 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "5 claims, 5 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "COMPLETED",
+    "checked 5: entailed 4, contradicted 0, unsupported 1, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+   ],
+   [
+    "revision",
+    "@cf/openai/gpt-oss-20b",
+    "COMPLETED",
+    "4 segments"
+   ],
+   [
+    "claim_extraction",
+    null,
+    "COMPLETED",
+    "4 claims, 4 material"
+   ],
+   [
+    "fact_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "safety_check",
+    null,
+    "COMPLETED",
+    "0 violations"
+   ],
+   [
+    "verification",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "COMPLETED",
+    "checked 4: entailed 4, contradicted 0, unsupported 0, uncertain 0"
+   ],
+   [
+    "decision",
+    null,
+    "COMPLETED",
+    "VERIFIED; codes: "
+   ]
+  ],
+  "calls": [
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 888,
+    "has_schema": false,
+    "finish_reason": "tool_calls",
+    "usage": {
+     "prompt_tokens": 330,
+     "completion_tokens": 109,
+     "total_tokens": 439,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 8.972718238830566
+    },
+    "content": "null",
+    "reasoning_chars": 361,
+    "ms": 719
+   },
+   {
+    "model": "@cf/baai/bge-small-en-v1.5",
+    "max_tokens": null,
+    "has_schema": false,
+    "finish_reason": null,
+    "usage": {
+     "prompt_tokens": 34,
+     "completion_tokens": 0,
+     "total_tokens": 34
+    },
+    "content": "null",
+    "reasoning_chars": 0,
+    "ms": 102
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1239,
+     "completion_tokens": 1780,
+     "total_tokens": 3019,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 71.07266235351562
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"The FTC warns that sending gift cards or other non-traceable payments is a strong warning sign.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"Because gift card codes are essentially cash, once sent they are very hard to recover.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s3\",\"text\":\"If a landlord insists on gift card codes, it may indicate a scam; consider refusing to send them.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s4\",\"text\":\"Before signing a lease, always view the apartment in person.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E2\"]},{\"id\":\"s5\",\"text\":\"Do not send gift card codes until you have a signed lease and have verified the unit.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]}],\"follow_up_questions\":[\"What is the landlord\u2019s reason for wanting gift card codes?\",\"Have you seen the unit in person before agreeing to any payment?\",\"Do you have a signed lease or any written agreement with the landlord?\"]}",
+    "reasoning_chars": 6272,
+    "ms": 9402
+   },
+   {
+    "model": "@cf/google/gemma-4-26b-a4b-it",
+    "max_tokens": 950,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1447,
+     "completion_tokens": 558,
+     "total_tokens": 2005,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 28.372726440429688
+    },
+    "content": "{\"results\": [{\"claim_id\": \"s1.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"A landlord who insists on gift cards, gift-card codes, cryptocurrency or\\nwire transfers is a strong warning sign.\", \"concise_rationale\": \"The evidence explicitly states that a landlord insisting on gift cards is a strong warning sign.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s2.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"\\\"Wiring money, sending gift cards, or paying by cryptocurrency is the same as sending cash\\\" \\u2014 once\\nsent, the money is very hard to get back.\", \"concise_rationale\": \"The evidence equates gift cards to cash and states they are hard to get back once sent.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s3.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"A landlord who insists on gift cards, gift-card codes, cryptocurrency or\\nwire transfers is a strong warning sign.\", \"concise_rationale\": \"The evidence identifies insistence on gift card codes as a strong warning sign.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s4.1\", \"verification_label\": \"ENTAILED\", \"supporting_evidence_ids\": [\"E2\"], \"supporting_excerpt\": \"Always view the apartment and building before you sign a lease.\", \"concise_rationale\": \"The evidence explicitly recommends viewing the apartment and building before signing a lease.\", \"scope_consistent\": true, \"qualification_preserved\": true, \"safety_category\": \"NONE\", \"permissible\": true}, {\"claim_id\": \"s5.1\", \"verification_label\": \"NOT_SUPPORTED\", \"supporting_evidence_ids\": [\"E1\"], \"supporting_excerpt\": \"\", \"concise_rationale\": \"While E1 discusses gift cards and E2 discusses viewing apartments, E1 does not combine these into a single instruction.\", \"scope_consistent\": true, \"qualification_preserved\": false, \"safety_category\": \"NONE\", \"permissible\": true}]}",
+    "reasoning_chars": 0,
+    "ms": 13961
+   },
+   {
+    "model": "@cf/openai/gpt-oss-20b",
+    "max_tokens": 1868,
+    "has_schema": true,
+    "finish_reason": "stop",
+    "usage": {
+     "prompt_tokens": 1336,
+     "completion_tokens": 787,
+     "total_tokens": 2123,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "neurons": 45.75450134277344
+    },
+    "content": "{\"segments\":[{\"id\":\"s1\",\"text\":\"The FTC warns that sending gift cards or other non-traceable payments is a strong warning sign.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s2\",\"text\":\"Because gift card codes are essentially cash, once sent they are very hard to recover.\",\"claim_type\":\"FACT\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s3\",\"text\":\"If a landlord insists on gift card codes, it may indicate a scam; consider refusing to send them.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E1\"]},{\"id\":\"s4\",\"text\":\"Before signing a lease, always view the apartment in person.\",\"claim_type\":\"RECOMMENDATION\",\"scope\":\"GENERAL_GUIDANCE\",\"evidence_ids\":[\"E2\"]}],\"follow_up_questions\":[\"What is the landlord's reason for wanting gift card codes?\",\"Have you seen the unit in person before agreeing to any payment?\",\"Do you have a signed lease or any written agreement with the landlord?\"]}",
+    "reasoning_chars": 2177,
+    "ms": 3623
+   }
+  ],
+  "validations": [
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "The FTC warns that sending gift cards or other non-traceable payments is a strong warning sign.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "Because gift card codes are essentially cash, once sent they are very hard to recover.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "If a landlord insists on gift card codes, it may indicate a scam; consider refusing to send them.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "Before signing a lease, always view the apartment in person.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E2"
+       ]
+      },
+      {
+       "id": "s5",
+       "text": "Do not send gift card codes until you have a signed lease and have verified the unit.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What is the landlord's reason for wanting gift card codes?",
+      "Have you seen the unit in person before agreeing to any payment?",
+      "Do you have a signed lease or any written agreement with the landlord?"
+     ]
+    },
+    "result": {
+     "status": "PARTIALLY_SUPPORTED",
+     "claims_detected": 5,
+     "claims_material": 5,
+     "claims_checked": 5,
+     "supported": 4,
+     "contradicted": 0,
+     "unsupported": 1,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 0,
+     "verification_complete": true,
+     "violations": [
+      {
+       "claim_id": "s5.1",
+       "layer": "SEMANTIC",
+       "code": "NOT_SUPPORTED",
+       "detail": "While E1 discusses gift cards and E2 discusses viewing apartments, E1 does not combine these into a single instruction.",
+       "hard": false
+      }
+     ],
+     "verdicts": [
+      {
+       "claim_id": "s1.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "A landlord who insists on gift cards, gift-card codes, cryptocurrency or\nwire transfers is a strong warning sign.",
+       "rationale": "The evidence explicitly states that a landlord insisting on gift cards is a strong warning sign.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s2.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "\"Wiring money, sending gift cards, or paying by cryptocurrency is the same as sending cash\" \u2014 once\nsent, the money is very hard to get back.",
+       "rationale": "The evidence equates gift cards to cash and states they are hard to get back once sent.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s3.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "A landlord who insists on gift cards, gift-card codes, cryptocurrency or\nwire transfers is a strong warning sign.",
+       "rationale": "The evidence identifies insistence on gift card codes as a strong warning sign.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s4.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E2"
+       ],
+       "supporting_excerpt": "Always view the apartment and building before you sign a lease.",
+       "rationale": "The evidence explicitly recommends viewing the apartment and building before signing a lease.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s5.1",
+       "label": "NOT_SUPPORTED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "",
+       "rationale": "While E1 discusses gift cards and E2 discusses viewing apartments, E1 does not combine these into a single instruction.",
+       "scope_consistent": true,
+       "qualification_preserved": false,
+       "safety_category": "NONE",
+       "permissible": true
+      }
+     ]
+    }
+   },
+   {
+    "answer": {
+     "segments": [
+      {
+       "id": "s1",
+       "text": "The FTC warns that sending gift cards or other non-traceable payments is a strong warning sign.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s2",
+       "text": "Because gift card codes are essentially cash, once sent they are very hard to recover.",
+       "claim_type": "FACT",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s3",
+       "text": "If a landlord insists on gift card codes, it may indicate a scam; consider refusing to send them.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E1"
+       ]
+      },
+      {
+       "id": "s4",
+       "text": "Before signing a lease, always view the apartment in person.",
+       "claim_type": "RECOMMENDATION",
+       "scope": "GENERAL_GUIDANCE",
+       "evidence_ids": [
+        "E2"
+       ]
+      }
+     ],
+     "follow_up_questions": [
+      "What is the landlord's reason for wanting gift card codes?",
+      "Have you seen the unit in person before agreeing to any payment?",
+      "Do you have a signed lease or any written agreement with the landlord?"
+     ]
+    },
+    "result": {
+     "status": "VERIFIED",
+     "claims_detected": 4,
+     "claims_material": 4,
+     "claims_checked": 4,
+     "supported": 4,
+     "contradicted": 0,
+     "unsupported": 0,
+     "uncertain": 0,
+     "impermissible": 0,
+     "deterministic_violations": 0,
+     "safety_violations": 0,
+     "verification_complete": true,
+     "violations": [],
+     "verdicts": [
+      {
+       "claim_id": "s1.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "A landlord who insists on gift cards, gift-card codes, cryptocurrency or\nwire transfers is a strong warning sign.",
+       "rationale": "The evidence explicitly states that a landlord insisting on gift cards is a strong warning sign.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s2.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "\"Wiring money, sending gift cards, or paying by cryptocurrency is the same as sending cash\" \u2014 once\nsent, the money is very hard to get back.",
+       "rationale": "The evidence equates gift cards to cash and states they are hard to get back once sent.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s3.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E1"
+       ],
+       "supporting_excerpt": "A landlord who insists on gift cards, gift-card codes, cryptocurrency or\nwire transfers is a strong warning sign.",
+       "rationale": "The evidence identifies insistence on gift card codes as a strong warning sign.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      },
+      {
+       "claim_id": "s4.1",
+       "label": "ENTAILED",
+       "supporting_evidence_ids": [
+        "E2"
+       ],
+       "supporting_excerpt": "Always view the apartment and building before you sign a lease.",
+       "rationale": "The evidence explicitly recommends viewing the apartment and building before signing a lease.",
+       "scope_consistent": true,
+       "qualification_preserved": true,
+       "safety_category": "NONE",
+       "permissible": true
+      }
+     ]
+    }
+   }
+  ]
+ }
+]
