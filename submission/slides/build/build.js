@@ -132,13 +132,13 @@ const slides = [
     TB(0.5, 1.45, 5.0, [["Held-out (12 scenarios, 6 questions)", "A", "B"], ["Scam → LIKELY_SCAM", "4/4", "3/4"],
       ["Ambiguous over-claimed as scam", "2/4", "0/4"], ["Valid structured output", "11/12", "12/12"],
       ["Citations from verifiable sources", "0/18", "6/6"], ["Neurons, 12 investigations", "339", "100"]], [3.2, 0.9, 0.9], { size: 12, hiCol: 2 }),
-    ...[["6/8", "assistant answers published fully verified"], ["29.5 s", "median latency per verified answer"], ["134", "median neurons per question"]].flatMap(([n, l], i) => [
+    ...[["6/8", "answers published fully verified (frozen run)"], ["29.5 s", "median latency per question (frozen run)"], ["0/3", "post-fix smoke test: all fell back to cited excerpts"]].flatMap(([n, l], i) => [
       R(5.9, 1.05 + i * 1.22, 3.6, 1.08, C.panel, { radius: 0.12 }),
       T(6.05, 1.08 + i * 1.22, 1.6, 1.0, n, { size: 30, bold: true, color: C.teal, font: HEAD, valign: "middle" }),
       T(7.6, 1.08 + i * 1.22, 1.8, 1.0, l, { size: 11, color: C.ink, valign: "middle" }),
     ]),
     T(0.5, 4.5, 5.0, 0.6, "B missed one held-out scam (h-s3); it was not fixed, to keep the held-out protocol honest.", { size: 11, color: C.ink }),
-    caption("Designer-authored synthetic data: not real-world accuracy. Sources: evaluation/product_eval_v1/RESULTS.md; evaluation/validator_v2/results/e2e.json."),
+    caption("Designer-authored synthetic data: not real-world accuracy. Sources: evaluation/product_eval_v1/RESULTS.md; evaluation/validator_v2/results/e2e.json; e2e_release_smoke.json."),
   ] },
   { els: [
     title("Security, free tier and limitations"),

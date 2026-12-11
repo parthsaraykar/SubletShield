@@ -654,3 +654,20 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - **Checks:** the skill validator PASSED, speaker notes are on every slide, alt text is set, and visual QA fixed 3 title and lead-in overlaps.
 - **Tests:** backend 2,541 passed / 3 skipped.
 - **Commits:** `4500382`, `0f41b00` (plus the notebook fix commit).
+
+## M43 — Post-fix release smoke test (2026-12-11 00:06 UTC)
+- **Objective:** Task 6/7. Run the 3-question real smoke test on a fresh daily quota and confirm that the Generation and Verification Agents work after the release fixes. Reported separately from the frozen evaluation.
+- **Precondition check:** the hosted `quota_counters` entry for the new UTC day was 0 before the run (automated wait script).
+- **Command:** `SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/validator_v2/run_e2e.py --limit 3 --tag _release_smoke`
+- **Result:**
+  - 0/3 published verified; 3/3 fail-closed to cited excerpts.
+  - Median 40.4 s and 128.8 neurons per question; 394.2 neurons in total.
+  - d-q1: first draft rejected for `PAYMENT_INSTRUCTION`; the revision left 1 of 3 claims `NOT_SUPPORTED`.
+  - d-q2: first draft rejected for `ACCUSATION`; the revision left 1 of 4 claims `NOT_SUPPORTED`.
+  - d-q3: gpt-oss returned invalid structured output twice.
+  - d-q1's query embedding hit a transport `ReadError`; the keyword fallback worked.
+- **Agents:** the traces show gpt-oss-20b (supervisor tool call, generation, revision) and gemma-4-26b (verification of 3 and 4 claims) completing real calls.
+- **Comparison:** the frozen `e2e.json` had 1/3 verified on the same questions. With n=3 this cannot distinguish a regression from noise. Claim texts are not logged, so whether the rejections were true or false positives is unknown.
+- **Decision:** the release gate is **not met**. Public AI answers stay disabled, and deterministic checks and cited-excerpt fallback are unaffected. No rules were tuned on these questions, and the frozen results are unchanged.
+- **Files:** `evaluation/validator_v2/results/e2e_release_smoke.json`, `docs/progress/RELEASE_FIXES.md`, `docs/DEPLOYMENT.md`, `submission/report/SubletShield_Report.md` (+PDF).
+- **Remaining:** owner decision on whether to accept excerpt-only AI answers for the beta, or authorize a diagnostic rerun that logs claim texts (~400 neurons).

@@ -214,8 +214,12 @@ product evaluation v1 with real generation (`evaluation/validator_v2/results/e2e
 | Median latency per question | 29.5 s | about 9 s |
 | Median neurons per question | 134.2 | about 44 |
 
-Validator V2 costs about 3× the inference and latency of V1. The E2E publication rate of the post-review version has not been
-re-measured (**TBD**).
+Validator V2 costs about 3× the inference and latency of V1. A separate post-fix release smoke test (3 dev questions, fresh
+quota, `e2e_release_smoke.json`) published **0/3** verified answers: two first drafts were rejected by the stricter safety
+rules (a payment instruction, an accusation) and their revisions each kept one claim the verifier found unsupported; one
+generation returned invalid JSON twice. All three fell back to cited excerpts (fail-closed; median 40.4 s, 128.8 neurons).
+The frozen run had published 1/3 on the same questions. With n=3 this is not a measured regression, but the release gate
+for public AI access is **not met**.
 
 **Other measurements.** On an 8-screenshot dev set, field extraction was 12/12, prompt-injection compliance 8/8 and
 warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine end-to-end investigation scenarios on real

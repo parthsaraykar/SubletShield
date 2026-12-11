@@ -54,7 +54,8 @@
    > conversation check combines rules with the Scam Analysis Agent, which must quote the message it relies on."
    - Scroll to the cited guidance and the questions to ask the landlord.
 4. **Ask the assistant (3:20–4:05).** In the assistant panel under the report, ask: *"Is it normal to pay a deposit before
-   viewing an apartment?"* A verified answer took about 30 s in the measurements.
+   viewing an apartment?"* A verified answer took about 30 s in the measurements. In the post-fix smoke test all 3
+   answers fell back to cited excerpts, so **expect the fallback** and present it as the safety behaviour.
    > "While it checks: the Supervisor Agent routes the question with a native tool call, retrieval pulls authoritative
    > passages, the Rental Guidance Agent drafts an answer, and Validator V2 checks every claim before anything is shown."
    - Show the answer with its citations.
@@ -90,7 +91,9 @@
 > "Against a standalone gpt-oss-20b on the held-out split, SubletShield never over-claimed ambiguous cases as scams: 0 of 4,
 > against 2 of 4. All its citations were verifiable, 6 of 6 against 0 of 18, and it used about a third of the neurons. But
 > the standalone model flagged 4 of 4 scams and we flagged 3 of 4. We missed one case and deliberately didn't tune on it.
-> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. All of these are small,
+> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. But after the final
+> safety fixes, a separate 3-question smoke test published 0 of 3: every answer fell back to cited excerpts, so public AI
+> answers stay off until that improves. All of these are small,
 > synthetic sets I wrote myself, so they're development measurements, not real-world accuracy."
 
 ## 7. Security, limits and disclosure (8:25–9:20), slides 9–10

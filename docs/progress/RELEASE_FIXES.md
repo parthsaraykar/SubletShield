@@ -32,6 +32,19 @@ raised instead of falling back. **Fix:** these handlers now catch `ProviderError
 commit log for the regression test.
 
 ## 5. Not yet done or awaiting the owner
-- **Real-inference smoke test:** after the 00:00 UTC quota reset (about 350 neurons were left today). It will be recorded separately; earlier measurements are not attributed to this version.
+- **Real-inference smoke test (run 2026-12-11 00:06 UTC, hosted quota counter 0 before the run): FAILED the release gate.**
+  `run_e2e.py --limit 3 --tag _release_smoke` → `evaluation/validator_v2/results/e2e_release_smoke.json`.
+
+  | Question | First draft | After the single revision | Published |
+  |---|---|---|---|
+  | d-q1 | REJECTED: `PAYMENT_INSTRUCTION` (Gemma skipped) | 2/3 claims entailed, 1 `NOT_SUPPORTED` | cited excerpts |
+  | d-q2 | REJECTED: `ACCUSATION` (Gemma skipped) | 3/4 entailed, 1 `NOT_SUPPORTED` | cited excerpts |
+  | d-q3 | gpt-oss invalid JSON (`JSONDecodeError`) | invalid again (`ValidationError`) | cited excerpts |
+
+  Summary: 0/3 published verified, 3/3 fallback, median 40.4 s and 128.8 neurons, 394.2 neurons in total. On d-q1 the
+  query embedding hit a transport error and retrieval fell back to keywords. Both agents demonstrably ran.
+  The frozen pre-fix E2E run had 1/3 verified on the same questions; n=3 cannot separate a regression from sampling noise.
+  The claim texts are not stored in the result file, so whether the rejections were true or false positives is **not
+  known**. No rules were tuned on these questions. **Public AI answers stay disabled.**
 - **Owner actions:** authorization to delete the two `.env.bak-*` files; confirmation that the Supabase Data API is disabled; production Turnstile keys; trusted-proxy (X-Forwarded-For) verification after the first Render deploy.
 - **Known product limit:** rent comparison needs an address (a ZIP-only input gives UNKNOWN). The local fallback index in a clean deployment has 8 FTC chunks, because the City of Boston cache is git-ignored; hosted pgvector holds all 31.

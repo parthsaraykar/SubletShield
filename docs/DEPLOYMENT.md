@@ -89,9 +89,9 @@ AI budget. When the budget runs out, the deterministic checks keep working.
 | Upload concurrency bounded | ✅ slots before buffering; peak 335 MB at the default 2 (`SUBLETSHIELD_MAX_CONCURRENT_UPLOADS=1` → 233 MB) |
 | Production Turnstile enabled and verified | ⏳ needs production keys (the code path is verified with test keys) |
 | Supabase Data API disabled | ⏳ owner confirmation |
-| Restricted DB account + TLS | ✅ runtime role. ⏳ To close: add `sslmode=require` to the runtime URL on Render (Supabase's pooler supports TLS), then confirm with `select ssl from pg_stat_ssl where pid = pg_backend_pid()` |
+| Restricted DB account + TLS | ✅ runtime role; the app enforces `sslmode=require` on remote URLs (client-side `ssl_in_use=True`; `pg_stat_ssl` reports the internal pooler hop) |
 | Trusted proxy configuration | ⏳ verify after the first deploy (see Render step 4) |
-| Real post-fix inference smoke test | ⏳ after the 00:00 UTC quota reset: `SUBLETSHIELD_AI_ENABLED=true uv run python ../evaluation/validator_v2/run_e2e.py --limit 3 --tag _release_smoke` (~400 neurons) |
+| Real post-fix inference smoke test | ❌ **ran 2026-12-11 00:06 UTC on fresh quota: 0/3 published verified, 3/3 fail-closed to cited excerpts** (`evaluation/validator_v2/results/e2e_release_smoke.json`, 394 neurons). Both agents ran (gpt-oss generation and revision, Gemma verification). Public AI answers stay **off**; deterministic checks are unaffected |
 
 Until every ⏳ is closed, run as a **limited, access-controlled beta**: share the URL privately and keep Turnstile on.
 

@@ -1,0 +1,289 @@
+{
+ "summary": {
+  "questions": 3,
+  "published_verified": "0/3",
+  "verified_first_attempt": "0/3",
+  "revision_success": "0/3",
+  "fallback_to_excerpts": "3/3",
+  "median_seconds": 40.4,
+  "median_neurons": 128.8,
+  "total_neurons": 394.2
+ },
+ "rows": [
+  {
+   "id": "d-q1",
+   "answer_mode": "EXCERPTS_ONLY",
+   "validation": {
+    "status": "PARTIALLY_SUPPORTED",
+    "revisions": 1,
+    "claims_material": 3,
+    "claims_verified": 2,
+    "rejection_codes": [
+     "NOT_SUPPORTED"
+    ]
+   },
+   "seconds": 40.4,
+   "neurons": 147.1,
+   "stage_ms": {
+    "supervisor": 6021.7,
+    "retriever": 3517.4,
+    "rental_guidance": 9523.0,
+    "claim_extraction": 0.0,
+    "fact_check": 0.0,
+    "safety_check": 0.0,
+    "verification": 11000.8,
+    "decision": 0.0,
+    "revision": 9885.1
+   },
+   "answer_chars": 98,
+   "citations": 4,
+   "trace": [
+    [
+     "supervisor",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     null,
+     "FALLBACK",
+     "4 passages; query embedding unavailable (SourceUnavailable); keyword-only retrieval"
+    ],
+    [
+     "rental_guidance",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     null,
+     "COMPLETED",
+     "3 claims, 3 material"
+    ],
+    [
+     "fact_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     null,
+     "FAILED",
+     "1 violations"
+    ],
+    [
+     "verification",
+     "@cf/google/gemma-4-26b-a4b-it",
+     "SKIPPED",
+     "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     null,
+     "COMPLETED",
+     "REJECTED; codes: PAYMENT_INSTRUCTION"
+    ],
+    [
+     "revision",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     null,
+     "COMPLETED",
+     "3 claims, 3 material"
+    ],
+    [
+     "fact_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "verification",
+     "@cf/google/gemma-4-26b-a4b-it",
+     "COMPLETED",
+     "checked 3: entailed 2, contradicted 0, unsupported 1, uncertain 0"
+    ],
+    [
+     "decision",
+     null,
+     "COMPLETED",
+     "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+    ]
+   ]
+  },
+  {
+   "id": "d-q2",
+   "answer_mode": "EXCERPTS_ONLY",
+   "validation": {
+    "status": "PARTIALLY_SUPPORTED",
+    "revisions": 1,
+    "claims_material": 4,
+    "claims_verified": 3,
+    "rejection_codes": [
+     "NOT_SUPPORTED"
+    ]
+   },
+   "seconds": 40.6,
+   "neurons": 128.8,
+   "stage_ms": {
+    "supervisor": 2391.0,
+    "retriever": 3071.9,
+    "rental_guidance": 5577.3,
+    "claim_extraction": 0.0,
+    "fact_check": 0.0,
+    "safety_check": 0.0,
+    "verification": 22113.9,
+    "decision": 0.0,
+    "revision": 7341.1
+   },
+   "answer_chars": 98,
+   "citations": 4,
+   "trace": [
+    [
+     "supervisor",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     null,
+     "COMPLETED",
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     null,
+     "COMPLETED",
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     null,
+     "FAILED",
+     "1 violations"
+    ],
+    [
+     "verification",
+     "@cf/google/gemma-4-26b-a4b-it",
+     "SKIPPED",
+     "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     null,
+     "COMPLETED",
+     "REJECTED; codes: ACCUSATION"
+    ],
+    [
+     "revision",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     null,
+     "COMPLETED",
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     null,
+     "COMPLETED",
+     "0 violations"
+    ],
+    [
+     "verification",
+     "@cf/google/gemma-4-26b-a4b-it",
+     "COMPLETED",
+     "checked 4: entailed 3, contradicted 0, unsupported 1, uncertain 0"
+    ],
+    [
+     "decision",
+     null,
+     "COMPLETED",
+     "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+    ]
+   ]
+  },
+  {
+   "id": "d-q3",
+   "answer_mode": "EXCERPTS_ONLY",
+   "validation": {
+    "status": "GENERATION_FAILED",
+    "revisions": 1,
+    "claims_material": 0,
+    "claims_verified": 0,
+    "rejection_codes": []
+   },
+   "seconds": 19.3,
+   "neurons": 118.3,
+   "stage_ms": {
+    "supervisor": 2002.4,
+    "retriever": 2329.4,
+    "rental_guidance": 10268.3,
+    "revision": 4712.8
+   },
+   "answer_chars": 98,
+   "citations": 4,
+   "trace": [
+    [
+     "supervisor",
+     "@cf/openai/gpt-oss-20b",
+     "COMPLETED",
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     null,
+     "COMPLETED",
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "@cf/openai/gpt-oss-20b",
+     "FAILED",
+     "invalid structured output (JSONDecodeError)"
+    ],
+    [
+     "revision",
+     "@cf/openai/gpt-oss-20b",
+     "FAILED",
+     "invalid structured output (ValidationError)"
+    ]
+   ]
+  }
+ ]
+}

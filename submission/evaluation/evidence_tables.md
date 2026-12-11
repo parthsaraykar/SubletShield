@@ -88,7 +88,7 @@ development measurements, not real-world scam-detection or hallucination rates.*
 | Median neurons per question | 137.9 | 134.2 |
 | Total neurons (8 questions) | TBD (not in the committed files) | 1011.1 |
 
-**Comparison:** V1's median was about 9 s and 44 neurons per question. **Not re-measured:** the E2E publication rate of the post-review (`29a41af`) version, which is **TBD**.
+**Comparison:** V1's median was about 9 s and 44 neurons per question. **Post-fix release smoke test (separate; 2026-12-11, 3 dev questions, `e2e_release_smoke.json`):** 0/3 published verified, 3/3 fell back to cited excerpts (2 first drafts rejected for safety, each revision kept 1 unsupported claim; 1 invalid JSON twice), median 40.4 s, 128.8 neurons. The frozen run had 1/3 verified on the same questions.
 
 ## E5. Other real-inference measurements
 - **Sources:** `docs/REAL_INFERENCE_BENCHMARKS.md`, `docs/REAL_MODEL_ACTIVATION.md` and `docs/INFERENCE_COST_ANALYSIS.md`.
