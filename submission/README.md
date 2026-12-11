@@ -1,96 +1,73 @@
-# SubletShield: final submission package (candidate, 2026-12-11)
+# SubletShield: Check Before You Rent (final submission)
 
-Author: **Parth Saraykar**. This directory holds the academic deliverables, kept separate from the engineering content.
-Every number is copied from a repository file and cited; links that do not exist yet are marked **PENDING** (never
-invented). Results come from small, synthetic, designer-authored datasets and are **not** real-world accuracy.
+Author: **Parth Saraykar**. This is a single-author Generative AI project.
 
-## Required final structure (the submitted ZIP)
+SubletShield screens a rental listing before a student sends money. You give it whatever you have: the address, rent,
+screenshots and landlord messages. It checks property records, landlord authorization, rent, photos and the
+conversation, and a deterministic rule set gives a transparent verdict: *Checks passed*, *Proceed with caution* or
+*Likely scam*. A multi-agent assistant answers rental questions from cited, authoritative sources.
 
-```
-SubletShield_Submission/
-├── SubletShield_Demo.ipynb             # executable notebook (from notebook/)
-├── Colab_Link.txt                      # PLACEHOLDER: shared Colab URL (owner)
-├── SubletShield_Report.pdf             # 3–5 page report (converted from report/SubletShield_Report.md)
-├── SubletShield_Presentation.pptx/.pdf # 10 slides (exported from slides/SubletShield_Slides.md)
-├── Demo_Link.txt                       # PLACEHOLDER: public demo URL (owner; blocked until deployment is authorized)
-├── Recorded_Presentation_Link.txt      # PLACEHOLDER: video URL, ≤ 10 min (owner records it)
-├── architecture/                       # diagrams.md (Mermaid) + rendered PNG/SVG exports
-├── evaluation/                         # evidence_tables.md + copies of the result JSON files
-└── source/                             # SubletShield_source.zip produced with git archive (see below)
-```
+The agents run on Cloudflare Workers AI's free tier:
+- **gpt-oss-20b** acts as Supervisor, drafter and reviser;
+- **Gemma 4** handles vision extraction, scam analysis and verification;
+- **Validator V2** runs on every answer.
 
-## What exists now and what the owner must do
+## Package contents
+| File | What it is |
+|---|---|
+| `SubletShield_Report.pdf` | 5-page report: problem, solution, process, design decisions, results, limitations, screenshots |
+| `SubletShield_Presentation.pptx` / `.pdf` | 10 slides with speaker notes, including Contributions and AI disclosure |
+| `SubletShield_Demo.ipynb` | Colab notebook that runs the project's own code; offline and live sections are marked |
+| `Sanitized_Source_Code.zip` | Source code cut from a git commit; no secrets, env files or private data |
+| `Colab_Link.txt`, `Demo_Link.txt`, `Recorded_Presentation_Link.txt` | Links. Any marked **PENDING** has not been created yet, and none is invented |
+| `evidence/` | Executed offline notebook, report source, recording script and guide, diagrams, result JSON files, quota investigation |
 
-| Item | Draft in this directory | Status | Owner action |
-|---|---|---|---|
-| `SubletShield_Demo.ipynb` | `notebook/SubletShield_Demo.ipynb` | Ready. The offline cells were executed locally (see below); the real-inference cells were **not** run | Set `REPO_URL` in the setup cell, open it in Colab, add the two Colab Secrets, run once with `RUN_REAL = True` |
-| `Colab_Link.txt` | `Colab_Link.txt` | **PENDING (owner)** | Upload `notebook/SubletShield_Demo.ipynb` to Colab and share it as "anyone with the link can view"; readers upload `source/SubletShield-source.zip` to Colab's file panel (no GitHub access needed); paste the URL |
-| `SubletShield_Report.pdf` | `report/SubletShield_Report.md` | Draft, about 2,300 words of prose plus 5 tables | Fill in the author name and demo URL; convert, e.g. `pandoc report/SubletShield_Report.md -o SubletShield_Report.pdf` (needs a PDF engine), then check that it is 3–5 pages |
-| `SubletShield_Presentation.pptx/.pdf` | `slides/SubletShield_Slides.md` (Marp, 10 slides, speaker notes as HTML comments) | Draft | Fill in the name; export, e.g. `npx @marp-team/marp-cli slides/SubletShield_Slides.md --pptx` (or `--pdf`) |
-| `Demo_Link.txt` | `Demo_Link.txt` | **Done:** https://subletshield.pages.dev (free tier; public AI off until the release gates pass) | none |
-| `Recorded_Presentation_Link.txt` | `slides/presentation_script.md` (script, ≤ 10 min, with timings and the live demo) | **PENDING (owner)** | Record it, upload as unlisted, paste the URL |
-| `architecture/` | `architecture/diagrams.md` (3 Mermaid diagrams) | Draft | Optionally render to PNG/SVG (e.g. `npx @mermaid-js/mermaid-cli -i diagrams.md`) |
-| `evaluation/` | `evaluation/evidence_tables.md` | Draft | Copy `evaluation/product_eval_v1/results/*.json`, `evaluation/validator_v2/results/*.json` and `evaluation/product_eval_v1/RESULTS.md` next to it |
-| `source/` | none | To be produced | Run the `git archive` command below |
+## Running the notebook (Colab)
+1. Open `SubletShield_Demo.ipynb` in Colab.
+2. Upload `Sanitized_Source_Code.zip` to the file panel (`/content`).
+3. Run all cells.
 
-**Status (2026-12-11).**
-- **Author:** Parth Saraykar.
-- **Report:** final, 5 pages.
-- **Slides:** 10, with PPTX and PDF validated.
-- **Notebook:** executed 15/15 code cells from the sanitized source archive in a clean Python 3.12 environment (`notebook/SubletShield_Demo_executed_offline.ipynb`).
-- **Source archive:** `source/SubletShield-source.zip`, built with `sh submission/tools/make_submission.sh` from a commit. It contains no secrets or env files. Owner names in recorded public data are redacted, and the recordings are labelled as replay fixtures, not live data.
-- **Submission candidate:** `SubletShield_Submission.zip`.
-- **Genuinely outstanding:** the Colab link and the recording link (files marked PENDING).
+Sections 4–7 and 9 are **offline**: there are no model calls, and anything that looks like model output is a labelled
+fixture or mock. Section 8 makes **live** calls only if you set `RUN_REAL = True` and add your own free Workers AI
+credentials as Colab Secrets.
 
-## How `source/` is produced (from git, excluding secrets)
+Verified on 2026-12-11: 15/15 code cells ran offline using the archive's code
+(`evidence/SubletShield_Demo_executed_offline.ipynb`).
 
-`git archive` packages **committed, tracked files only**. Git-ignored files are excluded automatically, including:
-- `backend/.env` and `backend/.env.bak-*`;
-- `data/raw/`, which holds the HUD workbook;
-- `data/knowledge/cache/`, the third-party City of Boston text;
-- virtual environments, `node_modules` and the review-bundle ZIPs.
-
+## Run locally (the final version)
+You need Python 3.12 with `uv`, and Node 24.
 ```bash
-cd /path/to/SubletShield
-git status --short                     # 1. commit (or deliberately leave out) any work in progress first
-git ls-files | grep -iE '(^|/)\.env' # 2. expect only .env.example (tracked template; confirm it holds no real values)
-mkdir -p submission_build/source
-git archive --format=zip --prefix=SubletShield/ -o submission_build/source/SubletShield_source.zip HEAD \
-  ':(exclude)submission'               # the submission drafts are packaged separately
-unzip -l submission_build/source/SubletShield_source.zip | grep -iE '\.env|secret' # 3. expect only .env.example
+unzip Sanitized_Source_Code.zip && cd SubletShield
+cp .env.example backend/.env           # deterministic checks work without credentials
+(cd backend && uv sync && uv run uvicorn app.main:app --port 8000)
+(cd frontend && npm ci && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 3000)   # second terminal
 ```
+Then open http://localhost:3000.
+- **Live AI** needs a free Cloudflare account and token in `backend/.env`.
+- **The hosted knowledge base and quota** need a Supabase database URL.
 
-**Notes:**
-- **Uncommitted changes are left out.** `git archive` uses `HEAD`, so uncommitted working-tree changes are **not**
-  included. While these drafts were written, other release fixes were in progress as uncommitted working-tree changes (backend and
-  frontend). Commit them, or
-  deliberately leave them out, before archiving.
-- **Secret scan:** `docs/MASTER_PROGRESS_REPORT.md` M38 records 0 hits for the real secret values in tracked files and the
-  full git history. Re-run your own scan before submitting.
+Without these, the AI steps show *Not verified* and the assistant shows cited excerpts. That is how the app degrades
+by design, not a bug.
 
-## Notebook execution record (drafting run, 2026-12-10)
+## How to read the results honestly
+- Evaluation sets are **small, synthetic and designed by the author**. These results are not real-world accuracy.
+- Software tests:
+  - backend: 2,619 passed and 3 skipped;
+  - Playwright: 32/32, including accessibility checks.
+- **Model and Validator V2 results:** see the report (§9) and `evidence/results/`.
+- **Live inference vs recorded vs fixture:** the report and notebook label each one. Fixture output is never presented
+  as real verification.
+- **Known limitations:**
+  - a small knowledge base;
+  - a free AI allowance that can run out for about 24 hours;
+  - a price change *within* a conversation is not flagged by the rules;
+  - photos are not reverse-searched (the photo check stays *Not verified*);
+  - not deployed with the final changes, and not load-tested.
 
-**How it was run:**
-- **Machine and code:** locally, Python 3.12 (`uv run`), from `backend/`, against the working tree.
-- **Settings:** `SUBLETSHIELD_IGNORE_DOTENV=1` and `SUBLETSHIELD_BOSTON_DATA_ENABLED=false`, with no network and no
-  credentials.
-- **Execution:** the cells were executed one after another in one namespace and one event loop, the way IPython runs
-  top-level `await`.
+## AI-assistance disclosure
+- **Parth Saraykar** defined the product and its safety rules, made the architecture and model decisions, controls all
+  accounts and data, gated every phase on review, and reviewed the results.
+- **Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the owner's direction.
+- **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology.
 
-**Executed, with no errors:**
-- **Environment cell.**
-- **§4 Investigation:** `high_risk_payment_scam` gave `mode=FIXTURE`, `LIKELY_SCAM`, rules LS-1, LS-2, LS-3 and CA-1 to
-  CA-4, and a 14-node trace.
-- **§5 Risk engine:** the rules table, and verdicts for all 8 demonstration scenarios.
-- **§6 Validator V2 with MockVerifier:**
-  - V1 accepted all 5 bypasses; V2 rejected all 5.
-  - The grounded answer was VERIFIED, 3/3 claims.
-  - An invented $5,000 was rejected with NUMERIC_UNSUPPORTED.
-- **§7 Assistant without consent:** EXCERPTS_ONLY, with the deterministic router.
-- **§9 Evaluation tables:** loaded from the JSON files.
-
-**Executed in their no-credential branch only** (they print "Skipped"): the §8 real-inference cells. Their configuration path
-was checked separately with a mocked HTTP transport: settings parse, AI reports as configured, and the Supervisor call
-reaches the gpt-oss-20b endpoint.
-
-**Not executed:** the clone and install cells, which need network access. **No real Workers AI call was made.**
+There are no other team members.

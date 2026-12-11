@@ -9,7 +9,7 @@ OUT=submission/source
 mkdir -p "$OUT"
 rm -f "$OUT/SubletShield-source.zip"
 git archive --format=zip --prefix=SubletShield/ -o "$OUT/SubletShield-source.zip" "$REV" -- . \
-  ':(exclude)docs/screenshots' ':(exclude)docs/review' ':(exclude)submission' ':(exclude)frontend/public'
+  ':(exclude)docs/screenshots' ':(exclude)docs/review' ':(exclude)docs/redesign' ':(exclude)submission' ':(exclude)frontend/public'
 echo "source archive: $OUT/SubletShield-source.zip ($(git rev-parse --short "$REV"))"
 
 # Links: real values only; otherwise an explicit PENDING marker (never a fabricated URL).

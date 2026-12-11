@@ -1,1 +1,2 @@
-PENDING: record using slides/presentation_script.md and paste the unlisted link here
+PENDING (owner): record using evidence/presentation_script.md and evidence/docs/RECORDING_GUIDE.md (under 10 minutes),
+upload as unlisted, and replace this line with the video URL.
