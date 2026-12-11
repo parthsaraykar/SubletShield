@@ -126,3 +126,30 @@ def test_p8_gerund_subject_is_a_generic_activity(text, specific):
     from app.agents.validation.claims import is_listing_specific
 
     assert is_listing_specific(text) is specific
+
+
+# --- P-10 (found by the deterministic production checks: every ZIP-only rent check was UNKNOWN) -------------------
+@pytest.mark.parametrize("rent,beds,expected", [(1150, 2, {"WARNING", "HIGH_RISK"}), (2600, 1, {"PASSED", "WARNING"})])
+def test_p10_zip_only_input_reaches_the_hud_benchmark(monkeypatch, rent, beds, expected):
+    from starlette.testclient import TestClient
+
+    from app.config import get_settings
+    from app.main import create_app
+
+    monkeypatch.setenv("SUBLETSHIELD_BOSTON_DATA_ENABLED", "false")
+    get_settings.cache_clear()
+    client = TestClient(create_app(get_settings()))
+    r = client.post("/api/v1/analyses", json={"listing": {"zip_code": "02115", "advertised_rent_usd": rent,
+                                                          "rental_type": "ENTIRE_UNIT", "bedrooms": beds}})
+    get_settings.cache_clear()
+    assert r.status_code == 200
+    checks = r.json()["checks"]
+    assert checks["rent"]["status"] in expected
+    assert checks["property"]["status"] != "PASSED"  # a ZIP alone never verifies a property
+
+
+def test_p10_no_address_and_no_zip_still_means_no_address():
+    from app.agents.pipeline import extract
+    from app.schemas.listing import ListingInput
+
+    assert extract(ListingInput(advertised_rent_usd=1500, rental_type="ENTIRE_UNIT", bedrooms=1)).address is None

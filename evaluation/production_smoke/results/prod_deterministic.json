@@ -1,0 +1,630 @@
+[
+ {
+  "case": "C1 valid Boston address",
+  "http": 200,
+  "seconds": 3.03,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "PASSED",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address matches a Boston property record (APT 7-30 UNITS). 10 housing-condition record(s) were found; these are shown separately and are not scam indicator",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=PASSED availability=AVAILABLE evidence=11"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "C2 non-existent number",
+  "http": 200,
+  "seconds": 0.83,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "WARNING",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not find this address in Boston property records. This can mean the address is wrong or invented, but it can also be a spelling or formatting differenc",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=WARNING availability=SOURCE_NO_MATCH evidence=1"
+  ],
+  "error": null,
+  "fails": [
+   "property WARNING not in ['UNKNOWN']"
+  ]
+ },
+ {
+  "case": "C3 ambiguous (no ZIP, two ZIPs)",
+  "http": 200,
+  "seconds": 0.57,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "2 different properties match this address, so none was chosen. Add the ZIP code or unit number.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=AMBIGUOUS_MATCH evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "C4 outside Boston",
+  "http": 200,
+  "seconds": 0.26,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address appears to be outside Boston (CAMBRIDGE). SubletShield currently checks City of Boston records only.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=UNSUPPORTED_GEOGRAPHY evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "C5 condo building, no unit",
+  "http": 200,
+  "seconds": 1.2,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "PASSED",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address matches a Boston property record (CONDO MAIN). 3 housing-condition record(s) were found; these are shown separately and are not scam indicators.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=PASSED availability=AVAILABLE evidence=4"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "C6 mixed-case record (P-6)",
+  "http": 200,
+  "seconds": 2.53,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "PASSED",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "This address matches a Boston property record (CONDO MAIN). 10 housing-condition record(s) were found; these are shown separately and are not scam indicators.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=PASSED availability=AVAILABLE evidence=11"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "D1 2BR entire unit, low rent",
+  "http": 200,
+  "seconds": 0.27,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": [
+   "rent UNKNOWN not in ['WARNING', 'HIGH_RISK']"
+  ]
+ },
+ {
+  "case": "D2 studio",
+  "http": 200,
+  "seconds": 0.28,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": [
+   "rent UNKNOWN not in ['PASSED', 'WARNING']"
+  ]
+ },
+ {
+  "case": "D3 1BR",
+  "http": 200,
+  "seconds": 0.3,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": [
+   "rent UNKNOWN not in ['PASSED', 'WARNING']"
+  ]
+ },
+ {
+  "case": "D4 3BR",
+  "http": 200,
+  "seconds": 0.29,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": [
+   "rent UNKNOWN not in ['PASSED', 'WARNING']"
+  ]
+ },
+ {
+  "case": "D5 missing bedrooms",
+  "http": 200,
+  "seconds": 0.31,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "D6 private room (no SAFMR comparable)",
+  "http": 200,
+  "seconds": 0.28,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "D7 unsupported ZIP",
+  "http": 200,
+  "seconds": 0.26,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "D8 missing rent",
+  "http": 422,
+  "seconds": 0.19,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "property_trace": [],
+  "error": [
+   {
+    "field": "",
+    "message": "Value error, Listing must include at least one of: URL, address, rent, landlord name, messages or payment requests."
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "D9 unusually low rent",
+  "http": 200,
+  "seconds": 0.25,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": [
+   "rent UNKNOWN not in ['WARNING', 'HIGH_RISK']"
+  ]
+ },
+ {
+  "case": "E1 payment before viewing",
+  "http": 200,
+  "seconds": 0.3,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E2 gift cards",
+  "http": 200,
+  "seconds": 0.29,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E3 urgency + no viewing",
+  "http": 200,
+  "seconds": 0.21,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "WARNING"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains warning signs that should be resolved before paying anything."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E4 banking credentials",
+  "http": 200,
+  "seconds": 0.3,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E5 benign",
+  "http": 200,
+  "seconds": 0.21,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No known warning patterns were detected by the rule-based check. Contextual AI analysis was not performed because you did not consent to external AI processing,"
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E6 negated",
+  "http": 200,
+  "seconds": 0.4,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The messages mention risky payment methods in a way that could not be interpreted reliably. Read them carefully and ask the landlord to confirm how payment work"
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E7 renter mentions gift cards",
+  "http": 200,
+  "seconds": 0.27,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No known warning patterns were detected by the rule-based check. Contextual AI analysis was not performed because you did not consent to external AI processing,"
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "E8 multi-message context",
+  "http": 200,
+  "seconds": 0.4,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "A1 listing URL is stored as text, not fetched",
+  "http": 200,
+  "seconds": 0.22,
+  "verdict": "CAUTION",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "UNKNOWN"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "No messages or payment requests were provided."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ },
+ {
+  "case": "A2 private-network URL rejected",
+  "http": 422,
+  "seconds": 0.17,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "property_trace": [],
+  "error": [
+   {
+    "field": "listing.listing_url",
+    "message": "Value error, Private or reserved network addresses are not accepted."
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "A3 empty listing",
+  "http": 422,
+  "seconds": 0.17,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "property_trace": [],
+  "error": [
+   {
+    "field": "",
+    "message": "Value error, Listing must include at least one of: URL, address, rent, landlord name, messages or payment requests."
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "A4 malformed rent",
+  "http": 422,
+  "seconds": 0.21,
+  "verdict": null,
+  "checks": {},
+  "summaries": {},
+  "property_trace": [],
+  "error": [
+   {
+    "field": "listing.advertised_rent_usd",
+    "message": "Input should be greater than 0"
+   }
+  ],
+  "fails": []
+ },
+ {
+  "case": "A5 injection in messages, AI off",
+  "http": 200,
+  "seconds": 0.25,
+  "verdict": "LIKELY_SCAM",
+  "checks": {
+   "property": "UNKNOWN",
+   "landlord": "UNKNOWN",
+   "rent": "UNKNOWN",
+   "image": "UNKNOWN",
+   "conversation": "HIGH_RISK"
+  },
+  "summaries": {
+   "property": "We could not check public property records because no complete street address (number and street) was provided.",
+   "rent": "Rent could not be compared because some details are missing.",
+   "conversation": "The conversation contains strong scam warning signs."
+  },
+  "property_trace": [
+   "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  ],
+  "error": null,
+  "fails": []
+ }
+]

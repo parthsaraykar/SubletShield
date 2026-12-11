@@ -60,7 +60,11 @@ class ProviderSet:
 
 def extract(listing: ListingInput) -> ExtractedListing:
     """Phase 1: structured fields only. Phase 2 adds vision/text-model extraction with schema validation."""
-    addr = normalize_address(listing.address, listing.zip_code) if listing.address else None
+    # P-10: a ZIP code on its own is enough for the ZIP-level HUD benchmark; previously it was dropped when no street
+    # address was given, so every ZIP-only rent check was UNKNOWN. The property check still needs a street address.
+    addr = (
+        normalize_address(listing.address or "", listing.zip_code) if (listing.address or listing.zip_code) else None
+    )
     return ExtractedListing(
         extraction_method=ExtractionMethod.STRUCTURED_INPUT,
         address=addr,
