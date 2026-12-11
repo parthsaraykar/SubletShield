@@ -31,7 +31,7 @@ export function SiteHeader() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <div className="glass-elevated mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-3 py-2 sm:px-4">
+      <div className="glass-elevated mx-auto flex max-w-6xl items-center justify-between rounded-2xl !bg-white/[0.86] px-3 py-2 sm:px-4">
         <Link href="/" className="rounded-lg px-1 py-1" aria-label="SubletShield home">
           <Wordmark size={24} />
         </Link>
@@ -55,7 +55,7 @@ export function SiteHeader() {
         </button>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Main" className="glass-elevated enter mx-auto mt-2 max-w-6xl rounded-2xl p-2 md:hidden">
+        <nav id="mobile-nav" aria-label="Main" className="glass-elevated enter mx-auto mt-2 max-w-6xl rounded-2xl !bg-white/[0.92] p-2 md:hidden">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={current(n.href)}
               className="block rounded-lg px-3 py-3 text-base font-medium text-ink hover:bg-white/70" onClick={() => setOpen(false)}>
