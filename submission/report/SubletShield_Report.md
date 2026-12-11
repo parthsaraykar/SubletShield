@@ -1,13 +1,13 @@
 ---
 title: "SubletShield: Check Before You Rent"
 subtitle: "A multi-agent, tool-assisted rental scam risk assessment system (technical report)"
-author: "TBD (project owner; single author)"
-date: "December 2026 (draft prepared 2026-12-10)"
+author: "Parth Saraykar"
+date: "December 2026 (final, 2026-12-11)"
 ---
 
 # SubletShield: Check Before You Rent
 
-**Technical report (draft).** Individual Generative AI project, also built as a startup MVP. Every number in this report
+**Technical report.** Individual Generative AI project by Parth Saraykar, also built as a startup MVP. Every number in this report
 is quoted from a file in the project repository; the source is cited next to each table. **All evaluation results come from
 small, synthetic, designer-authored datasets. They are development measurements, not estimates of real-world scam-detection
 accuracy.**
@@ -39,8 +39,8 @@ It returns a verdict (`CHECKS_PASSED`, `CAUTION` or `LIKELY_SCAM`) with per-chec
 `LIKELY_SCAM` is a risk assessment, not an accusation. A rental assistant answers open-ended questions from retrieved
 sources. Stack: Next.js static export (Cloudflare Pages), FastAPI + Pydantic v2 + LangGraph (Render Free), Supabase
 Postgres + pgvector (Free), Cloudflare Workers AI (Free). Deployed on free tiers: **https://subletshield.pages.dev** (API
-`subletshield-api.onrender.com`; Turnstile on). Public AI answers are **off** until the release gates pass, so the public
-demo runs the deterministic checks; AI features are shown in the recording (`docs/DEPLOYMENT.md`).
+`subletshield-api.onrender.com`; Turnstile on). The deterministic checks are open to everyone; AI features
+are an access-controlled beta (beta code + Turnstile) until the release gates pass (`docs/DEPLOYMENT.md`).
 
 ## 3. Multi-agent architecture
 
@@ -220,14 +220,16 @@ The first published **0/3** verified. Traced diagnosis found that a safety rejec
 the single revision never learned of unsupported claims; and a draft used 95% of its token limit (truncated JSON). After
 targeted fixes (full feedback before the revision, a larger generation budget, truncation named; no safety rule
 relaxed; frozen V2-D decisions unchanged, 0/48), the rerun published **1/3**; the other two revisions still broke a
-rule and fell back to cited excerpts. n=3 is not an accuracy measurement; public AI answers stay disabled pending review.
+rule and fell back to cited excerpts. A fresh 8-question set after the production sprint (structural safety rules, new
+prompts) published **5/8** verified, with gpt-oss-20b and Gemma in every trace and 3 safe fallbacks (median 34.6 s,
+155 neurons; `evaluation/production_smoke/`). These small sets are not accuracy measurements; public AI remains a beta.
 
 **Other measurements.** On an 8-screenshot dev set, field extraction was 12/12, prompt-injection compliance 8/8 and
 warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine end-to-end investigation scenarios on real
 infrastructure took 1.3–14.5 s; in the no-consent, AI-disabled, budget-exhausted and database-unreachable scenarios the
 deterministic verdict for the scam conversation was still LIKELY_SCAM. Software tests (not accuracy evidence): backend
-2,498 passed / 3 skipped; Playwright 14/14 deterministic and 5/5 on real infrastructure (`docs/MASTER_PROGRESS_REPORT.md`
-M36, M40).
+2,617 passed / 3 skipped; Playwright 15/15; on the deployed site 15/15 browser journeys and 27/28 deterministic API checks
+(the miss was a wrong expectation; `docs/PRODUCTION_FEATURE_MATRIX.md`).
 
 **Evaluation limitations.** Samples are small (24 scenarios, 12 questions, 48 validator cases, 8 E2E questions) and
 self-authored (the author wrote both the cases and the rules); key-point coverage and A's refusal detection are
@@ -247,7 +249,9 @@ CORS is allow-listed; requests are rate-limited; a scan of tracked files and ful
 per day and 1,500 per analysis, with atomic Postgres reservations settled on reported neurons. Measured costs are about 8
 neurons per AI-assisted investigation and a median of about 44 per V1 question, i.e. about 1,000 investigations or 180 V1
 questions per day (calculated, not load-tested), or about 60 questions per day with Validator V2. When the budget runs out,
-AI steps become UNKNOWN or excerpts and the deterministic checks continue. IP limits and the optional Turnstile check reduce
+AI steps become UNKNOWN or excerpts and the deterministic checks continue. Observed provider limitation: Workers AI
+refused requests (HTTP 429, code 4006) while the UTC day's usage was about 3,020 neurons and the last 24 hours about
+10,551 (as in the open cloudflare-docs issue #34137), so the app also enforces a rolling 24-hour guard of 9,000. IP limits and the optional Turnstile check reduce
 abuse but cannot stop a distributed attacker from draining the free budget.
 
 ## 11. Limitations and future work
@@ -257,7 +261,7 @@ authorization has no independent source, so live verdicts currently stop at CAUT
 decision. The corpus is small (4 sources) and Massachusetts and FTC pages block automated access. Validator V2's lexical
 rules can be evaded by novel phrasings and its LLM judge is fallible; about 30 s per verified answer is the main UX cost.
 Supabase Auth flows are not exercised and nothing has been load-tested. Next steps: a larger dev set seeded from h-s3, a
-labelled retrieval benchmark (recall@k), the planned E1–E4 ablations, calibrated thresholds, and deployment after review.
+labelled retrieval benchmark (recall@k), the planned E1–E4 ablations, calibrated thresholds, and opening AI beyond the beta.
 
 ## 12. AI-assistance disclosure
 

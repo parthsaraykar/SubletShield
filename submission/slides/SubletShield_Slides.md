@@ -10,8 +10,8 @@ size: 16:9
 
 A multi-agent, tool-assisted rental scam risk check for students (Boston first)
 
-**TBD: author name**, single-author Generative AI project and startup MVP
-Demo: **TBD** · Notebook: **TBD** · December 2026
+**Parth Saraykar**, single-author Generative AI project and startup MVP
+Demo: https://subletshield.pages.dev (AI in private beta) · December 2026
 
 <!--
 Speaker notes: Introduce yourself and the one-line pitch: before you send a deposit, SubletShield checks the listing
@@ -74,7 +74,7 @@ docs/screenshots/real/ (desktop and mobile).
 <!--
 Speaker notes: Walk the investigation diagram. Stress the separation: tools gather evidence, rules decide, models
 extract and explain. Deployment is gated on review and owner authorization (docs/DEPLOYMENT.md): be honest that the
-public URL is TBD at the time of writing.
+it is deployed at subletshield.pages.dev; AI is a private beta.
 -->
 
 ---
@@ -170,7 +170,7 @@ docs/VALIDATOR_V2_EVALUATION.md, docs/review/VALIDATOR_V2_SELF_REVIEW.md.
 **Assistant end to end with V2 (8 questions):**
 - 6/8 published fully verified; 2/8 fell back to excerpts
 - median 29.5 s and 134.2 neurons per question
-- **Release smoke tests (separate, 3 questions): 0/3 verified, then 1/3 after targeted fixes (no safety rule relaxed)**
+- **Release smoke tests (3 questions): 0/3, then 1/3 after fixes; fresh 8-question set after the production fixes: 5/8 verified**
 
 **Caveat:** these are designer-authored synthetic sets, so they are **not real-world accuracy**.
 
@@ -198,7 +198,7 @@ evaluation/product_eval_v1/RESULTS.md, evaluation/validator_v2/results/e2e.json.
   - image reverse search off (billing)
   - V2 latency of about 30 s
   - lexical rules can be evaded
-  - not load-tested; not yet deployed
+  - not load-tested; AI in private beta
 
 <!--
 Speaker notes: State what is NOT claimed: IP limits and Turnstile reduce abuse but cannot stop a distributed attacker
@@ -210,7 +210,7 @@ docs/THREAT_MODEL.md, docs/INFERENCE_COST_ANALYSIS.md, docs/HOSTED_DATABASE_VERI
 
 # Contributions and AI-assistance disclosure
 
-**Single author: the project owner (TBD: name)**
+**Single author: Parth Saraykar**
 - **Product direction:** problem framing, the non-negotiable safety rules, scope
 - **Requirements and acceptance criteria:** the five engines, verdict semantics, a $0 budget
 - **Architecture and model decisions:** the multi-agent design, model routing, Validator V2, deployment gating

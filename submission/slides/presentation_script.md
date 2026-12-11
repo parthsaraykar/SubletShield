@@ -3,7 +3,7 @@
 **Format:** slides (`SubletShield_Slides.md`) plus a live screen recording of the app.
 
 **Before recording:**
-1. Start the backend and frontend locally (README "Local development"), or use the deployed URL (TBD).
+1. Start the backend and frontend locally (README "Local development"), or use the deployed site https://subletshield.pages.dev (AI needs the beta code and the human check).
 2. Enable AI only for the run, with consent ticked in the UI.
 3. Have one listing screenshot ready. Use a synthetic one, such as those in the dev benchmark; do not show a real person's data.
 4. Close other tabs and hide `backend/.env`, terminals that print environment values, and dashboards that show account ids.
@@ -56,7 +56,7 @@
 4. **Ask the assistant (3:20–4:05).** In the assistant panel under the report, ask: *"Is it normal to pay a deposit before
    viewing an apartment?"* A verified answer took about 30 s in the measurements. This question published verified in the
    post-fix smoke test, but answers vary run to run, so **be ready for the fallback** and present it as the safety behaviour.
-   Record this part on the local instance with AI enabled: public AI is off on the deployed site.
+   On the deployed site, tick AI, enter the beta code and complete the human check first.
    > "While it checks: the Supervisor Agent routes the question with a native tool call, retrieval pulls authoritative
    > passages, the Rental Guidance Agent drafts an answer, and Validator V2 checks every claim before anything is shown."
    - Show the answer with its citations.
@@ -92,9 +92,9 @@
 > "Against a standalone gpt-oss-20b on the held-out split, SubletShield never over-claimed ambiguous cases as scams: 0 of 4,
 > against 2 of 4. All its citations were verifiable, 6 of 6 against 0 of 18, and it used about a third of the neurons. But
 > the standalone model flagged 4 of 4 scams and we flagged 3 of 4. We missed one case and deliberately didn't tune on it.
-> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. A separate
-> 3-question release smoke test first published 0 of 3; after targeted fixes, 1 of 3, with the rest falling back to cited
-> excerpts. Public AI answers stay off until the release gates pass. All of these are small,
+> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. Separate
+> smoke tests: the first release check published 0 of 3, then 1 of 3 after fixes; after the production fixes, a fresh
+> 8-question set published 5 of 8 verified, with safe fallbacks for the rest. AI is a private beta for now. All of these are small,
 > synthetic sets I wrote myself, so they're development measurements, not real-world accuracy."
 
 ## 7. Security, limits and disclosure (8:25–9:20), slides 9–10

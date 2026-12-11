@@ -43,3 +43,7 @@ docs/review/*.zip
 data/knowledge/cache/
 
 /.env.deploy
+
+# Generated submission archives (rebuild with submission/tools/make_submission.sh)
+submission/source/*.zip
+submission/*.zip
