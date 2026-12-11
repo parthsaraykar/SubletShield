@@ -30,6 +30,14 @@ class Settings(BaseSettings):
     # (measured: 59/60 parallel requests passed a 20/min limit), so per-client limits did not hold. When set (Render:
     # "cf-connecting-ip", written by Cloudflare's edge), this header is the client key; otherwise the XFF logic applies.
     trusted_client_ip_header: str | None = Field(default=None, pattern=r"^[a-z0-9-]{1,64}$")
+    # Production sprint P-4: access-controlled AI beta. When set (SHA-256 hex digests, comma-separated), every
+    # AI-consented request must carry an X-Beta-Access code whose digest matches. Only digests are configured on the
+    # server; codes are given to authorised testers. Unset = no beta gate (Turnstile, quotas and limits still apply).
+    ai_beta_code_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}(,[0-9a-f]{64})*$")
+    # P-4 deployment guard: set ONLY on the public host (Render). With AI enabled there, the server refuses to start
+    # unless bot protection is configured AND access is either beta-gated or explicitly opened (ai_public_access).
+    public_deployment: bool = False
+    ai_public_access: bool = False
     boston_data_enabled: bool = True  # live City of Boston records (no credentials needed)
     rent_benchmarks_enabled: bool = True  # committed HUD SAFMR snapshot
     # --- AI (Cloudflare Workers AI). Disabled unless explicitly enabled AND credentials are present. ---
@@ -87,6 +95,14 @@ class Settings(BaseSettings):
         # conversation AI stage + explanation AI stage + retrieval must fit inside the overall deadline
         if 2 * self.ai_stage_timeout_s + self.retrieval_timeout_s >= self.analysis_deadline_s:
             raise ValueError("stage timeouts must sum to less than analysis_deadline_s")
+        if self.public_deployment and self.ai_enabled:
+            if self.turnstile_secret_key is None:
+                raise ValueError("public deployment with AI requires SUBLETSHIELD_TURNSTILE_SECRET_KEY")
+            if not (self.ai_beta_code_sha256 or self.ai_public_access):
+                raise ValueError(
+                    "public deployment with AI requires SUBLETSHIELD_AI_BETA_CODE_SHA256 (private beta) or an explicit "
+                    "SUBLETSHIELD_AI_PUBLIC_ACCESS=true"
+                )
         return self
 
     def cors_origin_list(self) -> list[str]:

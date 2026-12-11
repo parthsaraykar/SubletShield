@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { BetaCodeField } from "@/components/site/beta-code-field";
 import { useHumanCheck } from "@/lib/turnstile";
 
 const GENERAL_EXAMPLES = [
@@ -131,6 +132,7 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
               AI-written answer. Without this, you get the relevant source excerpts only. Nothing is stored.
             </span>
           </label>
+          {consent && <BetaCodeField testId="beta-code-assistant" />}
           {humanOn && <div ref={humanAttach} data-testid="human-check-assistant" />}
           {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI consent or try again later.</p>}
           <Button type="submit" disabled={busy || question.trim().length < 3} data-testid="assistant-ask">

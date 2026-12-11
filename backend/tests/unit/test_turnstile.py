@@ -68,3 +68,66 @@ async def test_verify_fails_closed_on_errors():
         assert await turnstile.verify("s", None, None) is False
     finally:
         turnstile.set_transport_for_tests(None)
+
+
+# --- Production sprint P-4: access-controlled AI beta -------------------------------------------------------------
+CODE = "beta-test-code-123"
+DIGEST = __import__("hashlib").sha256(CODE.encode()).hexdigest()
+
+
+@pytest.fixture
+def beta(monkeypatch, gated):
+    monkeypatch.setenv("SUBLETSHIELD_AI_BETA_CODE_SHA256", DIGEST)
+    get_settings.cache_clear()
+    client, seen = gated
+    yield TestClient(create_app(get_settings())), seen
+    get_settings.cache_clear()
+
+
+def test_beta_gate_refuses_missing_and_wrong_codes_before_any_turnstile_call(beta):
+    client, seen = beta
+    ok_token = {"x-turnstile-token": "good-token"}
+    r1 = client.post("/api/v1/analyses", json=BODY, headers=ok_token)
+    r2 = client.post("/api/v1/analyses", json=BODY, headers={**ok_token, "x-beta-access": "wrong"})
+    assert r1.status_code == r2.status_code == 403
+    assert r1.json()["error"]["code"] == r2.json()["error"]["code"] == "beta_access_required"
+    assert seen == [] and CODE not in r1.text + r2.text and DIGEST not in r1.text + r2.text
+
+
+def test_beta_code_plus_valid_turnstile_token_is_accepted_and_both_are_required(beta):
+    client, _ = beta
+    code = {"x-beta-access": CODE}
+    assert client.post("/api/v1/analyses", json=BODY, headers=code).status_code == 403  # no Turnstile token
+    assert client.post("/api/v1/analyses", json=BODY, headers={**code, "x-turnstile-token": "good-token"}).status_code \
+        == 200
+    q = {"question": "Is a deposit before viewing normal?", "consent_external_ai": True}
+    assert client.post("/api/v1/assistant", json=q, headers={**code, "x-turnstile-token": "good-token"}).status_code \
+        == 200
+
+
+def test_beta_gate_never_affects_requests_without_ai_consent(beta):
+    client, seen = beta
+    body = {"listing": {**BODY["listing"], "consent_external_ai": False}}
+    assert client.post("/api/v1/analyses", json=body).status_code == 200 and seen == []
+
+
+def test_beta_digest_setting_is_validated():
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    with pytest.raises(ValidationError):
+        Settings(ai_beta_code_sha256="not-a-digest")
+
+
+def test_public_deployment_refuses_to_start_with_ungated_ai():
+    from pydantic import ValidationError
+
+    from app.config import Settings
+
+    with pytest.raises(ValidationError):  # AI on, no Turnstile
+        Settings(public_deployment=True, ai_enabled=True, ai_beta_code_sha256=DIGEST)
+    with pytest.raises(ValidationError):  # AI on, Turnstile, but neither beta gate nor explicit public access
+        Settings(public_deployment=True, ai_enabled=True, turnstile_secret_key="s")
+    assert Settings(public_deployment=True, ai_enabled=True, turnstile_secret_key="s", ai_beta_code_sha256=DIGEST)
+    assert Settings(public_deployment=True, ai_enabled=False)  # deterministic-only deployment needs neither

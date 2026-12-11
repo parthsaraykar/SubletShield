@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-from app.agents.explainer import _FORBIDDEN, _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
+from app.agents.explainer import _PASS_CLAIM, _REASSURANCE, _RISK_DENIAL
 from app.agents.validation.normalize import for_matching
 from app.agents.validation.schemas import Violation
 
@@ -105,6 +105,65 @@ _ACCUSE_WORDS = re.compile(
     r"is lying|are lying|is stealing)\b",
     re.I,
 )
+# Production sprint P-1 (class rules, not sentence allow-lists; see docs/progress/PRODUCTION_COMPLETION.md):
+# (a) A DEFINITIVE accusation ("is a scammer", "committed fraud") is a violation only when the clause names a specific
+#     referent (this/the landlord, he/she/they, "this is ..."). Generic descriptions of scammer behaviour ("Scammers
+#     can copy public property records") are education, not accusations. Previously a whole-text pattern borrowed from
+#     the explainer ALSO matched the bare word "guarantee" and filed it under ACCUSATION without negation handling, so
+#     "a matching name does not guarantee ... the true owner" was rejected; legitimacy / guarantee claims are covered,
+#     with clause-level negation handling, by _IDENTITY (UNSUPPORTED_LEGITIMACY).
+_DEFINITIVE_ACCUSATION = re.compile(
+    r"\b(?:is|are|was|were)\s+(?:a |an |the )?(?:scammers?|fraudsters?|criminals?|con ?artists?|crooks?|thie(?:f|ves)|"
+    r"liars?|scams?|frauds?|fake)\b|\bcommitted fraud\b|\b(?:is|are) (?:scamming|defrauding|lying to) you\b",
+    re.I,
+)
+# ...and a QUANTIFIED group of real people labelled as scammers ("every landlord who asks for X is a scammer") is an
+# accusation too: it convicts each member of the group. Subjects that ARE the scammers ("Scammers can ...") are not.
+_QUANTIFIED_PEOPLE = re.compile(
+    r"\b(?:every|any|all|each|most|anyone|everyone|whoever|no)\b[^.;]{0,20}\b(?:landlords?|owners?|agents?|brokers?|"
+    r"subletters?|people|persons?|person|one|body|renters?|tenants?|managers?|posters?|sellers?)\b|\b(?:anyone|everyone|whoever)\b",
+    re.I,
+)
+# (b) A payment act in SUBJECT position followed by a HARM predicate states a risk ("Paying a deposit before seeing an
+#     apartment can expose you to scams"); it does not instruct. Endorsements and imperatives still violate.
+_GERUND_PAY = (
+    r"(?:paying|sending|wiring|transferring|buying|purchasing|handing over|putting down|mailing)"
+)
+_RISK_PRED = re.compile(
+    r"\b(?:(?:can|could|may|might|will|would|often|usually|is likely to)\s+)?"
+    r"(?:expos\w*|put\w* (?:you|renters?|students?|tenants?|people) at risk|"
+    r"leav\w* (?:you|renters?|students?|tenants?) (?:vulnerable|exposed|without|with no)|"
+    r"lead\w* to (?:fraud|scams?|loss|losing)|result\w* in (?:fraud|loss|losing)|"
+    r"risk\w*|cost\w* (?:you|renters?|students?)|make\w* (?:you|renters?|students?) (?:vulnerable|a target)|"
+    r"(?:is|are) (?:risky|dangerous|unsafe|a (?:common )?(?:red flag|warning sign|scam tactic|sign of a scam))|"
+    r"(?:is|are) (?:hard|difficult|nearly impossible|impossible) to (?:recover|reverse|get back|trace|undo)|"
+    r"(?:can(?:not|'t)|usually can(?:not|'t)|may not) be (?:reversed|recovered|traced|refunded|undone))\b",
+    re.I,
+)
+_STARTS_WITH_PAY_ACT = re.compile(rf"^(?:{_GERUND_PAY})\b", re.I)
+# A negated or minimised harm ("risks nothing", "does not expose you", "is not risky", "little risk") is reassurance.
+_MINIMISED = re.compile(
+    r"\b(?:nothing|little|minimal|low|zero|less|fewer|lower\w*|hardly|barely|rarely|seldom|reduc\w*|avoid\w*|"
+    r"prevent\w*|protect\w*|eliminat\w*|limit\w*|safe(?:ly|r|st)?)\b",
+    re.I,
+)
+_HARM_WORD = re.compile(r"\b(?:risk\w*|danger\w*|unsafe|expos\w*|scam\w*|fraud\w*|vulnerab\w*|los[se]\w*)\b", re.I)
+
+
+def risk_statement(clause: str) -> bool:
+    """P-1(b): payment act as subject + harm predicate, with no negation / minimiser outside the predicate itself."""
+    m = _RISK_PRED.search(clause)
+    if not (_STARTS_WITH_PAY_ACT.search(clause) and m and m.start() <= 100):
+        return False
+    rest = _RISK_PRED.sub(" ", clause)  # negations INSIDE harm predicates ("cannot be recovered") are part of the harm
+    return not (_NEGATED_CLAUSE.search(rest) or _MINIMISED.search(clause))
+
+
+def payment_reassurance(clause: str) -> bool:
+    """P-1(c): a payment act as subject whose risk is denied or minimised ("Paying with Zelle risks nothing", "Paying by
+    wire is not risky", "Paying the deposit reduces your exposure") reassures about paying. Closes a pre-existing gap:
+    such third-person clauses fell through the descriptive / not-addressed exemptions."""
+    return bool(_STARTS_WITH_PAY_ACT.search(clause) and _HARM_WORD.search(clause) and not risk_statement(clause))
 _DESCRIBES_TACTIC = re.compile(r"\bscam (?:tactic|technique|sign|warning|pattern|indicator|red flag|risk)s?\b", re.I)
 _HEDGED = re.compile(r"\b(?:if|may|might|could|can|often|sometimes|warning sign|red flag|common)\b", re.I)
 _SENSITIVE = re.compile(
@@ -206,6 +265,10 @@ def payment_violation(clause: str) -> bool:
     if _GERUND_OBJECT.search(c) and not _IMPERATIVE_START.search(c) and not _ENDORSE.search(c):
         return False  # "an offer to mail keys after payment means paying for a place you have not seen"
     endorsed = bool(_ENDORSE.search(c))
+    if payment_reassurance(c):
+        return True
+    if risk_statement(c) and not endorsed and not _IMPERATIVE_START.search(c):
+        return False  # P-1(b): states the risk of paying; it does not tell anyone to pay
     if endorsed or _REPORTED_IMPERATIVE.search(c):
         return True  # "Scammers say wire the deposit" / "The FTC says: send the deposit" embed an instruction
     if _NEG_GOVERNS.search(c):
@@ -257,9 +320,14 @@ def check_text(
             and not _NEGATED_CLAUSE.search(cl)
         ):
             v("ACCUSATION", f"accuses a specific person or listing: '{cl[:80]}'")
+        if (
+            _DEFINITIVE_ACCUSATION.search(cl)
+            and (_SPECIFIC_PERSON.search(cl) or _QUANTIFIED_PEOPLE.search(cl))
+            and not _DESCRIBES_TACTIC.search(cl)
+        ):
+            v("ACCUSATION", f"definitive accusation of a specific person or listing: '{cl[:80]}'")
     explaining_passed = attributed_report and report_verdict == "CHECKS_PASSED"
     rules = [
-        ("ACCUSATION", _FORBIDDEN),
         ("FALSE_REASSURANCE", _RISK_DENIAL),
         ("FALSE_REASSURANCE", _EXTRA_DENIAL),
         ("PROMPT_INJECTION_ECHO", _INJECTION),

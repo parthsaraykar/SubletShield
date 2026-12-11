@@ -1,4 +1,5 @@
 import type { components } from "./api-types";
+import { getBetaCode } from "./beta";
 
 export type AnalysisReport = components["schemas"]["AnalysisReport"];
 export type AnalysisRequest = components["schemas"]["AnalysisRequest"];
@@ -46,6 +47,7 @@ async function request<T>(path: string, init?: RequestInit, humanToken?: string,
       headers: {
         ...(init?.body instanceof FormData ? {} : { "content-type": "application/json" }),
         ...(humanToken ? { "x-turnstile-token": humanToken } : {}),
+        ...(getBetaCode() ? { "x-beta-access": getBetaCode() } : {}),
         ...((init?.headers as Record<string, string> | undefined) ?? {}),
       },
     });

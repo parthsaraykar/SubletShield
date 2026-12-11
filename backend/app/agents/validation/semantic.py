@@ -10,6 +10,7 @@ among the claim's cited evidence (citation support), scope_consistent and qualif
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from pathlib import Path
@@ -213,6 +214,31 @@ async def verify_claims(provider, claims: list[Claim], evidence: dict[str, Evide
         raise VerificationUnavailable("no verification model available")
     if len(claims) > MAX_CLAIMS:
         raise VerificationUnavailable("too many claims for one bounded verification call")
+    shards = shard_claims(claims)
+    results = await asyncio.gather(*(_verify_shard(provider, sh, evidence) for sh in shards), return_exceptions=True)
+    for r in results:  # any shard failing fails the WHOLE verification closed (no partial publication)
+        if isinstance(r, BaseException):
+            if isinstance(r, VerificationUnavailable):
+                raise r
+            raise VerificationUnavailable(f"unexpected verifier error ({type(r).__name__})") from r
+    return [v for r in results for v in r]
+
+
+SHARD_MIN_CLAIMS = 3  # production sprint P-3: verify >= 3 claims as 2 concurrent shards
+
+
+def shard_claims(claims: list[Claim]) -> list[list[Claim]]:
+    """P-3 latency: Gemma's verification time is dominated by output (one verdict + excerpt + rationale per claim),
+    so two concurrent shards roughly halve the wall-clock time. Claims are grouped by cited evidence so shared evidence
+    is rarely sent twice. Every claim is still verified independently, with the same prompt and parser."""
+    if len(claims) < SHARD_MIN_CLAIMS:
+        return [claims]
+    ordered = sorted(claims, key=lambda c: (tuple(sorted(c.evidence_ids)), c.id))
+    half = (len(ordered) + 1) // 2
+    return [ordered[:half], ordered[half:]]
+
+
+async def _verify_shard(provider, claims: list[Claim], evidence: dict[str, Evidence]) -> list[ClaimVerdict]:
     try:
         gen = await provider.generate(
             PROMPT.read_text(), build_request(claims, evidence), max_tokens=160 * len(claims) + 150, json_schema=SCHEMA

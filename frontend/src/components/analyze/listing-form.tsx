@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BetaCodeField } from "@/components/site/beta-code-field";
 import { useHumanCheck } from "@/lib/turnstile";
 import { ApiError, api, type ExtractionDraft, type ListingInput } from "@/lib/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -158,6 +159,7 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
             processed in memory and not stored. Cover personal details (names, phone numbers, IDs) first.
           </span>
         </label>
+        {consent && <BetaCodeField testId="beta-code-screenshots" />}
         {humanOn && <div ref={humanAttach} data-testid="human-check-screenshots" />}
         {humanFailed && <p className="text-xs text-red-700">The verification check could not load. Untick AI reading or try again later.</p>}
         <Button type="submit" variant="outline" disabled={busy} data-testid="read-screenshots">
@@ -317,6 +319,7 @@ export function ListingForm({ loading, onSubmit }: {
               Without this, only rule-based checks run and the conversation result stays “Not verified”.
             </span>
           </label>
+          {f.ai_consent && <BetaCodeField testId="beta-code-analysis" />}
           {humanOn && <div ref={humanAttach} className="mt-2" data-testid="human-check-analysis" />}
           {humanFailed && <p className="mt-1 text-xs text-red-700">The verification check could not load. Untick the AI check or try again later.</p>}
         </div>

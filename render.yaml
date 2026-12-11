@@ -29,8 +29,11 @@ services:
       - key: SUBLETSHIELD_ENVIRONMENT
         value: production
       - key: SUBLETSHIELD_AI_ENABLED
-        value: "false"                    # release gate NOT met (post-fix smoke test 0/3, M43): deterministic checks
-                                          # only; AI steps report UNKNOWN. Flip to "true" only after the owner signs off.
+        value: "true"                     # private beta (P-4): the start-up guard below refuses ungated public AI
+      - key: SUBLETSHIELD_PUBLIC_DEPLOYMENT
+        value: "true"                     # AI here requires Turnstile AND (beta digest OR explicit public access)
+      - key: SUBLETSHIELD_AI_BETA_CODE_SHA256
+        sync: false                       # SHA-256 of the beta access code(s); the codes themselves never go here
       - key: SUBLETSHIELD_QUOTA_STRICT
         value: "true"
       - key: SUBLETSHIELD_AI_DAILY_NEURON_LIMIT

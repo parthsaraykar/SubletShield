@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 
 from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
@@ -51,13 +53,40 @@ _ERROR_DESCRIPTIONS = {
 _ERRORS = {code: {"model": ErrorResponse, "description": d} for code, d in _ERROR_DESCRIPTIONS.items()}
 
 
+def beta_access_ok(digests: str | None, code: str | None) -> bool:
+    """P-4: constant-time comparison of SHA-256(code) against the configured digests. No digests = no beta gate."""
+    if not digests:
+        return True
+    if not code or len(code) > 128:
+        return False
+    got = hashlib.sha256(code.strip().encode("utf-8")).hexdigest()
+    ok = False
+    for d in digests.split(","):
+        ok |= hmac.compare_digest(got, d)
+    return ok
+
+
 async def _bot_check(request: Request, consent: bool) -> JSONResponse | None:
     """If Turnstile is configured, AI-consented requests must carry a valid single-use token. Requests without AI
     consent never need one. Returns an error response, or None when the request may proceed."""
-    secret = get_settings().turnstile_secret_key
-    if not consent or secret is None:
+    if not consent:
         return None
     state = request.scope.get("state", {})
+    if not beta_access_ok(get_settings().ai_beta_code_sha256, request.headers.get("x-beta-access")):
+        return JSONResponse(
+            status_code=403,
+            content={
+                "error": {
+                    "code": "beta_access_required",
+                    "request_id": state.get("request_id"),
+                    "message": "AI features are in a private beta. Enter a valid beta access code, or untick AI "
+                    "consent to run the checks without AI.",
+                }
+            },
+        )
+    secret = get_settings().turnstile_secret_key
+    if secret is None:
+        return None
     if await turnstile.verify(
         secret.get_secret_value(), request.headers.get("x-turnstile-token"), state.get("client_key")
     ):

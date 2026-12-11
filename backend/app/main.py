@@ -85,8 +85,8 @@ def create_app(settings: Settings | None = None) -> ASGIApp:
                                              "/api/v1/assistant": settings.max_concurrent_ai_requests},
                                  path_timeouts={"/api/v1/extractions": settings.upload_timeout_s})
     return CORSMiddleware(secured, allow_origins=settings.cors_origin_list(), allow_methods=["GET", "POST"],
-                          allow_headers=["content-type", "x-turnstile-token"], expose_headers=["x-request-id"],
-                          max_age=600)
+                          allow_headers=["content-type", "x-turnstile-token", "x-beta-access"],
+                          expose_headers=["x-request-id"], max_age=600)
 
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
