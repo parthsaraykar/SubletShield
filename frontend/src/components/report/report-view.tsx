@@ -302,7 +302,7 @@ export function ReportView({ report, onAsk }: { report: AnalysisReport; onAsk?: 
               SubletShield report · rules {report.ruleset_version}
             </span>
           </div>
-          <h2 id="verdict-h" className="mt-4 font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-[2.125rem]"
+          <h2 id="verdict-h" tabIndex={-1} className="mt-4 outline-none font-display text-[1.75rem] font-bold leading-tight tracking-tight text-ink sm:text-[2.125rem]"
             data-testid="verdict-headline">
             {report.headline}
           </h2>

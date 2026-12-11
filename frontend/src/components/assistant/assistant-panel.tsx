@@ -175,7 +175,7 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
                       ) : <span>{c.title}</span>}{" "}
                       <span className="font-normal text-ink-2">— {c.publisher}</span>
                     </p>
-                    <p className="mt-1 break-words text-[0.875rem] leading-relaxed text-ink-2">{c.excerpt}</p>
+                    <p className="mt-1 break-words text-[0.875rem] leading-relaxed text-ink-2">{c.excerpt.replace(/(^|\s)#{1,6}\s/g, "$1")}</p>
                   </li>
                 ))}
               </ol>

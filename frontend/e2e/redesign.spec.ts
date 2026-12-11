@@ -41,6 +41,11 @@ test("verdict header uses the backend verdict and the page keeps a single h1", a
   await expect(page.getByTestId("verdict")).not.toContainText(/\d+\s?% (chance|probability)/i);
 });
 
+test("finishing a check moves focus to the verdict heading", async ({ page }) => {
+  await demoReport(page, /Overseas 'owner'/);
+  await expect(page.locator("#verdict-h")).toBeFocused();
+});
+
 test("example tabs are keyboard operable", async ({ page }) => {
   await page.goto("/analyze/");
   const listing = page.getByRole("tab", { name: /Check a listing/ });
