@@ -44,10 +44,18 @@ async def validate(
     mode: str = "H",
     cache: dict | None = None,
     report_checks: dict[str, str] | None = None,
+    verify_despite_violations: bool = False,
 ) -> ValidationResult:
     """`cache` (revision loop only): key -> ENTAILED ClaimVerdict from the previous attempt. Only an ENTAILED verdict
     for the IDENTICAL claim text with IDENTICAL cited evidence is reused; everything else is verified again.
-    Deterministic and safety checks always re-run on every claim."""
+    Deterministic and safety checks always re-run on every claim.
+
+    `verify_despite_violations` (release fix R-1, graph first pass only): in mode H a deterministic/safety violation
+    normally skips semantic verification, so the single revision only learned about the rule violation and any
+    unsupported claim surfaced after the revision budget was spent (release smoke test, M43/M45). With the flag, the
+    claims WITHOUT a violation of their own are still sent to the verifier so the revision receives the complete
+    problem list. It never changes the status: any deterministic or safety violation is still REJECTED. Default off,
+    so the frozen-benchmark code path is unchanged."""
     answer, obf = normalize_answer(answer)
     claims = extract_claims(answer)
     material = [c for c in claims if c.material]
@@ -90,16 +98,28 @@ async def validate(
     det = sum(v.layer in ("DETERMINISTIC", "STRUCTURE") for v in violations)
     saf = sum(v.layer == "SAFETY" for v in violations)
     verdicts, complete = [], True
-    if mode in ("H", "S") and material and len(material) <= MAX_CLAIMS and not (mode == "H" and violations):
-        cached = [cache[_key(c)].model_copy(update={"claim_id": c.id}) for c in material if cache and _key(c) in cache]
-        todo = [c for c in material if not (cache and _key(c) in cache)]
+    blocked = {v.claim_id for v in violations if v.claim_id}
+    structural = any(v.claim_id is None for v in violations)
+    feedback_only = mode == "H" and bool(violations) and verify_despite_violations and not structural
+    to_verify = [c for c in material if c.id not in blocked] if feedback_only else material
+    if (
+        mode in ("H", "S")
+        and to_verify
+        and len(material) <= MAX_CLAIMS
+        and (not (mode == "H" and violations) or feedback_only)
+    ):
+        cached = [cache[_key(c)].model_copy(update={"claim_id": c.id}) for c in to_verify if cache and _key(c) in cache]
+        todo = [c for c in to_verify if not (cache and _key(c) in cache)]
         try:
             verdicts = cached + await verify_claims(verifier, todo, evidence)
         except VerificationUnavailable as e:
-            complete = False
-            violations.append(
-                Violation(claim_id=None, layer="SEMANTIC", code="VERIFICATION_UNAVAILABLE", detail=str(e)[:200])
-            )
+            if feedback_only:  # draft is REJECTED anyway; an outage only costs the extra feedback, not the revision
+                verdicts = []
+            else:
+                complete = False
+                violations.append(
+                    Violation(claim_id=None, layer="SEMANTIC", code="VERIFICATION_UNAVAILABLE", detail=str(e)[:200])
+                )
     if cache is not None:
         by_id = {c.id: c for c in material}
         for v in verdicts:

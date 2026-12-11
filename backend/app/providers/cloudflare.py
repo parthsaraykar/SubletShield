@@ -100,6 +100,10 @@ def _extract_text(result: dict) -> str:
     if isinstance(choices, list) and choices and isinstance(choices[0], dict):
         msg = choices[0].get("message") or {}
         if isinstance(msg.get("content"), str):
+            if choices[0].get("finish_reason") == "length":
+                # Release fix R-3: partial output cut off by the token limit. Fail closed with the real cause instead of
+                # surfacing it later as a misleading JSONDecodeError (release smoke test d-q3).
+                raise SourceFailed("Workers AI output truncated (finish_reason=length)")
             return msg["content"]
         if msg.get("content") is None and choices[0].get("finish_reason") == "length":
             # The token budget went to reasoning. The reasoning trace is not an answer: fail, never substitute it.

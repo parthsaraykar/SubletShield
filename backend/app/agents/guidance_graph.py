@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parents[3]
 GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v2.md"
 REV_PROMPT = ROOT / "prompts" / "answer_revision_v1.md"
 MAX_REVISIONS = 1
+# Release fix R-2: 1,100 (+768 reasoning headroom) was measured too tight: a real draft used 1,780 of 1,868 completion
+# tokens (95%) and a truncated JSON draft explains the smoke-test JSONDecodeError. Billing settles on reported usage.
+GEN_MAX_TOKENS = 1800
 _SEG = {
     "type": "object",
     "required": ["id", "text", "claim_type", "scope", "evidence_ids"],
@@ -109,7 +112,9 @@ def build_graph(generator, verifier):
     async def call_model(prompt_path: Path, user: str, label: str, state: GuidanceState) -> dict:
         t0 = time.perf_counter()
         try:
-            gen = await generator.generate(prompt_path.read_text(), user, max_tokens=1100, json_schema=ANSWER_SCHEMA)
+            gen = await generator.generate(
+                prompt_path.read_text(), user, max_tokens=GEN_MAX_TOKENS, json_schema=ANSWER_SCHEMA
+            )
             answer, _ = normalize_answer(_parse(gen.text))  # what is checked is exactly what is rendered
             return {
                 "answer": answer,
@@ -135,7 +140,7 @@ def build_graph(generator, verifier):
                         action="generate_structured",
                         status="FAILED",
                         duration_ms=_ms(t0),
-                        detail=type(e).__name__,
+                        detail=f"{type(e).__name__}: {e}"[:120],
                     )
                 ],
             }
@@ -174,6 +179,7 @@ def build_graph(generator, verifier):
             mode="H",
             cache=verdict_cache,
             report_checks=state.get("report_checks"),
+            verify_despite_violations=state.get("revisions", 0) < MAX_REVISIONS,  # R-1: full feedback for revision
         )
         codes = sorted({v.code for v in res.violations})
         return {
