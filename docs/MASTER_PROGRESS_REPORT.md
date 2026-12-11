@@ -775,3 +775,26 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - The rerun wrote 0 global records.
   - The global environment was not changed again; the owner decides on any repair.
 - **Docs:** `QUOTA_INVESTIGATION.md`, `MANUAL_AI_VERIFICATION.md`, `docs/redesign/` (README + 8 current-UI screenshots).
+
+## M48 — Pearl Glass UI redesign (2026-12-11, branch `redesign/pearl-glass`)
+- **Objective:** implement the approved Pearl Glass brief: brand, light glass design system, ambient shell, report-first redesign, workspace, homepage and assistant. Backend, risk rules and API contracts are unchanged.
+- **Release state:**
+  - Branch `redesign/pearl-glass`, latest `6614cd0`.
+  - Preview (a Pages branch deployment, not production): https://redesign-pearl-glass.subletshield.pages.dev.
+  - Production `https://subletshield.pages.dev` still serves `f0923f8`, verified by its h1.
+  - The only backend change is configuration: the CORS allow-list now includes the preview origin (verified: the two allowed origins return 200; any other origin gets 400).
+- **Brand assets:**
+  - SVG marks in jade, black and white, and a rendered wordmark;
+  - the SVG favicon and a 16/32/48 `.ico`, a 512 px app icon and a 180 px Apple icon;
+  - a 1200×630 Open Graph image.
+  - Fonts: Manrope + Inter through `next/font` (self-hosted WOFF2, OFL).
+- **Tests:**
+  - Playwright 32/32, including axe WCAG 2.2 AA with 0 serious or critical violations on 4 pages; 3 functional tests updated only for approved copy and flow.
+  - Preview journeys on the real API: demo and live Boston listing (property PASSED, rent WARNING with the comparison bar, conversation HIGH_RISK), on desktop and mobile; the Turnstile widget renders on the preview subdomain; 0 console errors.
+  - No AI inference was used.
+- **Accessibility:**
+  - Contrast was computed against the worst ambient backdrop. Secondary text on the bare background was changed to `#43555A` (from 3.67 to 4.75:1).
+  - Verdict focus management was fixed, and the report now has a single `h1`.
+- **Performance:** home transfer 225 KB vs 201 KB; 27–32 ms of main-thread work over 5 idle seconds with the animation running (transform-only). GPU cost was not measured.
+- **Docs:** `BRAND_GUIDELINES.md`, `DESIGN_SYSTEM.md`, `UI_REDESIGN_REPORT.md`, `UI_ACCESSIBILITY_REVIEW.md`, `docs/redesign/after/` (20 screenshots) vs `docs/redesign/screenshots/` (before).
+- **Remaining:** owner visual review, then merge to `main` and deploy Pages from `main`. Not done: screen-reader and real-device testing; the native file-picker styling remains.
