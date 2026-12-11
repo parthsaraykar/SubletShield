@@ -1,11 +1,15 @@
 """Record real Analyze Boston responses for replay tests (run manually; network required).
 
-Individual owners' names are redacted before saving (entity owners such as LLCs/trusts are kept) so that no
-private person's name is committed. Usage: cd backend && uv run python record_boston_fixtures.py
+Owner names are redacted before saving (2026-12-11, academic sanitization): individuals become "REDACTED INDIVIDUAL";
+private entities become "REDACTED ENTITY (<type>)" (the type marker keeps entity-vs-person behaviour testable; family
+trusts and LLCs often embed a person's name); only public bodies (City of Boston, the Commonwealth, authorities) are
+kept. Usage: cd backend && uv run python record_boston_fixtures.py            (re-record from the live API)
+             cd backend && uv run python record_boston_fixtures.py --resanitize  (re-apply redaction to saved files)
 """
 import asyncio
 import hashlib
 import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -32,12 +36,44 @@ def request_key(request: httpx.Request) -> str:
     return hashlib.sha256(json.dumps(items).encode()).hexdigest()[:16]
 
 
+_PUBLIC_BODY = re.compile(r"\b(?:CITY OF|COMMONWEALTH OF|AUTHORITY|UNITED STATES|BOSTON PUBLIC|FEDERAL)\b")
+_TYPE = [("TRUST", r"\bTRUST|\bTRUSTEES?\b|\bTR\b"), ("LLC", r"\bL\.?L\.?C\b|\bLLP\b|\bLP\b"),
+         ("CONDOMINIUM", r"\bCONDO"), ("CORPORATION", r"\bINC\b|\bCORP|\bCO\b|\bCOMPANY\b"),
+         ("ORGANIZATION", r".")]
+
+
+def redact_owner(owner: str | None) -> str | None:
+    if not owner or owner.startswith("REDACTED"):
+        return owner
+    up = owner.upper()
+    if _PUBLIC_BODY.search(up):
+        return owner  # public body: not personal data
+    if not _ENTITY_MARKERS.search(up):
+        return "REDACTED INDIVIDUAL"
+    kind = next(k for k, rx in _TYPE if re.search(rx, up))
+    return f"REDACTED ENTITY ({kind})"
+
+
 def redact(payload: dict) -> dict:
     for rec in payload.get("result", {}).get("records", []):
-        owner = rec.get("OWNER")
-        if owner and not _ENTITY_MARKERS.search(owner.upper()):
-            rec["OWNER"] = "REDACTED INDIVIDUAL"
+        if "OWNER" in rec:
+            rec["OWNER"] = redact_owner(rec.get("OWNER"))
     return payload
+
+
+def resanitize() -> int:
+    n = 0
+    for f in sorted(OUT.glob("*.json")):
+        if f.name.startswith("_"):
+            continue
+        entry = json.loads(f.read_text())
+        before = json.dumps(entry)
+        entry["json"] = redact(entry["json"]) if isinstance(entry.get("json"), dict) else entry.get("json")
+        entry["sanitized"] = "owner names redacted 2026-12-11 (see _README.md)"
+        if json.dumps(entry) != before:
+            f.write_text(json.dumps(entry, indent=1) + "\n")
+            n += 1
+    return n
 
 
 class Recorder(httpx.AsyncBaseTransport):
@@ -75,4 +111,9 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    import sys
+
+    if "--resanitize" in sys.argv:
+        print("files changed:", resanitize())
+    else:
+        asyncio.run(main())

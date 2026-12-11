@@ -140,7 +140,7 @@ tests/unit/test_engines.py::test_compare_names[Samantha Rivers-RIVERA SAM-MISMAT
 tests/unit/test_engines.py::test_compare_names[John Smith-SMITH JANE-PARTIAL] PASSED [  5%]
 tests/unit/test_engines.py::test_compare_names[Jane-SMITH JANE-PARTIAL] PASSED [  5%]
 tests/unit/test_engines.py::test_compare_names[Jane Smith-SMITH FAMILY TRUST-NOT_COMPARABLE] PASSED [  5%]
-tests/unit/test_engines.py::test_compare_names[Jane Smith-249 COMM DAVID REALTY LLC-NOT_COMPARABLE] PASSED [  5%]
+tests/unit/test_engines.py::test_compare_names[Jane Smith-EXAMPLE STREET REALTY LLC-NOT_COMPARABLE] PASSED [  5%]
 tests/unit/test_engines.py::test_name_match_without_independent_confirmation_is_not_passed PASSED [  5%]
 tests/unit/test_engines.py::test_mismatch_is_warning_not_high_risk_and_confirmation_does_not_erase_it PASSED [  5%]
 tests/unit/test_engines.py::test_subletter_mismatch_not_a_fraud_signal PASSED [  5%]

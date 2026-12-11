@@ -39,6 +39,11 @@ class QuotaExhausted(SourceUnavailable):
     public_message = "The free AI allowance for today has been used up, so this step was skipped."
 
 
+class ProviderRefused(QuotaExhausted):
+    """The inference provider refused the request (HTTP 429, e.g. Workers AI 4006 'daily free allocation used up' or a
+    rate limit) before running it: nothing was computed, so the reservation settles at zero."""
+
+
 class SourceFailed(ProviderError):
     public_message = "The data source returned an error."
 

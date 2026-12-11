@@ -18,11 +18,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol
 
-from app.providers.base import QuotaExhausted, SourceNotConfigured
+from app.providers.base import ProviderRefused, QuotaExhausted, SourceNotConfigured
 
 log = logging.getLogger("subletshield.quota")
 
@@ -59,6 +60,7 @@ class InMemoryQuota:
     def __init__(self):
         self._used: dict[tuple[str, str], float] = {}
         self._res: dict[str, tuple[tuple[str, str], float]] = {}
+        self._log: dict[str, tuple[str, float, float]] = {}  # rid -> (key, amount, unix time) for the rolling guard
         self._lock = asyncio.Lock()
         self._n = 0
 
@@ -71,12 +73,15 @@ class InMemoryQuota:
             self._n += 1
             rid = f"mem-{self._n}"
             self._res[rid] = (k, amount)
+            self._log[rid] = (key, amount, time.time())
             return rid
 
     async def settle(self, reservation_id: str, actual: float) -> None:
         async with self._lock:
             k, reserved = self._res[reservation_id]
             self._used[k] -= max(0.0, reserved - min(actual, reserved))
+            key, _, t = self._log[reservation_id]
+            self._log[reservation_id] = (key, min(actual, reserved), t)
 
     async def record_overage(self, reservation_id: str, amount: float) -> None:
         async with self._lock:  # charged to the reservation's own UTC day (settlement may be after midnight)
@@ -85,6 +90,11 @@ class InMemoryQuota:
 
     def used(self, key: str) -> float:
         return self._used.get((utc_day(), key), 0.0)
+
+    async def rolling_usage(self, key: str) -> float:
+        cutoff = time.time() - 86_400
+        async with self._lock:
+            return sum(a for (k, a, t) in self._log.values() if k == key and t > cutoff)
 
 
 class PostgresQuota:
@@ -111,6 +121,10 @@ class PostgresQuota:
         await self._call(
             "select public.record_quota_overage_for_reservation(%s::bigint, %s::numeric)", (int(reservation_id), amount)
         )
+
+    async def rolling_usage(self, key: str) -> float:
+        row = await self._call("select public.quota_rolling_24h(%s)", (key,))
+        return float(row[0]) if row and row[0] is not None else 0.0
 
 
 @dataclass
@@ -162,12 +176,16 @@ class InferenceBudget:
         daily_limit: float,
         per_analysis_limit: float,
         max_concurrency: int,
+        rolling_limit: float | None = None,
     ):
         self.enabled = enabled
         self.backend = backend
         self.strict = strict
         self.daily_limit = daily_limit
         self.per_analysis_limit = per_analysis_limit
+        # Conservative rolling 24 h guard below the provider's allocation (provider enforcement observed not to follow
+        # the documented 00:00 UTC reset; docs/QUOTA_INVESTIGATION.md). The UTC-day cap stays authoritative.
+        self.rolling_limit = rolling_limit
         self._sem = asyncio.Semaphore(max_concurrency)
 
     def new_analysis(self) -> AnalysisBudget:
@@ -184,6 +202,15 @@ class InferenceBudget:
             if self.strict:
                 raise QuotaExhausted()  # strict: no enforcement backend -> no model calls
             raise SourceNotConfigured()
+        if self.rolling_limit and hasattr(self.backend, "rolling_usage"):
+            try:
+                rolling = await self.backend.rolling_usage(GLOBAL_KEY)
+            except Exception as e:  # noqa: BLE001 — cannot check: fail closed in strict mode
+                if self.strict:
+                    raise QuotaExhausted() from e
+                rolling = 0.0
+            if rolling + estimate > self.rolling_limit:
+                raise QuotaExhausted()
         if not await budget.try_reserve(estimate):
             raise QuotaExhausted()
         reserve_task = asyncio.ensure_future(self.backend.reserve(GLOBAL_KEY, estimate, self.daily_limit))
@@ -207,7 +234,11 @@ class InferenceBudget:
         try:
             async with self._sem:
                 started = True  # from here on a billable request may have been sent
-                result, actual, usage = await call()
+                try:
+                    result, actual, usage = await call()
+                except ProviderRefused:
+                    actual = 0.0  # the provider refused before running anything (HTTP 429): nothing to charge
+                    raise
             budget.calls.append(
                 {
                     "model": model_id,

@@ -118,7 +118,7 @@ async def test_property_not_found_is_warning_not_high_risk():
     ("John Smith", "SMITH JANE", NameMatch.PARTIAL),
     ("Jane", "SMITH JANE", NameMatch.PARTIAL),  # single token never a full match
     ("Jane Smith", "SMITH FAMILY TRUST", NameMatch.NOT_COMPARABLE),
-    ("Jane Smith", "249 COMM DAVID REALTY LLC", NameMatch.NOT_COMPARABLE),
+    ("Jane Smith", "EXAMPLE STREET REALTY LLC", NameMatch.NOT_COMPARABLE),
 ])
 def test_compare_names(claimed, record, expected):
     assert compare_names(claimed, record) == expected

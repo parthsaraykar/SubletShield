@@ -60,12 +60,14 @@ async def test_recorded_housing_issues_are_informational_and_have_no_owner_data(
         assert h.source_dataset in ("Boston RentSmart", "Boston Building and Property Violations")
 
 
-def test_recordings_contain_no_individual_owner_names():
-    from app.tools.engines.landlord import _ENTITY_MARKERS
+def test_recordings_contain_no_owner_names_except_public_bodies():
+    """Academic sanitization (2026-12-11): individuals AND private entities are redacted (family trusts and LLCs often
+    embed a person's name); only public bodies are kept."""
+    from record_boston_fixtures import _PUBLIC_BODY
     for f in REC.glob("*.json"):
         if f.name.startswith("_"):
             continue
         for rec in json.loads(f.read_text())["json"].get("result", {}).get("records", []):
             owner = rec.get("OWNER")
-            assert owner is None or owner == "REDACTED INDIVIDUAL" or _ENTITY_MARKERS.search(owner.upper())
+            assert owner is None or owner.startswith("REDACTED") or _PUBLIC_BODY.search(owner.upper()), owner
             assert "MAIL_ADDRESSEE" not in rec and "MAIL_STREET_ADDRESS" not in rec

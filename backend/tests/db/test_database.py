@@ -325,12 +325,14 @@ def test_function_hardening(db):
     by = {r[0]: r for r in rows}
     assert set(by) == {"reserve_quota", "settle_quota", "purge_expired_analyses", "match_knowledge_chunks",
                        "match_knowledge_chunks_v2", "search_knowledge_chunks_text", "record_quota_overage",
-                       "record_quota_overage_for_reservation", "search_knowledge_chunks_any"}
+                       "record_quota_overage_for_reservation", "search_knowledge_chunks_any", "quota_rolling_24h"}
     for name, (_, config, secdef, anon, auth_, svc) in by.items():
         assert config == ['search_path=""'], (name, config)
         # Only the three quota functions the API calls are SECURITY DEFINER (migration 0008, review M4), so the
         # runtime role needs no direct access to the quota tables.
-        assert secdef is (name in {"reserve_quota", "settle_quota", "record_quota_overage_for_reservation"}), name
+        # quota_rolling_24h (migration 0009) is read-only and, like the others, the runtime role has no table access.
+        assert secdef is (name in {"reserve_quota", "settle_quota", "record_quota_overage_for_reservation",
+                                   "quota_rolling_24h"}), name
         assert svc is True
         if name == "search_knowledge_chunks_any":  # server runtime role only (migration 0007)
             assert not anon and not auth_
@@ -515,3 +517,15 @@ def test_postgres_quota_adapter_accepts_float_amounts(db):
         return r1, r2
     r1, r2 = asyncio.run(go())
     assert r1 is not None and r2 is None
+
+
+def test_rolling_24h_usage_counts_only_the_last_24_hours(db):
+    """Migration 0009: settled usage (or the reservation while in flight) within 24 h, per key."""
+    key = f"global:roll_{uuid.uuid4().hex[:8]}"
+    with _admin(db) as c:
+        rid = c.execute("select public.reserve_quota(%s, 40, 1000)", (key,)).fetchone()[0]
+        assert float(c.execute("select public.quota_rolling_24h(%s)", (key,)).fetchone()[0]) == 40.0  # in flight
+        c.execute("select public.settle_quota(%s, 25)", (rid,))
+        old = c.execute("select public.reserve_quota(%s, 30, 1000)", (key,)).fetchone()[0]
+        c.execute("update public.quota_reservations set created_at = now() - interval '25 hours' where id = %s", (old,))
+        assert float(c.execute("select public.quota_rolling_24h(%s)", (key,)).fetchone()[0]) == 25.0

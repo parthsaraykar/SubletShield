@@ -22,7 +22,7 @@
         "neighborhood": "Boston",
         "zip_code": "02116",
         "parcel": "0503394000",
-        "owner": "249 COMM DAVID REALTY LLC",
+        "owner": "REDACTED ENTITY (LLC)",
         "year_built": "1900",
         "year_remodeled": null,
         "property_type": "Residential 7 or more units",
@@ -39,7 +39,7 @@
         "neighborhood": "Boston",
         "zip_code": "02116",
         "parcel": "0503394000",
-        "owner": "249 COMM DAVID REALTY LLC",
+        "owner": "REDACTED ENTITY (LLC)",
         "year_built": "1900",
         "year_remodeled": null,
         "property_type": "Residential 7 or more units",
@@ -49,5 +49,6 @@
       }
     ],
     "sql_or_filters": "resource_id=dc615ff7-2ff3-416a-922b-f0f334f085d0&limit=5&q=249+Commonwealth"
-  }
+  },
+  "sanitized": "owner names redacted 2026-12-11 (academic sanitization); all other fields are the raw probe response"
 }

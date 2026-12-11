@@ -28,7 +28,7 @@ from typing import Any
 
 from app.providers.base import (
     ModelUsage,
-    QuotaExhausted,
+    ProviderRefused,
     SourceFailed,
     SourceNotConfigured,
     TextGeneration,
@@ -74,7 +74,7 @@ class CloudflareClient:
         if resp.status_code in (401, 403):
             raise SourceFailed("Workers AI authentication failed")
         if resp.status_code == 429:
-            raise QuotaExhausted()
+            raise ProviderRefused()  # refused before inference (e.g. 4006): settled at zero by the budget
         try:
             body = resp.json()
         except ValueError as e:

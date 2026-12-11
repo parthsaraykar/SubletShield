@@ -86,7 +86,7 @@
      "ZIP_CODE": "02116",
      "LU": "CM",
      "LU_DESC": "CONDO MAIN",
-     "OWNER": "ONE HUNDRED BEACON ST CONDO",
+     "OWNER": "REDACTED ENTITY (CONDOMINIUM)",
      "OWN_OCC": "N",
      "RES_UNITS": "16"
     },
@@ -100,7 +100,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "LONGTAIL HOLDINGS LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -114,7 +114,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "JUDI ROTENBERG ROSS ZUKER TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -128,7 +128,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "PETER J GRUA 2004 REVOCABLE TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "Y",
      "RES_UNITS": null
     },
@@ -142,7 +142,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "SEIRYU INVESTMENTS LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -156,7 +156,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "DAVINIA INVESTMENT CO",
+     "OWNER": "REDACTED ENTITY (CORPORATION)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -198,7 +198,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "OON TIAN STAFFORD REVOCABLE TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "Y",
      "RES_UNITS": null
     },
@@ -226,7 +226,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "MARY JANE PATRONE 2006 FAMILY TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "Y",
      "RES_UNITS": null
     },
@@ -240,7 +240,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "100 BEACON STREET UNIT 5B LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -254,7 +254,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "DOUGLAS B REEVES 2006 TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "Y",
      "RES_UNITS": null
     },
@@ -296,7 +296,7 @@
      "ZIP_CODE": "02116",
      "LU": "CD",
      "LU_DESC": "RESIDENTIAL CONDO",
-     "OWNER": "LONGTAIL HOLDINGS LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -324,7 +324,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "MARY JANE PATRONE 2006 FAMILY TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -366,7 +366,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "LONGTAIL HOLDINGS LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -380,7 +380,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "LONGTAIL HOLDINGS LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -464,7 +464,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "OON TIAN STAFFORD REVOCABLE TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -478,7 +478,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "100 BEACON STREET UNIT 5B LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -492,7 +492,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "DOUGLAS B REEVES 2006 TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -506,7 +506,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "DOUGLAS B REEVES 2006 TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -562,7 +562,7 @@
      "ZIP_CODE": "02116",
      "LU": "CP",
      "LU_DESC": "CONDO PARKING (RES)",
-     "OWNER": "MARY JANE PATRONE 2006 FAMILY TRUST",
+     "OWNER": "REDACTED ENTITY (TRUST)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     },
@@ -588,5 +588,6 @@
    "total": 36,
    "total_was_estimated": false
   }
- }
+ },
+ "sanitized": "owner names redacted 2026-12-11 (see _README.md)"
 }

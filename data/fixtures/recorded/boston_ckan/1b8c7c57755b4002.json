@@ -86,7 +86,7 @@
      "ZIP_CODE": "02116",
      "LU": "A",
      "LU_DESC": "APT 7-30 UNITS",
-     "OWNER": "249 COMM DAVID REALTY LLC",
+     "OWNER": "REDACTED ENTITY (LLC)",
      "OWN_OCC": "N",
      "RES_UNITS": null
     }
@@ -98,5 +98,6 @@
    "total": 1,
    "total_was_estimated": false
   }
- }
+ },
+ "sanitized": "owner names redacted 2026-12-11 (see _README.md)"
 }

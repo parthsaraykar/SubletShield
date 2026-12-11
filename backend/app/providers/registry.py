@@ -91,6 +91,7 @@ def inference_budget() -> InferenceBudget:
             daily_limit=s.ai_daily_neuron_limit,
             per_analysis_limit=s.ai_per_analysis_neuron_limit,
             max_concurrency=s.ai_max_concurrency,
+            rolling_limit=s.ai_rolling_24h_neuron_limit or None,
         )
     return _BUDGET
 

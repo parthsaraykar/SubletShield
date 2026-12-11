@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     admin_database_url: SecretStr | None = None  # migrations / ingestion only; never used for public requests
     quota_strict: bool = True  # refuse model calls if the quota database is unavailable
     ai_daily_neuron_limit: float = Field(default=8000, ge=0, le=10_000)  # margin under the 10,000/day free tier
+    # Rolling 24 h guard (provider limitation, docs/QUOTA_INVESTIGATION.md); 0 disables. Below Workers AI's 10,000.
+    ai_rolling_24h_neuron_limit: float = Field(default=9000, ge=0, le=10_000)
     ai_per_analysis_neuron_limit: float = Field(default=1500, ge=0)
     ai_max_concurrency: int = Field(default=2, ge=1, le=10)
     max_images_per_analysis: int = Field(default=4, ge=1, le=6)
