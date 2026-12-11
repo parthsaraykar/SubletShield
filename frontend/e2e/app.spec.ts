@@ -141,6 +141,29 @@ test("screenshot upload requires consent and reports honest availability", async
   await expect(page.getByTestId("extraction-draft")).toContainText("not configured");
 });
 
+test("conflicting values from different screenshots are shown and not auto-filled (P-9)", async ({ page }) => {
+  // The extraction response is mocked (shape of a real Gemma response recorded 2026-12-11); the UI logic is under test.
+  await page.route("**/api/v1/extractions", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    status: "COMPLETED", model_id: "@cf/google/gemma-4-26b-a4b-it", images_received: 2, images_processed: 2,
+    rejected_images: [], dropped_fields: 0, conversation_turns: [], limitations: [],
+    fields: [
+      { name: "rent_usd_per_month", value: 1150, source_ref: "listing_screenshot:1", source_text: "$1,150", status: "MODEL_EXTRACTED_UNCONFIRMED" },
+      { name: "rental_type", value: "ENTIRE_UNIT", source_ref: "listing_screenshot:1", source_text: "entire unit", status: "MODEL_EXTRACTED_UNCONFIRMED" },
+      { name: "rental_type", value: "SHORT_TERM_SUBLET", source_ref: "listing_screenshot:2", source_text: "Sublet", status: "MODEL_EXTRACTED_UNCONFIRMED" },
+    ] }) }));
+  await page.goto("/analyze/");
+  await page.getByRole("tab", { name: /Check a listing/ }).click();
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  await page.getByLabel("Listing screenshots").setInputFiles({ name: "listing.png", mimeType: "image/png", buffer: png });
+  await page.getByRole("checkbox", { name: /send these images to Cloudflare/ }).check();
+  await page.getByTestId("read-screenshots").click();
+  await expect(page.getByTestId("extraction-conflicts")).toContainText("rental type");
+  await page.getByTestId("apply-extraction").click();
+  await expect(page.locator("#rental_type")).toHaveValue("UNSPECIFIED");
+  await expect(page.locator("#rent")).toHaveValue("1150");
+});
+
 test("demo report shows guidance, provenance and the real execution trace", async ({ page }) => {
   await runDemo(page, /Overseas 'owner'/);
   await expect(page.getByTestId("guidance")).toContainText("Federal Trade Commission");

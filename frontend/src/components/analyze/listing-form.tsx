@@ -123,10 +123,17 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
     }
   }
 
+  const conflicts = draft
+    ? [...new Set(draft.fields.map((f) => f.name))].filter(
+        (n) => new Set(draft.fields.filter((f) => f.name === n).map((f) => JSON.stringify(f.value))).size > 1,
+      )
+    : [];
+
   function apply() {
     if (!draft) return;
     const patch: Partial<FormState> = {};
-    const val = (n: string) => draft.fields.find((f) => f.name === n)?.value;
+    // Fields on which the screenshots disagree are NOT auto-filled (P-9): the user chooses them in the form.
+    const val = (n: string) => (conflicts.includes(n) ? undefined : draft.fields.find((f) => f.name === n)?.value);
     const s = (v: unknown) => (v === undefined || v === null ? undefined : String(v));
     if (val("address")) patch.address = s(val("address"));
     if (val("rent_usd_per_month") !== undefined) patch.rent = s(val("rent_usd_per_month"));
@@ -183,6 +190,12 @@ function ScreenshotImport({ onApply }: { onApply: (patch: Partial<FormState>) =>
                 </li>
               ))}
             </ul>
+          )}
+          {conflicts.length > 0 && (
+            <p className="text-amber-800" role="status" data-testid="extraction-conflicts">
+              The screenshots disagree on: {conflicts.map((n) => n.replaceAll("_", " ")).join(", ")}. These are not filled
+              in automatically; choose the right value in the form.
+            </p>
           )}
           {draft.conversation_turns.length > 0 && (
             <div className="space-y-1">

@@ -99,3 +99,30 @@ async def test_r3_truncated_generation_falls_back_with_named_cause():
                               tool_provider=Tools(ROUTE), text_provider=gen, retriever=Retr(), verifier=MockVerifier())
     assert a.answer_mode == "EXCERPTS_ONLY"
     assert any("truncated" in s.detail for s in a.agents_trace if s.agent == "rental_guidance")
+
+
+# --- Production sprint P-7 / P-8 (found by the fresh smoke set, G6 / G2) ---------------------------------------
+def test_p7_invalid_segment_ids_are_renumbered_before_validation():
+    import json
+
+    from app.agents.guidance_graph import _parse
+
+    raw = json.dumps({"segments": [
+        {"id": "seg1", "text": "Look at the unit first.", "claim_type": "RECOMMENDATION", "scope": "GENERAL_GUIDANCE",
+         "evidence_ids": ["E1"]},
+        {"id": "seg1", "text": "Keep receipts.", "claim_type": "RECOMMENDATION", "scope": "GENERAL_GUIDANCE",
+         "evidence_ids": ["E1"]}]})
+    a = _parse(raw)
+    assert [s.id for s in a.segments] == ["s1", "s2"]
+
+
+@pytest.mark.parametrize("text,specific", [
+    ("Seeing the place before you sign or pay helps you confirm that the unit matches the listing.", False),
+    ("Signing the lease before a viewing removes your leverage.", False),
+    ("The apartment comes with a swimming pool.", True),
+    ("The landlord owns three buildings.", True),
+])
+def test_p8_gerund_subject_is_a_generic_activity(text, specific):
+    from app.agents.validation.claims import is_listing_specific
+
+    assert is_listing_specific(text) is specific

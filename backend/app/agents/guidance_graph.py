@@ -95,6 +95,13 @@ def _parse(raw: str) -> StructuredAnswer:
     data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip()))
     if not isinstance(data, dict):
         raise ValueError("answer is not an object")
+    segs = data.get("segments")
+    if isinstance(segs, list):  # P-7: ids are internal labels; renumber invalid / duplicate ones ("seg1") first
+        ids = [x.get("id") if isinstance(x, dict) else None for x in segs]
+        if len(set(ids)) != len(ids) or not all(isinstance(i, str) and re.fullmatch(r"s\d{1,2}", i) for i in ids):
+            for k, x in enumerate(segs, start=1):
+                if isinstance(x, dict):
+                    x["id"] = f"s{k}"
     data.setdefault("follow_up_questions", [])
     data["follow_up_questions"] = [q for q in data["follow_up_questions"] if isinstance(q, str)][:3]
     return StructuredAnswer.model_validate(data)

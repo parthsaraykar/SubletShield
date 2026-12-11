@@ -50,8 +50,11 @@ gg.validate = validate
 
 
 async def main(out):
-    data = json.loads((ROOT / "evaluation/product_eval_v1/dataset.json").read_text())["splits"]
-    qs = [q for sp in ("dev", "heldout") for q in data[sp]["questions"] if q["expect"] == "ANSWER"][:3]
+    if len(sys.argv) > 2:  # explicit questions: id=question
+        qs = [{"id": a.split("=", 1)[0], "question": a.split("=", 1)[1]} for a in sys.argv[2:]]
+    else:
+        data = json.loads((ROOT / "evaluation/product_eval_v1/dataset.json").read_text())["splits"]
+        qs = [q for sp in ("dev", "heldout") for q in data[sp]["questions"] if q["expect"] == "ANSWER"][:3]
     rows = []
     for q in qs:
         CALLS.clear(); VALIDATIONS.clear()

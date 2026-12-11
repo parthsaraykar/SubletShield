@@ -111,6 +111,8 @@ def is_listing_specific(text: str) -> bool:
     ):
         return False  # only a definite reference in SUBJECT position (first words) makes it listing-specific
     head = text[: m.start()]
+    if re.match(r"^\W*[A-Za-z]+ing\W+$", head):
+        return False  # P-8: gerund subject ("Seeing the place ...", "Signing the lease ...") = a generic activity
     if GENERIC_HEAD.search(head) or NORMATIVE.search(text) or _NORMATIVE_EXTRA.search(text):
         return False
     if _DEFINITIONAL.search(text):

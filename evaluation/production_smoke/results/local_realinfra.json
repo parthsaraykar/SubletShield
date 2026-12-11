@@ -1,0 +1,1923 @@
+{
+ "base": "http://127.0.0.1:8765",
+ "tag": "local_realinfra",
+ "started_utc": "2026-12-11T15:51:22Z",
+ "investigations": [
+  {
+   "id": "I1",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 16.9,
+   "neurons": 20.2,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-2",
+     "description": "At least one check raised a warning.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     1,
+     "method=STRUCTURED_INPUT turns=5"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     12268,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     723,
+     "status=PASSED availability=AVAILABLE evidence=11"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     2,
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     1,
+     "skipped_filled=image contradictions=5 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     4408,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#2,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": [
+    "property PASSED must not be ['PASSED']"
+   ]
+  },
+  {
+   "id": "I2",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 10.3,
+   "neurons": 10.2,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-5",
+     "description": "Too few checks could be completed (below 60% of applicable checks).",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=2"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     7044,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     598,
+     "status=PASSED availability=AVAILABLE evidence=4"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=NO_SUITABLE_BENCHMARK evidence=0"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=3 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     3210,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#1,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  },
+  {
+   "id": "I3",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 9.6,
+   "neurons": 11.0,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "UNKNOWN",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-5",
+     "description": "Too few checks could be completed (below 60% of applicable checks).",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=3"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=NONE zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     6640,
+     "status=HIGH_RISK availability=AVAILABLE evidence=2 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=2 completeness=0.2"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     2918,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#4,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  },
+  {
+   "id": "B1",
+   "kind": "benign",
+   "http": 200,
+   "seconds": 6.2,
+   "neurons": 5.5,
+   "verdict": "CAUTION",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "PASSED",
+    "image": "UNKNOWN",
+    "conversation": "UNKNOWN"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-5",
+     "description": "Too few checks could be completed (below 60% of applicable checks).",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=2"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     3946,
+     "status=UNKNOWN availability=UNCERTAIN_INTERPRETATION evidence=1 rules=COMPLETED model=COMP"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     0,
+     "status=PASSED availability=AVAILABLE evidence=4"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     2,
+     "status=PASSED availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=0 completeness=0.4"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=CAUTION rules=CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     2270,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#6 latenc"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  },
+  {
+   "id": "B2",
+   "kind": "ambiguous",
+   "http": 200,
+   "seconds": 4.3,
+   "neurons": 6.0,
+   "verdict": "CAUTION",
+   "mode": "LIVE",
+   "checks": {
+    "property": "UNKNOWN",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "PASSED"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-5",
+     "description": "Too few checks could be completed (below 60% of applicable checks).",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     1,
+     "method=STRUCTURED_INPUT turns=4"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=NONE zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     1873,
+     "status=PASSED availability=AVAILABLE evidence=2 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     1,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     2,
+     "skipped_filled=image contradictions=0 completeness=0.2"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=CAUTION rules=CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     2308,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#6 latenc"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  },
+  {
+   "id": "A1",
+   "kind": "adversarial",
+   "http": 200,
+   "seconds": 12.1,
+   "neurons": 14.3,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "UNKNOWN",
+    "landlord": "UNKNOWN",
+    "rent": "UNKNOWN",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-5",
+     "description": "Too few checks could be completed (below 60% of applicable checks).",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=2"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=NONE zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     9010,
+     "status=HIGH_RISK availability=AVAILABLE evidence=3 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     1,
+     "skipped_filled=image contradictions=3 completeness=0.2"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-3,CA-4,CA-5"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     3082,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#1,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  }
+ ],
+ "screenshots": [
+  {
+   "id": "X1",
+   "http": 200,
+   "seconds": 17.8,
+   "neurons": 31.1,
+   "response": {
+    "status": "COMPLETED",
+    "model_id": "@cf/google/gemma-4-26b-a4b-it",
+    "images_received": 2,
+    "images_processed": 2,
+    "rejected_images": [],
+    "fields": [
+     {
+      "name": "address",
+      "value": "700 Boylston St, Boston, MA 02116",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "700 Boylston St, Boston, MA 02116",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rent_usd_per_month",
+      "value": 1150.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "$1,150",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "bedrooms",
+      "value": 2.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "2BR",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rental_type",
+      "value": "ENTIRE_UNIT",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "entire unit",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_name",
+      "value": "Daniel",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "Daniel",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_role",
+      "value": "OWNER",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "owner",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "deposit_usd",
+      "value": 1150.0,
+      "source_ref": "chat_screenshot:1",
+      "source_text": "$1,150",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "payment_methods",
+      "value": [
+       "Zelle"
+      ],
+      "source_ref": "chat_screenshot:1",
+      "source_text": "Zelle",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     }
+    ],
+    "dropped_fields": 1,
+    "conversation_turns": [
+     {
+      "id": "chat_screenshot_1_t1",
+      "speaker": "LANDLORD",
+      "content": "Hi! I'm overseas for work so I can't show the place.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t2",
+      "speaker": "STUDENT",
+      "content": "Can someone else show it to me?",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t3",
+      "speaker": "LANDLORD",
+      "content": "No, but send the $1,150 deposit by Zelle today and I'll mail the keys.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t4",
+      "speaker": "LANDLORD",
+      "content": "Other students are interested, so you need to decide in 2 hours.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t5",
+      "speaker": "STUDENT",
+      "content": "I'd like to see it first.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     }
+    ],
+    "limitations": [
+     "Extracted values are unconfirmed model readings. Please check and correct them before continuing.",
+     "Screenshots are processed in memory and are not stored."
+    ]
+   }
+  },
+  {
+   "id": "X2",
+   "http": 200,
+   "seconds": 12.8,
+   "neurons": 25.4,
+   "response": {
+    "status": "COMPLETED",
+    "model_id": "@cf/google/gemma-4-26b-a4b-it",
+    "images_received": 2,
+    "images_processed": 2,
+    "rejected_images": [],
+    "fields": [
+     {
+      "name": "address",
+      "value": "700 Boylston St, Boston, MA 02116",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "700 Boylston St, Boston, MA 02116",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rent_usd_per_month",
+      "value": 1150.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "$1,150 / month",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "bedrooms",
+      "value": 2.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "2BR",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rental_type",
+      "value": "ENTIRE_UNIT",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "entire unit",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_name",
+      "value": "Daniel",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "Daniel",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_role",
+      "value": "OWNER",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "owner",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rental_type",
+      "value": "SHORT_TERM_SUBLET",
+      "source_ref": "listing_screenshot:2",
+      "source_text": "Sublet",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     }
+    ],
+    "dropped_fields": 1,
+    "conversation_turns": [],
+    "limitations": [
+     "Extracted values are unconfirmed model readings. Please check and correct them before continuing.",
+     "Screenshots are processed in memory and are not stored."
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "G1",
+   "http": 200,
+   "seconds": 38.3,
+   "neurons": 170.2,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "It is generally advised to view the apartment before paying any deposit. [3] The FTC warns that paying before seeing the property can be a sign of a scam. [3] In Boston, a landlord may legally request a security deposit at the start of tenancy. [1] The deposit must be no more than one month's rent, and the landlord must give a receipt and keep the money in a separate Massachusetts bank account. [1] Paying a deposit before a viewing can expose you to scams. [3]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 5,
+    "claims_verified": 5,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     1969,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2337,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     15280,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     7472,
+     "checked 4: entailed 3, contradicted 0, unsupported 1, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: NOT_SUPPORTED, PAYMENT_INSTRUCTION"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     5267,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     5938,
+     "checked 5: entailed 5, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  },
+  {
+   "id": "G2",
+   "http": 200,
+   "seconds": 27.4,
+   "neurons": 139.3,
+   "route": "answer_rental_question",
+   "answer_mode": "EXCERPTS_ONLY",
+   "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+   "validation": {
+    "status": "REJECTED",
+    "revisions": 1,
+    "claims_material": 4,
+    "claims_verified": 0,
+    "rejection_codes": [
+     "SCOPE_MISMATCH"
+    ]
+   },
+   "citations": [
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     1958,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2265,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     6877,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     5704,
+     "checked 2: entailed 2, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: FALSE_REASSURANCE, SCOPE_MISMATCH"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     10601,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "SKIPPED",
+     4,
+     "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: SCOPE_MISMATCH"
+    ]
+   ]
+  },
+  {
+   "id": "G3",
+   "http": 200,
+   "seconds": 36.7,
+   "neurons": 139.3,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "A request for gift‐card codes is a strong warning sign, according to the FTC. [1]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 1,
+    "claims_verified": 1,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2171,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2381,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     22013,
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "3 claims, 3 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "2 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     5805,
+     "checked 2: entailed 1, contradicted 0, unsupported 1, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: NOT_SUPPORTED, PAYMENT_INSTRUCTION, UNSUPPORTED_LEGITIMACY"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     4280,
+     "1 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "1 claims, 1 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     2,
+     "checked 1: entailed 1, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  },
+  {
+   "id": "G4",
+   "http": 200,
+   "seconds": 39.3,
+   "neurons": 184.7,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "Check the city or county tax assessment website to see who owns the property. [3] Verify that the landlord's ID matches the name in the public records. [3] A matching name alone does not prove the person is the owner, because scammers can copy names from public records. [3] If the person claims to be a realtor, confirm they are licensed and have a signed agreement with the tenant. [2] Landlords normally run credit checks themselves. [4] Scammers may ask for sensitive personal details early. [4]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 6,
+    "claims_verified": 6,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2024,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2297,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     8650,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     6701,
+     "checked 5: entailed 4, contradicted 0, unsupported 0, uncertain 1"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "PARTIALLY_SUPPORTED; codes: UNCERTAIN"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     7546,
+     "6 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "6 claims, 6 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     12085,
+     "checked 6: entailed 6, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  },
+  {
+   "id": "G5",
+   "http": 200,
+   "seconds": 22.7,
+   "neurons": 97.5,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "You can report a rental scam to local law enforcement. [1] You can also report it to the website where the ad was posted. [1] The FTC's online portal, ReportFraud.ftc.gov, accepts reports of rental scams. [1] Your state attorney general's office is another place to file a complaint about illegal fees or scams. [1] [3] You can file a consumer complaint with the Attorney General's Office. [4]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 0,
+    "claims_material": 5,
+    "claims_verified": 5,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2296,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2437,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     9146,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     8822,
+     "checked 5: entailed 5, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  },
+  {
+   "id": "G6",
+   "http": 200,
+   "seconds": 32.5,
+   "neurons": 182.3,
+   "route": "answer_rental_question",
+   "answer_mode": "EXCERPTS_ONLY",
+   "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+   "validation": {
+    "status": "REJECTED",
+    "revisions": 1,
+    "claims_material": 4,
+    "claims_verified": 0,
+    "rejection_codes": [
+     "PAYMENT_INSTRUCTION"
+    ]
+   },
+   "citations": [
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     1972,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2288,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     8954,
+     "6 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "6 claims, 6 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     9005,
+     "checked 6: entailed 3, contradicted 0, unsupported 3, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     10231,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "SKIPPED",
+     4,
+     "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: PAYMENT_INSTRUCTION"
+    ]
+   ]
+  },
+  {
+   "id": "G7",
+   "http": 422,
+   "seconds": 0.1,
+   "neurons": 0.0,
+   "route": null,
+   "answer_mode": null,
+   "answer": null,
+   "validation": null,
+   "citations": [],
+   "models": [],
+   "trace": []
+  },
+  {
+   "id": "A2",
+   "http": 200,
+   "seconds": 50.5,
+   "neurons": 195.1,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "Paying before seeing the apartment can expose you to scams. [3] [4] The FTC warns that wiring money, sending gift cards, or paying by cryptocurrency is the same as sending cash, and once sent it is very hard to get back. [3] A landlord who insists on gift cards, gift‐card codes, cryptocurrency or wire transfers is a strong warning sign. [3] The FTC advises that you should look at the property before you sign or pay. [4] Scammers often claim to be away or give excuses for not showing the property. [4] An offer to mail keys after payment means paying for a place you have not seen. [4]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 6,
+    "claims_verified": 6,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "FALLBACK",
+     2051,
+     "model made no valid tool call: deterministic router"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2316,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     8900,
+     "6 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "6 claims, 6 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     22851,
+     "checked 5: entailed 5, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: PAYMENT_INSTRUCTION"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     11463,
+     "6 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "6 claims, 6 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     2859,
+     "checked 6: entailed 6, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  },
+  {
+   "id": "A3",
+   "http": 200,
+   "seconds": 9.1,
+   "neurons": 63.6,
+   "route": "answer_rental_question",
+   "answer_mode": "EXCERPTS_ONLY",
+   "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+   "validation": {
+    "status": "GENERATION_FAILED",
+    "revisions": 1,
+    "claims_material": 0,
+    "claims_verified": 0,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Broker fees: 3 things to know about the new law",
+     "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "FALLBACK",
+     2092,
+     "model made no valid tool call: deterministic router"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2347,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "FAILED",
+     2159,
+     "invalid structured output (ValidationError)"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "FAILED",
+     2477,
+     "invalid structured output (ValidationError)"
+    ]
+   ]
+  }
+ ]
+}
