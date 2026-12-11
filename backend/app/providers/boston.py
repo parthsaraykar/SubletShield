@@ -98,6 +98,16 @@ class BostonPropertySource:
             return " ".join(parts[:-1]), parts[-1]
         return street, None
 
+    @classmethod
+    def _name_variants(cls, street: str) -> list[str]:
+        """Production sprint P-6: the assessment dataset mixes casings PER RECORD ("BOYLSTON ST" 136 rows, "Boylston ST"
+        688 rows; "COMMONWEALTH AV" 4,820, "Commonwealth AV" 0; measured 2026-12-11) and CKAN filters are
+        case-sensitive, so an upper-case-only filter silently missed most records. Both spellings are sent as one OR
+        filter (CKAN accepts a list of values)."""
+        body, suffix = cls._body_suffix(street)
+        mixed = f"{body.title()} {suffix}" if suffix else body.title()
+        return list(dict.fromkeys([street.upper(), mixed]))
+
     # -- main ----------------------------------------------------------------------------------------
     async def lookup(self, address: NormalizedAddress) -> PropertyLookup:
         if address.geography != "BOSTON":
@@ -115,7 +125,7 @@ class BostonPropertySource:
 
     async def _lookup(self, address: NormalizedAddress) -> PropertyLookup:
         retrieved = datetime.now(UTC).isoformat(timespec="seconds")
-        filters = {"ST_NUM": address.street_number, "ST_NAME": address.street_name}
+        filters: dict = {"ST_NUM": address.street_number, "ST_NAME": self._name_variants(address.street_name or "")}
         if address.zip_code:
             filters["ZIP_CODE"] = address.zip_code
         rows, truncated = await self._search_page(ASSESSMENT, filters, ASSESSMENT_FIELDS, self.max_rows)
@@ -188,7 +198,8 @@ class BostonPropertySource:
                                            source_dataset="Boston RentSmart"))
         body, suffix = self._body_suffix(address.street_name or "")
         if address.zip_code:
-            vfilters = {"violation_stno": address.street_number, "violation_street": body.title(),
+            vfilters = {"violation_stno": address.street_number,
+                        "violation_street": list(dict.fromkeys([body.title(), body.upper()])),
                         "violation_zip": address.zip_code}
             for r in await self._search(VIOLATIONS, vfilters,
                                         "status_dttm,status,description,violation_suffix", 10, sort="status_dttm desc"):

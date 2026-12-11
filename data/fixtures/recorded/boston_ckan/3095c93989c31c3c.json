@@ -1,9 +1,9 @@
 {
- "recorded_at": "2026-12-10T17:27:27+00:00",
+ "recorded_at": "2026-12-11T15:49:19+00:00",
  "url": "https://data.boston.gov/api/3/action/datastore_search",
  "params": {
   "resource_id": "ee73430d-96c0-423e-ad21-c4cfb54c8961",
-  "filters": "{\"ST_NUM\": \"99999\", \"ST_NAME\": \"COMMONWEALTH AV\", \"ZIP_CODE\": \"02116\"}",
+  "filters": "{\"ST_NUM\": \"1\", \"ST_NAME\": [\"CITY HALL SQ\", \"City Hall SQ\"], \"ZIP_CODE\": \"02201\"}",
   "fields": "PID,CM_ID,GIS_ID,ST_NUM,ST_NAME,UNIT_NUM,ZIP_CODE,LU,LU_DESC,OWNER,OWN_OCC,RES_UNITS",
   "limit": "200"
  },
@@ -63,9 +63,12 @@
     }
    ],
    "filters": {
-    "ST_NUM": "99999",
-    "ST_NAME": "COMMONWEALTH AV",
-    "ZIP_CODE": "02116"
+    "ST_NUM": "1",
+    "ST_NAME": [
+     "CITY HALL SQ",
+     "City Hall SQ"
+    ],
+    "ZIP_CODE": "02201"
    },
    "include_total": true,
    "limit": 200,
@@ -74,8 +77,8 @@
    "total_estimation_threshold": null,
    "records": [],
    "_links": {
-    "start": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2299999%22%2C+%22ST_NAME%22%3A+%22COMMONWEALTH+AV%22%2C+%22ZIP_CODE%22%3A+%2202116%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961",
-    "next": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2299999%22%2C+%22ST_NAME%22%3A+%22COMMONWEALTH+AV%22%2C+%22ZIP_CODE%22%3A+%2202116%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&offset=200"
+    "start": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%221%22%2C+%22ST_NAME%22%3A+%5B%22CITY+HALL+SQ%22%2C+%22City+Hall+SQ%22%5D%2C+%22ZIP_CODE%22%3A+%2202201%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961",
+    "next": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%221%22%2C+%22ST_NAME%22%3A+%5B%22CITY+HALL+SQ%22%2C+%22City+Hall+SQ%22%5D%2C+%22ZIP_CODE%22%3A+%2202201%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&offset=200"
    },
    "total": 0,
    "total_was_estimated": false

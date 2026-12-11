@@ -113,3 +113,25 @@ async def test_client_refuses_non_allowlisted_hosts():
         await c.get_json("https://evil.example/x")
     with pytest.raises(SourceFailed):
         await c.get_json("http://data.boston.gov/x")
+
+
+async def test_p6_street_name_filter_covers_both_casings_used_in_the_dataset():
+    """Production sprint P-6: CKAN filters are case-sensitive and the assessment data mixes 'BOYLSTON ST' and
+    'Boylston ST' per record; a mixed-case-only record must still be found."""
+    seen = []
+
+    def h(req):
+        rid = req.url.params["resource_id"]
+        f = json.loads(req.url.params["filters"])
+        seen.append((rid, f))
+        if rid == ASSESSMENT and "ST_NUM" in f:
+            names = f["ST_NAME"] if isinstance(f["ST_NAME"], list) else [f["ST_NAME"]]
+            return ok([dict(ROW, ST_NAME="Boylston ST", ST_NUM="651")] if "Boylston ST" in names else [])
+        return ok([])
+
+    r = await transport(h).lookup(normalize_address("651 Boylston Street, Boston, MA 02115"))
+    assert r.status == LookupStatus.FOUND
+    first = next(f for rid, f in seen if rid == ASSESSMENT)
+    assert first["ST_NAME"] == ["BOYLSTON ST", "Boylston ST"]
+    viol = [f for rid, f in seen if rid == VIOLATIONS]
+    assert viol and viol[0]["violation_street"] == ["Boylston", "BOYLSTON"]

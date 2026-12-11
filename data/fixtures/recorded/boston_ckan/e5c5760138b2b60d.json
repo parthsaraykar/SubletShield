@@ -1,9 +1,9 @@
 {
- "recorded_at": "2026-12-10T17:27:27+00:00",
+ "recorded_at": "2026-12-11T15:49:18+00:00",
  "url": "https://data.boston.gov/api/3/action/datastore_search",
  "params": {
   "resource_id": "ee73430d-96c0-423e-ad21-c4cfb54c8961",
-  "filters": "{\"ST_NUM\": \"10\", \"ST_NAME\": \"SCHOOL ST\"}",
+  "filters": "{\"ST_NUM\": \"10\", \"ST_NAME\": [\"SCHOOL ST\", \"School ST\"]}",
   "fields": "PID,CM_ID,GIS_ID,ST_NUM,ST_NAME,UNIT_NUM,ZIP_CODE,LU,LU_DESC,OWNER,OWN_OCC,RES_UNITS",
   "limit": "200"
  },
@@ -64,7 +64,10 @@
    ],
    "filters": {
     "ST_NUM": "10",
-    "ST_NAME": "SCHOOL ST"
+    "ST_NAME": [
+     "SCHOOL ST",
+     "School ST"
+    ]
    },
    "include_total": true,
    "limit": 200,
@@ -102,8 +105,8 @@
     }
    ],
    "_links": {
-    "start": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2210%22%2C+%22ST_NAME%22%3A+%22SCHOOL+ST%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961",
-    "next": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2210%22%2C+%22ST_NAME%22%3A+%22SCHOOL+ST%22%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&offset=200"
+    "start": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2210%22%2C+%22ST_NAME%22%3A+%5B%22SCHOOL+ST%22%2C+%22School+ST%22%5D%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961",
+    "next": "/api/3/action/datastore_search?fields=PID%2CCM_ID%2CGIS_ID%2CST_NUM%2CST_NAME%2CUNIT_NUM%2CZIP_CODE%2CLU%2CLU_DESC%2COWNER%2COWN_OCC%2CRES_UNITS&filters=%7B%22ST_NUM%22%3A+%2210%22%2C+%22ST_NAME%22%3A+%5B%22SCHOOL+ST%22%2C+%22School+ST%22%5D%7D&limit=200&resource_id=ee73430d-96c0-423e-ad21-c4cfb54c8961&offset=200"
    },
    "total": 2,
    "total_was_estimated": false
