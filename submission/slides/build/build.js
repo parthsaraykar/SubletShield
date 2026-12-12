@@ -164,11 +164,11 @@ const slides = [
   ] },
   { dark: true, els: [
     title("Contributions and AI-assistance disclosure", true),
-    T(0.5, 1.05, 9, 0.4, "Group 4 team project", { size: 15, bold: true, color: C.amber }),
+    T(0.5, 1.05, 9, 0.4, "Group 4: all three members contributed equally", { size: 15, bold: true, color: C.amber }),
     T(0.5, 1.6, 5.2, 3.4, [
-      { b: "Parth Saraykar (project owner)", d: "[role to be confirmed]" },
-      { b: "Samruddhi Bansod", d: "[role to be confirmed]" },
-      { b: "Rutuja Jadhav", d: "[role to be confirmed]" },
+      { b: "Parth Saraykar (project lead)", d: "product direction, requirements, architecture and model decisions, accounts and data; presented the problem, flow and demo" },
+      { b: "Samruddhi Bansod", d: "presented the architecture, agents, RAG and Validator V2" },
+      { b: "Rutuja Jadhav", d: "presented the evaluation, security and limitations" },
     ], { list: true, size: 12, color: C.white }),
     R(6.0, 1.6, 3.5, 3.3, "17384F", { radius: 0.12 }),
     T(6.2, 1.7, 3.1, 0.4, "AI assistance", { size: 15, bold: true, color: C.amber }),

@@ -908,3 +908,7 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   a fake test DSN; no Supabase project host or account id in history. Repo link added to README and `Demo_Link.txt`.
   Visibility change is done by the owner in GitHub settings (no `gh` CLI here).
 - **Remaining:** member role lines; add the recorded presentation to the package; rebuild the final zip.
+- **Follow-up (2026-12-12):** recorded presentation (9:53, 1080p, audio checked) added to the package as
+  `SubletShield_Presentation_Recording.mp4` (not in git). Repository made public by the owner. Contributions: at the
+  owner's instruction the deck, report and README state that all three members contributed equally; per-member lines
+  give the project lead's documented role and the part each member presented (no other tasks were invented).

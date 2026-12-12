@@ -73,8 +73,9 @@ by design, not a bug.
 
 ## Contributions and AI-assistance disclosure
 Group 4: Parth Saraykar, Samruddhi Bansod and Rutuja Jadhav.
-- **Parth Saraykar (project owner):** [role to be confirmed]
-- **Samruddhi Bansod:** [role to be confirmed]
-- **Rutuja Jadhav:** [role to be confirmed]
+All three members contributed equally to the project.
+- **Parth Saraykar (project lead):** product direction, requirements, architecture and model decisions, accounts and data; presented the problem, product flow and demo.
+- **Samruddhi Bansod:** presented the architecture, agents, RAG and Validator V2.
+- **Rutuja Jadhav:** presented the evaluation, security and limitations.
 - **Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the team's direction.
 - **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology.
