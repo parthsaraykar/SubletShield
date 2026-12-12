@@ -1,2 +1,4 @@
-PENDING (owner): record using evidence/presentation_script.md and evidence/docs/RECORDING_GUIDE.md (under 10 minutes),
-upload as unlisted, and replace this line with the video URL.
+Recorded presentation: included in this package as SubletShield_Presentation_Recording.mp4 (9:53, 1080p, no separate link).
+Group 4 (Parth Saraykar, Samruddhi Bansod, Rutuja Jadhav) presents the 12-slide deck, including the recorded product demo
+on slide 4 (a real browser recording of the final local app, 2026-12-12), the architecture and the main insight.
+Source code: https://github.com/parthsaraykar/SubletShield

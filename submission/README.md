@@ -23,7 +23,8 @@ The agents run on Cloudflare Workers AI's free tier:
 | `SubletShield_Presentation.pptx` / `.pdf` | 12 slides with speaker notes; the recorded demo video is embedded on slide 4 (the PDF shows its poster frame); includes Contributions and AI disclosure |
 | `SubletShield_Demo.ipynb` | Colab notebook that runs the project's own code; offline and live sections are marked |
 | `Sanitized_Source_Code.zip` | Source code cut from a git commit; no secrets, env files or private data |
-| `Colab_Link.txt`, `Demo_Link.txt`, `Recorded_Presentation_Link.txt` | Links. Any marked **PENDING** has not been created yet, and none is invented |
+| `SubletShield_Presentation_Recording.mp4` | Recorded presentation (9:53): all three presenters, slides, recorded demo, architecture and main insight |
+| `Colab_Link.txt`, `Demo_Link.txt`, `Recorded_Presentation_Link.txt` | Where to find the notebook, the public site and repository, and the recording |
 | `demo/` | Recorded product demonstration from real runs on 2026-12-12: 4:36 walkthrough video and a 2:18 double-speed version, key screenshots, sanitized API responses and model/agent traces (see `demo/README.md`) |
 | `evidence/` | Executed offline notebook, report source, recording script and guide, diagrams, result JSON files, quota investigation |
 

@@ -23,6 +23,8 @@ cp submission/README.md submission/SubletShield_Report.pdf submission/SubletShie
    submission/SubletShield_Presentation.pdf submission/Colab_Link.txt submission/Demo_Link.txt \
    submission/Recorded_Presentation_Link.txt "$STAGE/"
 cp submission/notebook/SubletShield_Demo.ipynb "$STAGE/SubletShield_Demo.ipynb"
+# Recorded presentation (slides + demo, all three presenters), if present. Kept out of git (size).
+[ -f submission/SubletShield_Presentation_Recording.mp4 ] && cp submission/SubletShield_Presentation_Recording.mp4 "$STAGE/"
 cp submission/notebook/SubletShield_Demo_executed_offline.ipynb "$STAGE/evidence/"
 # Sanitized_Source_Code.zip IS the git-archive source zip (upload it to Colab's /content as-is).
 cp "$OUT/SubletShield-source.zip" "$STAGE/Sanitized_Source_Code.zip"
