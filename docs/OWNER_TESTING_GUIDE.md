@@ -82,6 +82,9 @@ cd frontend && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 
 - **Expected (observed):** property **Not verified** (ambiguous), rent **Not verified** (details missing), the missing information listed, and never "Checks passed".
 - **Known limitation:** the rules do not flag the changed price; only the AI conversation review might.
 
+> **Verified results for every test (2026-12-12):** `evaluation/local_validation/RESULTS.md`. Recorded runs: `submission/demo/`;
+> replay at http://localhost:3000/replay/.
+
 ## F — Rental assistant (needs AI for written answers; otherwise cited excerpts)
 Go to **Ask SubletShield**, tick the consent box and ask, one at a time:
 1. Should I pay a deposit before viewing?

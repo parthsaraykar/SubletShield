@@ -47,3 +47,6 @@ data/knowledge/cache/
 # Generated submission archives (rebuild with submission/tools/make_submission.sh)
 submission/source/*.zip
 submission/*.zip
+# Raw demo captures (large); curated outputs in submission/demo/{video,key_screenshots,*/api} are tracked
+submission/demo/*/video/
+submission/demo/*/screenshots/

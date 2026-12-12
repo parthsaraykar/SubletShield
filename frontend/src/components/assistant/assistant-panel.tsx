@@ -79,7 +79,6 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
     }
   }
 
-  const d = answer ? describe(answer.a, answer.consented) : null;
 
   return (
     <section id="assistant" data-testid="assistant" className="glass-elevated scroll-mt-28 rounded-3xl p-5 print:hidden sm:p-7" aria-labelledby="assistant-h">
@@ -134,71 +133,78 @@ export function AssistantPanel({ report }: { report?: AnalysisReport }) {
         <Alert variant="destructive" className="mt-5"><AlertTitle>Could not answer</AlertTitle><AlertDescription>{error}</AlertDescription></Alert>
       )}
 
-      {answer && d && (
-        <article className="glass-data enter mt-5 space-y-4 rounded-2xl p-5 sm:p-6" data-testid="assistant-answer" aria-live="polite">
-          <p className="text-[0.875rem] text-ink-2"><span className="font-semibold text-ink">You asked:</span> {answer.q}</p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span data-testid="assistant-mode" className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold",
-              d.tone === "checked" ? "tint-passed" : d.tone === "sources" ? "tint-unknown" : "tint-na")}>
-              <StatusIcon name={d.tone === "checked" ? "check" : d.tone === "sources" ? "question" : "dash"} size={14} />
-              {d.label}
-            </span>
-            {answer.a.validation.status === "VERIFIED" && (
-              <span data-testid="assistant-verified" className="tnum text-[0.8125rem] text-ink-2">
-                {answer.a.validation.claims_verified} of {answer.a.validation.claims_material} statements supported by the cited sources
-              </span>
-            )}
-            {answer.a.scope !== "NONE" && (
-              <span className="text-[0.8125rem] text-ink-2">· {answer.a.scope === "ABOUT_YOUR_REPORT" ? "About your report" : "General guidance"}</span>
-            )}
-          </div>
-          {d.note && <p className="text-[0.9375rem] text-ink-2">{d.note}</p>}
-          <p className="whitespace-pre-line text-[1rem] leading-relaxed text-ink">{answer.a.answer}</p>
-          {answer.a.follow_up_questions.length > 0 && (
-            <div>
-              <p className="font-semibold text-ink">Questions you could ask or check</p>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-ink">{answer.a.follow_up_questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
-            </div>
-          )}
-          {answer.a.citations.length > 0 && (
-            <div>
-              <p className="font-semibold text-ink">Sources</p>
-              <ol className="mt-2 space-y-2" data-testid="assistant-citations">
-                {answer.a.citations.map((c) => (
-                  <li key={c.n} className="rounded-xl border border-ink/8 bg-white/80 p-3.5">
-                    <p className="text-[0.9375rem] font-semibold text-ink">
-                      <span className="tnum mr-1.5 text-jade">[{c.n}]</span>
-                      {c.url.startsWith("https://") ? (
-                        <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline decoration-jade/30 hover:decoration-jade">
-                          {c.title}<span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      ) : <span>{c.title}</span>}{" "}
-                      <span className="font-normal text-ink-2">— {c.publisher}</span>
-                    </p>
-                    <p className="mt-1 break-words text-[0.875rem] leading-relaxed text-ink-2">{c.excerpt.replace(/(^|\s)#{1,6}\s/g, "$1")}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          <p className="text-[0.8125rem] text-ink-2">{answer.a.disclaimer}</p>
-          {answer.a.limitations.length > 0 && (
-            <ul className="list-disc pl-5 text-[0.8125rem] text-ink-2">{answer.a.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
-          )}
-          <details className="border-t border-ink/8 pt-2 text-[0.8125rem]" data-testid="assistant-trace">
-            <summary className="flex min-h-10 items-center font-semibold text-ink-2">How this answer was produced</summary>
-            <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-ink-2">
-              {answer.a.agents_trace.map((s, i) => (
-                <li key={i}>
-                  <span className="font-semibold text-ink">{AGENT_LABEL[s.agent] ?? s.agent}</span>
-                  {s.model ? ` (${s.model})` : ""} — {s.action}: {s.status.toLowerCase()} ({s.duration_ms} ms)
-                  {s.detail ? ` — ${s.detail}` : ""}
-                </li>
-              ))}
-            </ol>
-          </details>
-        </article>
-      )}
+      {answer && <AnswerView a={answer.a} q={answer.q} consented={answer.consented} />}
     </section>
+  );
+}
+
+/** One assistant answer, rendered only from the response's own fields (also used by the labelled /replay page). */
+export function AnswerView({ a, q, consented }: { a: AssistantAnswer; q: string; consented: boolean }) {
+  const d = describe(a, consented);
+  const answer = { a, q };
+  return (
+    <article className="glass-data enter mt-5 space-y-4 rounded-2xl p-5 sm:p-6" data-testid="assistant-answer" aria-live="polite">
+      <p className="text-[0.875rem] text-ink-2"><span className="font-semibold text-ink">You asked:</span> {answer.q}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <span data-testid="assistant-mode" className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[0.8125rem] font-semibold",
+          d.tone === "checked" ? "tint-passed" : d.tone === "sources" ? "tint-unknown" : "tint-na")}>
+          <StatusIcon name={d.tone === "checked" ? "check" : d.tone === "sources" ? "question" : "dash"} size={14} />
+          {d.label}
+        </span>
+        {answer.a.validation.status === "VERIFIED" && (
+          <span data-testid="assistant-verified" className="tnum text-[0.8125rem] text-ink-2">
+            {answer.a.validation.claims_verified} of {answer.a.validation.claims_material} statements supported by the cited sources
+          </span>
+        )}
+        {answer.a.scope !== "NONE" && (
+          <span className="text-[0.8125rem] text-ink-2">· {answer.a.scope === "ABOUT_YOUR_REPORT" ? "About your report" : "General guidance"}</span>
+        )}
+      </div>
+      {d.note && <p className="text-[0.9375rem] text-ink-2">{d.note}</p>}
+      <p className="whitespace-pre-line text-[1rem] leading-relaxed text-ink">{answer.a.answer}</p>
+      {answer.a.follow_up_questions.length > 0 && (
+        <div>
+          <p className="font-semibold text-ink">Questions you could ask or check</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-ink">{answer.a.follow_up_questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
+        </div>
+      )}
+      {answer.a.citations.length > 0 && (
+        <div>
+          <p className="font-semibold text-ink">Sources</p>
+          <ol className="mt-2 space-y-2" data-testid="assistant-citations">
+            {answer.a.citations.map((c) => (
+              <li key={c.n} className="rounded-xl border border-ink/8 bg-white/80 p-3.5">
+                <p className="text-[0.9375rem] font-semibold text-ink">
+                  <span className="tnum mr-1.5 text-jade">[{c.n}]</span>
+                  {c.url.startsWith("https://") ? (
+                    <a href={c.url} target="_blank" rel="noopener noreferrer" className="underline decoration-jade/30 hover:decoration-jade">
+                      {c.title}<span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : <span>{c.title}</span>}{" "}
+                  <span className="font-normal text-ink-2">— {c.publisher}</span>
+                </p>
+                <p className="mt-1 break-words text-[0.875rem] leading-relaxed text-ink-2">{c.excerpt.replace(/(^|\s)#{1,6}\s/g, "$1")}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      <p className="text-[0.8125rem] text-ink-2">{answer.a.disclaimer}</p>
+      {answer.a.limitations.length > 0 && (
+        <ul className="list-disc pl-5 text-[0.8125rem] text-ink-2">{answer.a.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
+      )}
+      <details className="border-t border-ink/8 pt-2 text-[0.8125rem]" data-testid="assistant-trace">
+        <summary className="flex min-h-10 items-center font-semibold text-ink-2">How this answer was produced</summary>
+        <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-ink-2">
+          {answer.a.agents_trace.map((s, i) => (
+            <li key={i}>
+              <span className="font-semibold text-ink">{AGENT_LABEL[s.agent] ?? s.agent}</span>
+              {s.model ? ` (${s.model})` : ""} — {s.action}: {s.status.toLowerCase()} ({s.duration_ms} ms)
+              {s.detail ? ` — ${s.detail}` : ""}
+            </li>
+          ))}
+        </ol>
+      </details>
+    </article>
   );
 }

@@ -1,0 +1,114 @@
+{
+ "status": "COMPLETED",
+ "model_id": "@cf/google/gemma-4-26b-a4b-it",
+ "images_received": 2,
+ "images_processed": 2,
+ "rejected_images": [],
+ "fields": [
+  {
+   "name": "address",
+   "value": "700 Boylston St, Boston, MA 02116",
+   "source_ref": "listing_screenshot:1",
+   "source_text": "700 Boylston St, Boston, MA 02116",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "rent_usd_per_month",
+   "value": 1150,
+   "source_ref": "listing_screenshot:1",
+   "source_text": "$1,150",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "bedrooms",
+   "value": 2,
+   "source_ref": "listing_screenshot:1",
+   "source_text": "2BR",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "rental_type",
+   "value": "ENTIRE_UNIT",
+   "source_ref": "listing_screenshot:1",
+   "source_text": "entire unit",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "landlord_name",
+   "value": "Daniel",
+   "source_ref": "listing_screenshot:1",
+   "source_text": "Daniel",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "landlord_role",
+   "value": "OWNER",
+   "source_ref": "listing_screenshot:1",
+   "source_text": "owner",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "deposit_usd",
+   "value": 1150,
+   "source_ref": "chat_screenshot:1",
+   "source_text": "$1,150",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  },
+  {
+   "name": "payment_methods",
+   "value": [
+    "Zelle"
+   ],
+   "source_ref": "chat_screenshot:1",
+   "source_text": "Zelle",
+   "status": "MODEL_EXTRACTED_UNCONFIRMED"
+  }
+ ],
+ "dropped_fields": 1,
+ "conversation_turns": [
+  {
+   "id": "chat_screenshot_1_t1",
+   "speaker": "LANDLORD",
+   "content": "Hi! I'm overseas for work so I can't show the place.",
+   "source_ref": "chat_screenshot:1",
+   "attribution_confidence": "LOW",
+   "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+  },
+  {
+   "id": "chat_screenshot_1_t2",
+   "speaker": "STUDENT",
+   "content": "Can someone else show it to me?",
+   "source_ref": "chat_screenshot:1",
+   "attribution_confidence": "LOW",
+   "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+  },
+  {
+   "id": "chat_screenshot_1_t3",
+   "speaker": "LANDLORD",
+   "content": "No, but send the $1,150 deposit by Zelle today and I'll mail the keys.",
+   "source_ref": "chat_screenshot:1",
+   "attribution_confidence": "LOW",
+   "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+  },
+  {
+   "id": "chat_screenshot_1_t4",
+   "speaker": "LANDLORD",
+   "content": "Other students are interested, so you need to decide in 2 hours.",
+   "source_ref": "chat_screenshot:1",
+   "attribution_confidence": "LOW",
+   "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+  },
+  {
+   "id": "chat_screenshot_1_t5",
+   "speaker": "STUDENT",
+   "content": "I'd like to see it first.",
+   "source_ref": "chat_screenshot:1",
+   "attribution_confidence": "LOW",
+   "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+  }
+ ],
+ "limitations": [
+  "Extracted values are unconfirmed model readings. Please check and correct them before continuing.",
+  "Screenshots are processed in memory and are not stored."
+ ]
+}

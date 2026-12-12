@@ -1,9 +1,11 @@
-Primary demo: the recorded presentation (see Recorded_Presentation_Link.txt), which shows the final local application
-running with real Cloudflare Workers AI, hosted Supabase/pgvector, live City of Boston records and HUD benchmarks.
+Product walkthrough (included in this package): demo/video/SubletShield_full_walkthrough.mp4
+A real browser recording of the final local application, made on 2026-12-12 with live Cloudflare Workers AI
+(gpt-oss-20b and Gemma 4), hosted Supabase/pgvector, live City of Boston records and HUD benchmarks.
+Sanitized responses and traces are in demo/. Recorded presentation: see Recorded_Presentation_Link.txt.
 
 Public site (earlier deployment, free tier): https://subletshield.pages.dev
-Disclosure: the public site does not include the final local changes (Pearl Glass redesign, retrieval fixes) and is
-not updated before the deadline. Its AI features are restricted to an authorized beta (beta code + Turnstile) and a
-free daily allowance. Without beta access, the AI steps show "Not verified" or cited source excerpts. The
-deterministic property, rent and conversation-rule checks work without AI.
+Disclosure: the public site does not include the final local changes (Pearl Glass redesign, retrieval and answer
+fixes) and is not updated before the deadline. Its AI features are restricted to an authorized beta (beta code +
+Turnstile) and a free daily allowance. Without beta access the AI steps show "Not verified" or cited source excerpts;
+the deterministic property, rent and conversation-rule checks work without AI.
 To run the final version locally, see README.md ("Run locally").

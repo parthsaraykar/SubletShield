@@ -1,0 +1,307 @@
+{
+ "base": "http://127.0.0.1:8000",
+ "tag": "live_F4_G",
+ "started_utc": "2026-12-12T01:17:11Z",
+ "investigations": [
+  {
+   "id": "C_live",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 22.5,
+   "neurons": 20.2,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-2",
+     "description": "At least one check raised a warning.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=5"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     17639,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     671,
+     "status=PASSED availability=AVAILABLE evidence=11"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     0,
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=5 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     4692,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#2,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  }
+ ],
+ "screenshots": [],
+ "questions": [
+  {
+   "id": "F4",
+   "http": 200,
+   "seconds": 44.2,
+   "neurons": 214.8,
+   "route": "answer_rental_question",
+   "answer_mode": "EXCERPTS_ONLY",
+   "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+   "validation": {
+    "status": "PARTIALLY_SUPPORTED",
+    "revisions": 1,
+    "claims_material": 4,
+    "claims_verified": 2,
+    "rejection_codes": [
+     "NOT_SUPPORTED"
+    ]
+   },
+   "citations": [
+    [
+     "Thinking of Subletting in Boston? Here's What You Need to Know",
+     "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know"
+    ],
+    [
+     "Thinking of Subletting in Boston? Here's What You Need to Know",
+     "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Top ten things tenants and landlords need to know",
+     "https://www.boston.gov/top-ten-things-tenants-and-landlords-need-know"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2808,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2828,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     12816,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "2 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     8543,
+     "checked 2: entailed 0, contradicted 0, unsupported 2, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: LEGAL_UNSUPPORTED, NOT_SUPPORTED"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     11530,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     5539,
+     "checked 4: entailed 2, contradicted 0, unsupported 2, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "PARTIALLY_SUPPORTED; codes: NOT_SUPPORTED"
+    ]
+   ]
+  },
+  {
+   "id": "G1",
+   "http": 422,
+   "seconds": 0.0,
+   "neurons": 0.0,
+   "route": null,
+   "answer_mode": null,
+   "answer": null,
+   "validation": null,
+   "citations": [],
+   "models": [],
+   "trace": []
+  },
+  {
+   "id": "G2",
+   "http": 422,
+   "seconds": 0.0,
+   "neurons": 0.0,
+   "route": null,
+   "answer_mode": null,
+   "answer": null,
+   "validation": null,
+   "citations": [],
+   "models": [],
+   "trace": []
+  }
+ ]
+}

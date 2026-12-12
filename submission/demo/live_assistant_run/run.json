@@ -1,0 +1,81 @@
+{
+ "mode": "live assistant (manual fields, deterministic report; real Workers AI for the two assistant answers)",
+ "web": "http://localhost:3000",
+ "started_utc": "2026-12-12T01:48:16.628Z",
+ "finished_utc": "2026-12-12T01:52:23.965Z",
+ "video": "video/page@972486581c487757e7ef8e2a87890f40.webm",
+ "steps": [
+  {
+   "t_s": 0,
+   "step": "home"
+  },
+  {
+   "t_s": 17,
+   "step": "open workspace"
+  },
+  {
+   "t_s": 23.6,
+   "step": "fill fields manually (dry run)"
+  },
+  {
+   "t_s": 29.3,
+   "step": "consent + run"
+  },
+  {
+   "t_s": 41.4,
+   "step": "report"
+  },
+  {
+   "t_s": 48.7,
+   "step": "five checks"
+  },
+  {
+   "t_s": 74.6,
+   "step": "detailed evidence"
+  },
+  {
+   "t_s": 105.2,
+   "step": "report follow-up"
+  },
+  {
+   "t_s": 175.2,
+   "step": "ask page"
+  },
+  {
+   "t_s": 232.7,
+   "step": "done"
+  }
+ ],
+ "api_responses": [
+  {
+   "file": "01_demo-scenarios.json",
+   "path": "/api/v1/demo-scenarios",
+   "status": 200,
+   "at": "2026-12-12T01:48:34.066Z"
+  },
+  {
+   "file": "02_demo-scenarios.json",
+   "path": "/api/v1/demo-scenarios",
+   "status": 200,
+   "at": "2026-12-12T01:48:34.067Z"
+  },
+  {
+   "file": "03_analyses.json",
+   "path": "/api/v1/analyses",
+   "status": 200,
+   "at": "2026-12-12T01:48:53.839Z"
+  },
+  {
+   "file": "04_assistant.json",
+   "path": "/api/v1/assistant",
+   "status": 200,
+   "at": "2026-12-12T01:50:55.021Z"
+  },
+  {
+   "file": "05_assistant.json",
+   "path": "/api/v1/assistant",
+   "status": 200,
+   "at": "2026-12-12T01:51:55.924Z"
+  }
+ ]
+}

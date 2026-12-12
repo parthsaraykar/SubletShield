@@ -16,7 +16,7 @@ No Phase 1 result measures real-world scam-detection accuracy.
 
 1. **Date / ID:** 2026-12-10, M01.
 2. **Objective:** Establish verified facts about the development machine and create a clean monorepo.
-3. **Starting state:** `/Users/parthsaraykar/Desktop/SubletShield` existed and was empty, not a git repository.
+3. **Starting state:** `~/Desktop/SubletShield` existed and was empty, not a git repository.
 4. **Problem:** Technology and model choices depend on local hardware and tooling. Unverified assumptions here
    (e.g. running a vision LLM locally) would invalidate later plans.
 5. **Requirements addressed:** §18 Step 1 (environment inspection), §16 (repository structure), §2 (save
@@ -237,7 +237,7 @@ seed (verified FTC document metadata), pytest suite creating `subletshield_test_
 (row lock serialises concurrent callers). 10. **Files:** `supabase/**`, `backend/tests/db/test_database.py`.
 11. **Deps:** PostgreSQL 16.0 (Postgres.app), pgvector 0.5.0, psycopg 3.3.10. 12. **Data:** none.
 13. **Commands:** `psql -h /tmp -d postgres -Atc "select … from pg_roles / pg_database / pg_available_extensions"`
-(pre-check: existing DBs `parthsaraykar`, `pediatric_registry`, `postgres`; no anon/authenticated roles existed);
+(pre-check: existing DBs `<local-user-db>`, `pediatric_registry`, `postgres`; no anon/authenticated roles existed);
 `uv run pytest tests/db`. 14. **Errors:** none on first run (26/26 passed) — treated as suspicious, hence mutation tests.
 15–16. **Mutation testing:** (i) analyses SELECT policy changed to `using (true)` → cross-user test **failed** (1 failed);
 (ii) removed `revoke all on all tables … from anon, authenticated` → **11 failed**; migration restored → 26 passed.
@@ -673,7 +673,7 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Remaining:** owner decision on whether to accept excerpt-only AI answers for the beta, or authorize a diagnostic rerun that logs claim texts (~400 neurons).
 
 ## M44 — GitHub push and Render preparation (2026-12-11)
-- **Remote:** `origin` = `https://github.com/parthsaraykar/SubletShield.git` on branch `main`. The repository is private: an unauthenticated GitHub API request returns 404. No `gh` CLI was used.
+- **Remote:** `origin` = `https://github.com/<owner>/SubletShield.git` on branch `main`. The repository is private: an unauthenticated GitHub API request returns 404. No `gh` CLI was used.
 - **Secret scan, full history:** no gitleaks or trufflehog was installed, so two checks were run instead:
   - a pattern scan (DB URLs with passwords, Render/GitHub/Supabase/AWS/JWT/private-key and Turnstile formats) across all 58+ commits, where the only hits were test placeholders (`abcref`, `pw`, `example.com`);
   - a value scan for all 9 secret values in `.env.deploy` and `backend/.env`, including the DB passwords raw and URL-decoded, across every commit and commit message: **0 hits**.
@@ -765,7 +765,7 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
 - **Probes:** the recurring availability probe was stopped; one minimal probe at 16:37 UTC got 4006.
 - **Security:** trust boundary checked (DNS → Cloudflare; forged `CF-Connecting-IP` refused on the public and origin hostnames). Beta + Turnstile unchanged; no bypass added (the owner declined P-5).
 - **Academic:**
-  - author Parth Saraykar; report final (5 pages); slides and script updated (private beta; fresh set 5/8).
+  - author attribution set (later removed from all deliverables, M50); report final (5 pages); slides and script updated (private beta; fresh set 5/8).
   - Owner names in recorded public data and probes redacted (individuals and private entities; public bodies kept), with a provenance README. Frozen benchmark untouched.
   - **Sanitized source archive:** `submission/tools/make_submission.sh`, cut from a commit; 0 secrets; 0 known names.
   - **Notebook from the archive:** 15/15 code cells in a clean environment.
@@ -839,3 +839,47 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   - embed the new chunks;
   - run live tests B, C, F and G and compare them with earlier recorded examples;
   - the owner records the video and uploads the notebook to Colab.
+
+## M50 — Final local acceptance, recorded demo, replay, author-name removal (2026-12-12)
+- **Objective:** test the final local app end to end with live models, fix material answer-quality defects without
+  weakening safety, capture real evidence and a labelled backup, and finalise the deliverables with no author names.
+- **Availability:** Cloudflare inference worked again at 01:04 UTC. The ledger showed a rolling 24-hour total of
+  5,019; the cap is 9,000. The three new sources were embedded (31 chunks, about 8 neurons), so all 62 chunks across
+  7 documents are now vector-searchable.
+- **Defects found in live runs, then fixed:**
+  - **L-1:** "you should not pay…" was flagged as a payment instruction. A negated modal that governs a payment verb no
+    longer counts as an endorsement.
+  - **L-2:** revision v3 keeps the first sentence direct and removes repeated sentences.
+  - **L-3:** prompt v5 removes v4's own rule that produced unverifiable "the sources don't say…" sentences.
+  - **L-4:** protective imperatives ("Check the lease…") were treated as listing facts.
+  - **L-5:** the drafting token limit went from 1,800 to 2,600 after `finish_reason=length` on report questions.
+  - **L-6:** prompt v6 adds rules for sentences about the report.
+  - **L-7:** status words in sentences naming several checks are now bound to the nearest check (REPORT_CONTRADICTION
+    false positive).
+  - Each fix has unit tests showing that true violations are still caught.
+  - Runner bug fixed: the report context now uses rule ids, matching the frontend.
+- **Results** (`evaluation/local_validation/RESULTS.md`): 8 of 10 test areas fully met. F2, F4 and F5 remain safe
+  fallbacks or vary between runs. G1 was verified in 1 of 2 runs after the fixes: gpt-oss-20b truncated once on a long
+  report context.
+- **Tests:**
+  - backend: 2,622 passed and 3 skipped; ruff clean;
+  - Playwright: 32/32 after the AnswerView refactor.
+- **Recorded demo** (`submission/demo/`): real Playwright browser runs.
+  - `live_run`: Gemma 4 extraction and an AI-assisted investigation.
+  - `live_assistant_run`: verified F1 answer and the follow-up fallback.
+  - Labelled MP4s at 5:00 and 2:30, 16 key screenshots, sanitized API JSON (private owner name redacted).
+  - Failed attempts kept on record: the first take crashed on a helper recursion bug after extraction. In the second
+    take, a wait regex matched consent text, so its assistant answers are not counted.
+- **Replay:** `/replay` renders the saved responses with the existing components under the banner "Recorded
+  demonstration — results from a previous successful AI investigation". It makes no API calls and is not linked in the
+  navigation. AnswerView was extracted from AssistantPanel with no behaviour change.
+- **Author names:**
+  - removed from the report, slides (PPTX author and company set to "SubletShield"), script, README, guides and the
+    rubric map;
+  - the contributions slide now describes contributions by role;
+  - the username was redacted from file paths and the GitHub owner in tracked docs and logs (a privacy redaction of
+    earlier entries in this report).
+- **Quota:** about 3,900 neurons used, 01:04–01:52 UTC. AI calls stopped at a ledger total of 8,896 out of 9,000.
+  Headroom returns around 16:00–17:30 UTC on 2026-12-12.
+- **Report:** 5 pages, with the acceptance section added. **Slides:** 10 (knowledge-base numbers, an acceptance stat
+  and the technical insight). **Not deployed.**

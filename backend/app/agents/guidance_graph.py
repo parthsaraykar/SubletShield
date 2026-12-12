@@ -25,12 +25,12 @@ from app.providers.base import ProviderError
 
 ROOT = Path(__file__).resolve().parents[3]
 # v2: frozen E2E run; v3: production sprint; v4: direct answer first (local validation)
-GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v4.md"
-REV_PROMPT = ROOT / "prompts" / "answer_revision_v2.md"
+GEN_PROMPT = ROOT / "prompts" / "rental_guidance_v6.md"  # L-3/L-6 (2026-12-12): practical s1; report-sentence rules
+REV_PROMPT = ROOT / "prompts" / "answer_revision_v3.md"  # L-2 (2026-12-12): keep s1 direct, drop repeats
 MAX_REVISIONS = 1
 # Release fix R-2: 1,100 (+768 reasoning headroom) was measured too tight: a real draft used 1,780 of 1,868 completion
 # tokens (95%) and a truncated JSON draft explains the smoke-test JSONDecodeError. Billing settles on reported usage.
-GEN_MAX_TOKENS = 1800
+GEN_MAX_TOKENS = 2600  # L-5 (2026-12-12): report follow-ups truncated at 1800 (finish_reason=length)
 _SEG = {
     "type": "object",
     "required": ["id", "text", "claim_type", "scope", "evidence_ids"],

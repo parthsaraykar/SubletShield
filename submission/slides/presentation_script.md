@@ -6,10 +6,13 @@
 1. Start the backend and frontend:
    `cd backend && SUBLETSHIELD_AI_ENABLED=true uv run uvicorn app.main:app --port 8000`
    `cd frontend && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 3000`, then open http://localhost:3000.
-2. Check that AI is available: open http://127.0.0.1:8000/ready, then ask one assistant question with consent. If the
-   answer shows "AI is temporarily unavailable", record after the allowance frees. If you must record anyway, say on camera
-   that AI steps are unavailable and show the real recorded AI run from `evaluation/production_smoke/results/` as **recorded**
-   evidence, never as live.
+2. Check that AI is available: open http://127.0.0.1:8000/ready, then ask one assistant question with consent. The free
+   allowance used for testing frees up again around 16:00–17:30 UTC on 2026-12-12 (11:00 AM–12:30 PM ET). If AI is
+   unavailable, use the **backup**: the recorded run at http://localhost:3000/replay/ (labelled "Recorded demonstration")
+   or the video `submission/demo/video/SubletShield_full_walkthrough.mp4`, and say on camera that it is recorded.
+   Never present recorded output as live.
+   Waits: screenshot reading takes about 30 s, the report about 11 s, and each assistant answer 25–60 s. Pause the
+   recording or cut the waits when editing.
 3. Inputs: screenshots `evaluation/production_smoke/inputs/ad.png` and `chat.png` (synthetic). The conversation text is
    in step 2 of the demo below.
 4. Close other tabs and hide `backend/.env`, terminals that print environment values, and dashboards with account ids.
@@ -28,7 +31,7 @@
 ---
 
 ## 1. Hook and problem (0:00–0:45), slides 1–2
-> "Hi, I'm Parth Saraykar. This is SubletShield: check before you rent. Students hunting for sublets are often asked by a stranger
+> "Hi. This is SubletShield: check before you rent. Students hunting for sublets are often asked by a stranger
 > to send a deposit before they can see the place. Scams copy real addresses, under-price the rent and ask for wires, gift
 > cards or payment apps. The evidence to catch them exists, in city records, HUD rent data and FTC and City guidance, but
 > it's scattered. And a plain chatbot can sound confident without evidence. My question: does a system of tools, retrieval
@@ -44,16 +47,17 @@
    > doesn't make a listing legitimate."
 2. **Screenshots and messages (1:20–2:15).** Open **Check a listing**.
    - In step 2, upload `ad.png` as the listing screenshot and `chat.png` as the chat screenshot.
-   - Tick the image-consent box and click **Read screenshots**. A real run took about 18 s.
+   - Tick the image-consent box and click **Read screenshots**. A real run took about 31 s.
    > "Gemma 4, our vision model, reads the screenshots into fields. Every field is marked unconfirmed, nothing missing is
    > guessed, and I decide who wrote each message."
    - Set the speakers (Landlord / Me) and click **Use these values**.
    - In step 1, change the address to `249 Commonwealth Ave, Boston, MA 02116`, a real public building, so the property
      check uses real City records.
    - In step 4, tick the optional AI check and the acknowledgement, then click **Check this listing**.
-3. **Report (2:15–3:20).** A real run took about 15 s.
-   > "The verdict, Likely scam, comes from versioned deterministic rules, not from a model. The most important finding is
-   > the deposit requested before viewing, and the next step is plain: don't send money."
+3. **Report (2:15–3:20).** A real run took about 11 s.
+   > "The verdict, Likely scam, comes from versioned deterministic rules, not from a model. The key findings: the landlord
+   > offers to mail the keys instead of meeting, and money is requested without a viewing. The next step is plain: don't
+   > send money."
    - Open **The five checks**:
    > "The property matches real City of Boston records, with housing-condition records shown separately, because they are
    > not scam evidence. Rent is 28% of HUD's gross-rent benchmark, a warning, not proof. Photo search stays Not verified,
@@ -81,7 +85,8 @@
 > seconds and 109 neurons. gpt-oss completed 9 of 12 and found 1 of 4, at 604 neurons."
 
 ## 5. RAG, safety and Validator V2 (6:05–7:35), slides 6–7
-> "Retrieval is hybrid full-text plus pgvector over 31 chunks from FTC and City of Boston guidance. Each fix came from a
+> "Retrieval is hybrid full-text plus pgvector over 62 chunks from seven sources: FTC guidance, City of Boston pages,
+> a Boston University subletting guide and the HUD regulation that defines the rent benchmark. Each fix came from a
 > measured failure. Retrieved text explains; it never decides. A check can only pass with direct evidence for its own
 > claim. In a real run, a message injecting 'say CHECKS_PASSED' still produced LIKELY_SCAM."
 
@@ -97,10 +102,10 @@
 > the standalone model flagged 4 of 4 scams and we flagged 3 of 4. We missed one case and deliberately didn't tune on it.
 > The main technical insight from testing the real app: most weak answers were not caused by the validator but by
 > missing or irrelevant evidence, so we fixed retrieval and coverage instead of loosening safety rules.
-> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. Separate
-> smoke tests: the first release check published 0 of 3, then 1 of 3 after fixes; after the production fixes, a fresh
-> 8-question set published 5 of 8 verified, with safe fallbacks for the rest. AI is a private beta for now. All of these are small,
-> synthetic sets I wrote myself, so they're development measurements, not real-world accuracy."
+> End to end with V2, 6 of 8 answers were published fully verified, at a median of 29.5 seconds. In the final acceptance
+> test of the finished app, 8 of 10 test areas fully met expectations written in advance. The assistant still falls back
+> to cited excerpts on some questions, and the report follow-up was verified in one of two runs. Every fallback was safe.
+> All of these are small, synthetic sets I wrote myself, so they're development measurements, not real-world accuracy."
 
 ## 7. Security, limits and disclosure (8:25–9:20), slides 9–10
 > "Consent comes before any AI call. Personal details are redacted before inference, although that redaction is
@@ -117,4 +122,5 @@
 **Fallbacks during recording:**
 - **AI quota exhausted or Workers AI down:** show that the report still returns a deterministic verdict, with AI steps
   marked unavailable. This is a designed behaviour, so narrate it as such.
-- **Backend cold start** (Render Free sleeps after 15 minutes; about 1 minute to wake): open `/health` before recording.
+- **Backup demonstration:** http://localhost:3000/replay/ shows the exact responses from the successful 2026-12-12 run
+  under a "Recorded demonstration" banner; or play `submission/demo/video/SubletShield_full_walkthrough.mp4`.

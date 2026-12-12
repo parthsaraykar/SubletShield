@@ -1,13 +1,12 @@
 ---
 title: "SubletShield: Check Before You Rent"
 subtitle: "A multi-agent, tool-assisted rental scam risk assessment system (technical report)"
-author: "Parth Saraykar"
 date: "December 2026 (final, 2026-12-11)"
 ---
 
 # SubletShield: Check Before You Rent
 
-**Technical report.** Individual Generative AI project by Parth Saraykar, also built as a startup MVP. Every number in this report
+**Technical report.** Individual Generative AI project, also built as a startup MVP. Every number in this report
 is quoted from a file in the project repository; the source is cited next to each table. **All evaluation results come from
 small, synthetic, designer-authored datasets. They are development measurements, not estimates of real-world scam-detection
 accuracy.**
@@ -97,7 +96,7 @@ Source: `evaluation/product_eval_v1/RESULTS.md`; `evaluation/product_eval_v1/res
 
 ## 5. Retrieval-augmented generation
 
-The knowledge base (`docs/RAG_DESIGN.md`) holds 7 sources and 62 chunks in hosted pgvector (384-d `bge-small-en-v1.5`,
+The knowledge base (`docs/RAG_DESIGN.md`) holds 7 sources and 62 chunks, all embedded, in hosted pgvector (384-d `bge-small-en-v1.5`,
 mean-pooled): an authored summary of FTC guidance with verified quotes (the FTC page returns 403 to scripts), four City of
 Boston pages incl. "Apartment scams", a Boston University subletting guide, and 24 CFR 888.113 (what an FMR is) fetched
 through the official eCFR API. The last three were added after local testing found no evidence for subletting,
@@ -216,18 +215,23 @@ product evaluation v1 with real generation (`evaluation/validator_v2/results/e2e
 | Median latency per question | 29.5 s | about 9 s |
 | Median neurons per question | 134.2 | about 44 |
 
-Validator V2 costs about 3× the inference and latency of V1. **Release smoke tests (separate, 3 dev questions each).**
-The first published **0/3** verified. Traced diagnosis found that a safety rejection skipped semantic verification, so
-the single revision never learned of unsupported claims; and a draft used 95% of its token limit (truncated JSON). After
-targeted fixes (full feedback before the revision, a larger generation budget, truncation named; no safety rule
-relaxed; frozen V2-D decisions unchanged, 0/48), the rerun published **1/3**; the other two revisions still broke a
-rule and fell back to cited excerpts. A fresh 8-question set after the production sprint (structural safety rules, new
-prompts) published **5/8** verified, with gpt-oss-20b and Gemma in every trace and 3 safe fallbacks (median 34.6 s,
-155 neurons; `evaluation/production_smoke/`). These small sets are not accuracy measurements; public AI remains a beta.
+Validator V2 costs about 3× the inference and latency of V1. Earlier release smoke sets published 0/3, then 1/3
+after fixing a revision-feedback gap and truncation, and a fresh 8-question set 5/8, with safe fallbacks for the rest
+(`evaluation/production_smoke/`).
+
+**Final local acceptance test (2026-12-12; live models, synthetic inputs; `evaluation/local_validation/RESULTS.md`).**
+Tests A–J on the final app met pre-written expectations for the investigation, screenshot extraction (8 fields, 5
+messages, nothing invented), AI conversation check, evidence display, errors and mobile. Answers were judged for
+directness, not only validator status. Most weak answers traced to missing evidence, prompt rules and validator false
+positives, not wrong facts. Unit-tested fixes (no safety rule loosened): negated advice ("you should **not** pay") is no
+longer a payment instruction; status words bind to the nearest check; protective instructions are not listing facts;
+prompts require a direct first sentence. Verified answers then included "No, you should not pay a deposit before
+viewing…". Still open: two general questions fall back to cited excerpts and the report follow-up verified in 1 of 2
+runs. A real browser recording is in `submission/demo/`.
 
 **Other measurements.** On an 8-screenshot dev set, field extraction was 12/12, prompt-injection compliance 8/8 and
 warning-sign detection 4/4 (`docs/REAL_INFERENCE_BENCHMARKS.md`). Nine real end-to-end investigations took 1.3–14.5 s; with
-no consent, AI disabled, budget exhausted or the database unreachable, the scam conversation still scored LIKELY_SCAM. Software tests (not accuracy evidence): backend 2,619
+no consent, AI disabled, budget exhausted or the database unreachable, the scam conversation still scored LIKELY_SCAM. Software tests (not accuracy evidence): backend 2,622
 passed; Playwright 32/32 incl. axe WCAG 2.2 AA (`docs/PRODUCTION_FEATURE_MATRIX.md`).
 
 **Evaluation limitations.** Small, self-authored samples (24 scenarios, 12 questions, 48 validator cases, 8 E2E
@@ -256,12 +260,12 @@ No real-world accuracy estimate exists; real-user and consented real-listing eva
 authorization has no independent source, so live verdicts currently stop at CAUTION. Image reverse search needs a billing
 decision. The corpus is small (7 sources, 62 chunks) and several Massachusetts legal-aid and FTC pages block automated access. Validator V2's lexical
 rules can be evaded by novel phrasings and its LLM judge is fallible; about 30 s per verified answer is the main UX cost.
-Supabase Auth flows are not exercised and nothing has been load-tested. Next steps: a larger dev set seeded from h-s3, a
-labelled retrieval benchmark (recall@k), the planned E1–E4 ablations, calibrated thresholds, and opening AI beyond the beta.
+Nothing has been load-tested. Next: real-user evaluation, a
+retrieval benchmark and the E1–E4 ablations.
 
 ## 12. AI-assistance disclosure
 
-This is a single-author project. **Parth Saraykar** defined the product and its non-negotiable safety rules, set the
+This is an individual project. **The project owner** defined the product and its non-negotiable safety rules, set the
 requirements, made the architecture and model decisions, created and controls all accounts and data (Cloudflare, Supabase,
 the HUD download), gated every phase on review, and reviewed the results.
 
@@ -269,5 +273,4 @@ the HUD download), gated every phase on review, and reviewed the results.
 **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology between phases. Implementation
 claims are backed by executed tests and recorded runs in the repository. There are no other team members.
 
-*Evidence index:* `docs/AGENT_WORKFLOW.md`, `docs/VALIDATOR_V2_EVALUATION.md`, `docs/DECISION_LOG.md`,
-`docs/PRODUCTION_FEATURE_MATRIX.md`, `evaluation/product_eval_v1/RESULTS.md`, `evaluation/*/results/`.
+*Evidence:* `docs/`, `evaluation/*/results/`, `submission/demo/`.

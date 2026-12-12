@@ -33,7 +33,7 @@ const slides = [
     T(0.6, 1.05, 5.4, 0.9, "SubletShield", { size: 44, bold: true, font: HEAD, color: C.white }),
     T(0.6, 1.9, 5.4, 0.5, "Check Before You Rent", { size: 22, color: C.amber, font: HEAD }),
     T(0.6, 2.55, 5.2, 0.9, "A multi-agent, tool-assisted rental scam risk check for students (Boston first)", { size: 15, color: C.white }),
-    T(0.6, 3.75, 5.2, 0.9, "Parth Saraykar · single-author Generative AI project and startup MVP\nDemo: subletshield.pages.dev (AI in private beta) · December 2026", { size: 11, color: "C9D6DE" }),
+    T(0.6, 3.75, 5.2, 0.9, "Individual Generative AI project and startup MVP\nDemo: recorded walkthrough of the final local app · December 2026", { size: 11, color: "C9D6DE" }),
     I(6.35, 0.85, 3.2, 1.9, "landing.png", { frame: true }),
     I(6.35, 2.95, 3.2, 1.9, "report_wide.png", { frame: true }),
   ] },
@@ -94,10 +94,11 @@ const slides = [
     R(0.5, 1.1, 4.4, 3.8, C.panel, { radius: 0.12 }),
     T(0.7, 1.18, 4.0, 0.4, "Retrieval-augmented guidance", { size: 15, bold: true, color: C.teal }),
     T(0.7, 1.65, 4.0, 3.15, [
-      { d: "4 sources, 31 chunks (FTC summary with verified quotes; 3 City of Boston pages)" },
+      { d: "7 sources, 62 chunks (FTC summary; 4 City of Boston pages; BU subletting guide; 24 CFR 888.113)" },
       { d: "Hybrid Postgres FTS + pgvector fused with RRF (k = 60)" },
       { d: "Fixed from measured failures: OR-FTS, BGE query prefix, ≤ 2 chunks per source, batched queries" },
       { d: "No consent → keyword only; database down → local BM25" },
+      { d: "Insight: weak answers came mostly from missing or irrelevant evidence, not the validator" },
     ], { list: true, size: 12 }),
     R(5.1, 1.1, 4.4, 3.8, C.panel, { radius: 0.12 }),
     T(5.3, 1.18, 4.0, 0.4, "Risk engine (ruleset 2026.12-p2.2)", { size: 15, bold: true, color: C.teal }),
@@ -133,13 +134,13 @@ const slides = [
     TB(0.5, 1.45, 5.0, [["Held-out (12 scenarios, 6 questions)", "A", "B"], ["Scam → LIKELY_SCAM", "4/4", "3/4"],
       ["Ambiguous over-claimed as scam", "2/4", "0/4"], ["Valid structured output", "11/12", "12/12"],
       ["Citations from verifiable sources", "0/18", "6/6"], ["Neurons, 12 investigations", "339", "100"]], [3.2, 0.9, 0.9], { size: 12, hiCol: 2 }),
-    ...[["6/8", "answers published fully verified (frozen run)"], ["29.5 s", "median latency per question (frozen run)"], ["5/8", "verified on a fresh set after the production fixes"]].flatMap(([n, l], i) => [
+    ...[["6/8", "answers published fully verified (frozen run)"], ["29.5 s", "median latency per question (frozen run)"], ["8/10", "final acceptance areas fully met (F, G partly: safe fallbacks)"]].flatMap(([n, l], i) => [
       R(5.9, 1.05 + i * 1.22, 3.6, 1.08, C.panel, { radius: 0.12 }),
       T(6.05, 1.08 + i * 1.22, 1.6, 1.0, n, { size: 30, bold: true, color: C.teal, font: HEAD, valign: "middle" }),
       T(7.6, 1.08 + i * 1.22, 1.8, 1.0, l, { size: 11, color: C.ink, valign: "middle" }),
     ]),
     T(0.5, 4.5, 5.0, 0.6, "B missed one held-out scam (h-s3); it was not fixed, to keep the held-out protocol honest.", { size: 11, color: C.ink }),
-    caption("Designer-authored synthetic data: not real-world accuracy. Sources: evaluation/product_eval_v1/RESULTS.md; evaluation/validator_v2/results/e2e.json; e2e_release_smoke*.json."),
+    caption("Designer-authored synthetic data: not real-world accuracy. Sources: evaluation/product_eval_v1/RESULTS.md; evaluation/validator_v2/results/e2e.json; evaluation/local_validation/RESULTS.md."),
   ] },
   { els: [
     title("Security, free tier and limitations"),
@@ -155,7 +156,7 @@ const slides = [
   ] },
   { dark: true, els: [
     title("Contributions and AI-assistance disclosure", true),
-    T(0.5, 1.05, 9, 0.4, "Single author: Parth Saraykar. No other team members.", { size: 15, bold: true, color: C.amber }),
+    T(0.5, 1.05, 9, 0.4, "Individual project. No other team members.", { size: 15, bold: true, color: C.amber }),
     T(0.5, 1.6, 5.2, 3.4, [
       { b: "Product direction", d: "problem framing, non-negotiable safety rules, scope" },
       { b: "Requirements", d: "five engines, verdict semantics, a $0 budget" },
@@ -177,6 +178,8 @@ async function buildPptx() {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_16x9";
   pres.title = "SubletShield: Check Before You Rent";
+  pres.author = "SubletShield";
+  pres.company = "SubletShield";
   pres.theme = { headFontFace: HEAD, bodyFontFace: BODY };
   slides.forEach((s, idx) => {
     const sl = pres.addSlide();

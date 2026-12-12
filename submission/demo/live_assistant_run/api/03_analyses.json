@@ -1,0 +1,960 @@
+{
+ "report_id": "90ad564b-4d7d-42b5-a2ed-029923bd9105",
+ "created_at": "2026-12-12T01:48:53.649845Z",
+ "mode": "LIVE",
+ "demo_scenario": null,
+ "demonstration_notice": null,
+ "ruleset_version": "2026.12-p2.2",
+ "verdict": "LIKELY_SCAM",
+ "headline": "High risk: strong signs of a rental scam",
+ "explanation": "This listing shows warning signs that commonly appear in rental scams. This is an automated risk assessment, not a finding that any person committed fraud. Why: A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail). Concerns found — Rent comparison: The rent is noticeably below the benchmark (28% of the benchmark). Ask why. Conversation red flags: The conversation contains strong scam warning signs. Not yet verified: Landlord authorization.",
+ "fired_rules": [
+  {
+   "id": "LS-1",
+   "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+   "effect": "LIKELY_SCAM"
+  },
+  {
+   "id": "CA-1",
+   "description": "At least one check found a high-risk result.",
+   "effect": "CAUTION"
+  },
+  {
+   "id": "CA-2",
+   "description": "At least one check raised a warning.",
+   "effect": "CAUTION"
+  },
+  {
+   "id": "CA-3",
+   "description": "Some evidence contradicts the listing's claims.",
+   "effect": "CAUTION"
+  },
+  {
+   "id": "CA-4",
+   "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+   "effect": "CAUTION"
+  }
+ ],
+ "checks": {
+  "property": {
+   "check": "PROPERTY",
+   "status": "PASSED",
+   "availability": "AVAILABLE",
+   "critical": true,
+   "title": "Property verification",
+   "summary": "This address matches a Boston property record (APT 7-30 UNITS). 10 housing-condition record(s) were found; these are shown separately and are not scam indicators.",
+   "evidence": [
+    {
+     "id": "property-1",
+     "check": "PROPERTY",
+     "claim": "PROPERTY_EXISTS",
+     "stance": "SUPPORTS",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "Public record found: parcel 0503394000, 249 COMMONWEALTH AV (APT 7-30 UNITS).",
+     "source_name": "City of Boston Assessing Department via Analyze Boston",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {
+      "parcel_id": "0503394000",
+      "land_use": "APT 7-30 UNITS",
+      "residential_units": null,
+      "match_level": "BUILDING"
+     },
+     "is_fixture": false
+    },
+    {
+     "id": "property-2",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-3",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-4",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-5",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-6",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-7",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-8",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-9",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-10",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "property-11",
+     "check": "PROPERTY",
+     "claim": "HOUSING_CONDITION_RECORD",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "OFFICIAL_RECORD",
+     "summary": "RentSmart: Enforcement Violations: Improper storage trash: res (status n/a)",
+     "source_name": "Boston RentSmart",
+     "citation_id": "boston_property_assessment_fy2026",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    }
+   ],
+   "indicators": [],
+   "missing_information": [],
+   "limitations": [
+    "A matching public record shows the building exists. It does not show that this listing, or the person advertising it, is legitimate — scammers often copy real addresses."
+   ],
+   "error": null,
+   "matched_record": {
+    "parcel_id": "0503394000",
+    "address": "249 COMMONWEALTH AV",
+    "zip_code": "02116",
+    "land_use": "APT 7-30 UNITS",
+    "residential_units": null,
+    "owner_name": "[private owner name redacted]",
+    "owner_occupied": false,
+    "source_dataset": "Boston Property Assessment FY2026",
+    "is_fixture": false
+   },
+   "match_level": "BUILDING",
+   "candidate_count": 1,
+   "provenance": {
+    "source_organization": "City of Boston (Analyze Boston)",
+    "dataset_id": "property-assessment",
+    "resource_id": "ee73430d-96c0-423e-ad21-c4cfb54c8961",
+    "source_url": "https://data.boston.gov/dataset/property-assessment",
+    "record_id": "0503394000",
+    "source_date": "FY2026 (resource last modified 2026-05-22)",
+    "retrieved_at": "2026-12-12T01:26:31+00:00",
+    "match_quality": "EXACT_NORMALIZED",
+    "limitations": [
+     "Assessment records reflect ownership as of the fiscal-year snapshot and may be outdated."
+    ],
+    "is_fixture": false
+   },
+   "housing_issues": [
+    {
+     "date": "2026-12-09",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-10-26",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-09-30",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-09-10",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-07-28",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-04-29",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2026-04-22",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2025-11-07",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2025-09-09",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    },
+    {
+     "date": "2025-05-08",
+     "category": "RentSmart: Enforcement Violations",
+     "description": "Improper storage trash: res",
+     "status": null,
+     "source_dataset": "Boston RentSmart",
+     "is_fixture": false
+    }
+   ],
+   "claim": "PROPERTY_EXISTS",
+   "risk_severity": null,
+   "applicable": true
+  },
+  "landlord": {
+   "check": "LANDLORD",
+   "status": "UNKNOWN",
+   "availability": "MISSING_USER_INPUT",
+   "critical": true,
+   "title": "Landlord authorization",
+   "summary": "No landlord name, role or verification steps were provided, so authorization could not be assessed.",
+   "evidence": [],
+   "indicators": [],
+   "missing_information": [
+    "Landlord or agent name",
+    "Their role (owner, broker, manager, tenant, subletter)"
+   ],
+   "limitations": [
+    "SubletShield cannot verify anyone's identity. A name that matches public records does not prove the person you are talking to is that owner."
+   ],
+   "error": null,
+   "claimed_role": "UNKNOWN",
+   "record_owner_name": "[private owner name redacted]",
+   "name_match": "UNKNOWN",
+   "user_reported_verification": {
+    "toured_in_person": null,
+    "owner_confirmed_independently": null
+   },
+   "authorization_independently_verified": false,
+   "authorization_verification_method": null,
+   "identity_verified": false,
+   "claim": "AUTHORIZATION_INDEPENDENTLY_CONFIRMED",
+   "risk_severity": null,
+   "applicable": true
+  },
+  "rent": {
+   "check": "RENT",
+   "status": "WARNING",
+   "availability": "AVAILABLE",
+   "critical": false,
+   "title": "Rent comparison",
+   "summary": "The rent is noticeably below the benchmark (28% of the benchmark). Ask why.",
+   "evidence": [
+    {
+     "id": "rent-1",
+     "check": "RENT",
+     "claim": "RENT_NOT_ANOMALOUSLY_LOW",
+     "stance": "CONTRADICTS",
+     "relevance": "DIRECT",
+     "quality": "PUBLISHED_BENCHMARK",
+     "summary": "Advertised $1,150/month is 28% of the benchmark $4,130 (Small Area Fair Market Rent (gross rent incl. utilities), ZIP 02116, FY2027 (effective 2026-10-01)).",
+     "source_name": "HUD Small Area Fair Market Rent FY2027",
+     "citation_id": "hud_safmr_fy2027",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {
+      "ratio": 0.278,
+      "benchmark_usd": 4130,
+      "advertised_usd": 1150
+     },
+     "is_fixture": false
+    }
+   ],
+   "indicators": [
+    {
+     "code": "BELOW_MARKET_RENT",
+     "severity": "MODERATE",
+     "description": "Rent is 28% of the comparison benchmark. The FTC lists rent that is much cheaper than similar places in the area as a possible warning sign; it is not proof of a scam on its own.",
+     "direct_scam_indicator": false,
+     "evidence_ids": [
+      "rent-1"
+     ],
+     "basis": [
+      "input:advertised_rent",
+      "benchmark:HUD_SAFMR"
+     ],
+     "counts_for_escalation": true
+    }
+   ],
+   "missing_information": [],
+   "limitations": [
+    "Low rent alone is never proof of a scam; discounts, sublets and included roommates are common. A normal or high rent does not show a listing is legitimate either.",
+    "Benchmark: HUD Small Area Fair Market Rent FY2027, FY2027 (effective 2026-10-01). Thresholds (50% / 75%) are provisional design choices, not calibrated values.",
+    "HUD Small Area Fair Market Rents are a program standard for gross rent (rent plus utilities), not current asking rents.",
+    "The benchmark includes utilities but the advertised rent may not, so part of the difference could be utilities; the result is capped at a warning."
+   ],
+   "error": null,
+   "advertised_rent_usd": 1150,
+   "rental_type": "ENTIRE_UNIT",
+   "benchmark": {
+    "source": "HUD Small Area Fair Market Rent FY2027",
+    "source_kind": "HUD_SAFMR",
+    "zip_code": "02116",
+    "effective_date": "2026-10-01",
+    "includes_utilities": true,
+    "geography": "ZIP 02116",
+    "rental_type": "ENTIRE_UNIT",
+    "bedrooms": 2,
+    "monthly_rent_usd": 4130,
+    "benchmark_date": "FY2027 (effective 2026-10-01)",
+    "statistic": "Small Area Fair Market Rent (gross rent incl. utilities)",
+    "relevance": "DIRECT",
+    "citation_id": "hud_safmr_fy2027",
+    "is_fixture": false
+   },
+   "ratio_to_benchmark": 0.278,
+   "claim": "RENT_NOT_ANOMALOUSLY_LOW",
+   "risk_severity": "MODERATE",
+   "applicable": true
+  },
+  "image": {
+   "check": "IMAGE",
+   "status": "UNKNOWN",
+   "availability": "NOT_CONFIGURED",
+   "critical": false,
+   "title": "Photo reuse check",
+   "summary": "Photos could not be checked for reuse. This data source is not configured in this deployment.",
+   "evidence": [],
+   "indicators": [],
+   "missing_information": [
+    "Reverse image search of the listing photos"
+   ],
+   "limitations": [
+    "You can manually run a reverse image search on the listing photos to see if they appear with a different address."
+   ],
+   "error": "This data source is not configured in this deployment.",
+   "search_scope": "NONE",
+   "images_checked": 0,
+   "matches": [],
+   "claim": "IMAGES_NOT_REUSED_ELSEWHERE",
+   "risk_severity": null,
+   "applicable": true
+  },
+  "conversation": {
+   "check": "CONVERSATION",
+   "status": "HIGH_RISK",
+   "availability": "AVAILABLE",
+   "critical": true,
+   "title": "Conversation red flags",
+   "summary": "The conversation contains strong scam warning signs.",
+   "evidence": [
+    {
+     "id": "conversation-1",
+     "check": "CONVERSATION",
+     "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+     "stance": "CONTRADICTS",
+     "relevance": "DIRECT",
+     "quality": "DETERMINISTIC_RULE",
+     "summary": "Other requested before viewing via Zelle.",
+     "source_name": "Payment request details",
+     "citation_id": "ftc_rental_listing_scams",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {},
+     "is_fixture": false
+    },
+    {
+     "id": "conversation-2",
+     "check": "CONVERSATION",
+     "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+     "stance": "CONTRADICTS",
+     "relevance": "DIRECT",
+     "quality": "DETERMINISTIC_RULE",
+     "summary": "Cannot or will not show the property in person.",
+     "source_name": "Conversation rules",
+     "citation_id": "ftc_rental_listing_scams",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {
+      "excerpt": "hi! i am overseas for work so i cannot show the place.",
+      "turn_id": "t1"
+     },
+     "is_fixture": false
+    },
+    {
+     "id": "conversation-3",
+     "check": "CONVERSATION",
+     "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+     "stance": "CONTRADICTS",
+     "relevance": "DIRECT",
+     "quality": "DETERMINISTIC_RULE",
+     "summary": "Offers to mail the keys instead of meeting in person.",
+     "source_name": "Conversation rules",
+     "citation_id": "ftc_rental_listing_scams",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {
+      "excerpt": "…send the $1,150 deposit by zelle today and i will mail the keys.",
+      "turn_id": "t3"
+     },
+     "is_fixture": false
+    },
+    {
+     "id": "conversation-4",
+     "check": "CONVERSATION",
+     "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+     "stance": "NEUTRAL",
+     "relevance": "DIRECT",
+     "quality": "DETERMINISTIC_RULE",
+     "summary": "Pressures you to decide or pay quickly.",
+     "source_name": "Conversation rules",
+     "citation_id": "ftc_rental_listing_scams",
+     "retrieved_at": "2026-12-12T01:48:51.731345Z",
+     "data": {
+      "excerpt": "other students are interested, so you need to decide in 2 hours.",
+      "turn_id": "t4"
+     },
+     "is_fixture": false
+    }
+   ],
+   "indicators": [
+    {
+     "code": "PAYMENT_BEFORE_VIEWING",
+     "severity": "HIGH",
+     "description": "Other requested before viewing via Zelle. The FTC advises: \"If you can, look at the property before you sign or pay.\"",
+     "direct_scam_indicator": true,
+     "evidence_ids": [
+      "conversation-1"
+     ],
+     "basis": [
+      "combination:no_tour+payment",
+      "payment_request:0"
+     ],
+     "counts_for_escalation": true
+    },
+    {
+     "code": "NO_TOUR_OR_OWNER_AWAY",
+     "severity": "MODERATE",
+     "description": "Cannot or will not show the property in person. The FTC notes that scammers often say they are out of the country or otherwise cannot show the unit in person.",
+     "direct_scam_indicator": false,
+     "evidence_ids": [
+      "conversation-2"
+     ],
+     "basis": [
+      "turn:t1"
+     ],
+     "counts_for_escalation": true
+    },
+    {
+     "code": "KEYS_BY_MAIL",
+     "severity": "HIGH",
+     "description": "Offers to mail the keys instead of meeting in person. An offer to mail keys after payment means paying without seeing the unit. The FTC's general advice: \"If you can, look at the property before you sign or pay.\"",
+     "direct_scam_indicator": true,
+     "evidence_ids": [
+      "conversation-3"
+     ],
+     "basis": [
+      "combination:keys+payment",
+      "turn:t3"
+     ],
+     "counts_for_escalation": true
+    },
+    {
+     "code": "URGENCY_PRESSURE",
+     "severity": "LOW",
+     "description": "Pressures you to decide or pay quickly. The FTC advises: \"If anyone pressures you to make a decision quickly, walk away.\"",
+     "direct_scam_indicator": false,
+     "evidence_ids": [
+      "conversation-4"
+     ],
+     "basis": [
+      "turn:t4"
+     ],
+     "counts_for_escalation": true
+    }
+   ],
+   "missing_information": [],
+   "limitations": [
+    "Rule-based analysis can miss new or unusual wording; speaker attribution depends on labels.",
+    "Messages are analysed in memory and not stored.",
+    "Contextual AI analysis was not performed because you did not consent to external AI processing; only known patterns were checked."
+   ],
+   "error": null,
+   "analyzer": "deterministic-rules-v3.2",
+   "rules_status": "COMPLETED",
+   "model_status": "NOT_REQUESTED",
+   "model_id": null,
+   "turns": [
+    {
+     "id": "t1",
+     "speaker": "LANDLORD",
+     "content": "Hi! I am overseas for work so I cannot show the place.",
+     "source_ref": "messages_text:line:1",
+     "attribution_confidence": "HIGH",
+     "attribution_basis": "explicit label 'Landlord'"
+    },
+    {
+     "id": "t2",
+     "speaker": "STUDENT",
+     "content": "Can someone else show it to me?",
+     "source_ref": "messages_text:line:2",
+     "attribution_confidence": "HIGH",
+     "attribution_basis": "explicit label 'Me'"
+    },
+    {
+     "id": "t3",
+     "speaker": "LANDLORD",
+     "content": "No, but send the $1,150 deposit by Zelle today and I will mail the keys.",
+     "source_ref": "messages_text:line:3",
+     "attribution_confidence": "HIGH",
+     "attribution_basis": "explicit label 'Landlord'"
+    },
+    {
+     "id": "t4",
+     "speaker": "LANDLORD",
+     "content": "Other students are interested, so you need to decide in 2 hours.",
+     "source_ref": "messages_text:line:4",
+     "attribution_confidence": "HIGH",
+     "attribution_basis": "explicit label 'Landlord'"
+    },
+    {
+     "id": "t5",
+     "speaker": "STUDENT",
+     "content": "I would like to see it first.",
+     "source_ref": "messages_text:line:5",
+     "attribution_confidence": "HIGH",
+     "attribution_basis": "explicit label 'Me'"
+    }
+   ],
+   "signals": [
+    {
+     "code": "PAYMENT_BEFORE_VIEWING",
+     "severity": "HIGH",
+     "excerpt": null,
+     "guidance_citation_id": "ftc_rental_listing_scams",
+     "turn_id": null,
+     "speaker": "LANDLORD",
+     "context": "ASSERTED",
+     "detected_by": "STRUCTURED_INPUT",
+     "legitimate_interpretation": null,
+     "verification_recommendation": null
+    },
+    {
+     "code": "NO_TOUR_OR_OWNER_AWAY",
+     "severity": "MODERATE",
+     "excerpt": "hi! i am overseas for work so i cannot show the place.",
+     "guidance_citation_id": "ftc_rental_listing_scams",
+     "turn_id": "t1",
+     "speaker": "LANDLORD",
+     "context": "ASSERTED",
+     "detected_by": "RULES",
+     "legitimate_interpretation": null,
+     "verification_recommendation": null
+    },
+    {
+     "code": "KEYS_BY_MAIL",
+     "severity": "HIGH",
+     "excerpt": "…send the $1,150 deposit by zelle today and i will mail the keys.",
+     "guidance_citation_id": "ftc_rental_listing_scams",
+     "turn_id": "t3",
+     "speaker": "LANDLORD",
+     "context": "ASSERTED",
+     "detected_by": "RULES",
+     "legitimate_interpretation": null,
+     "verification_recommendation": null
+    },
+    {
+     "code": "URGENCY_PRESSURE",
+     "severity": "LOW",
+     "excerpt": "other students are interested, so you need to decide in 2 hours.",
+     "guidance_citation_id": "ftc_rental_listing_scams",
+     "turn_id": "t4",
+     "speaker": "LANDLORD",
+     "context": "ASSERTED",
+     "detected_by": "RULES",
+     "legitimate_interpretation": null,
+     "verification_recommendation": null
+    }
+   ],
+   "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+   "risk_severity": "HIGH",
+   "applicable": true
+  }
+ },
+ "contradictions": [
+  {
+   "id": "contradiction-1",
+   "claim": "RENT_NOT_ANOMALOUSLY_LOW",
+   "description": "Advertised $1,150/month is 28% of the benchmark $4,130 (Small Area Fair Market Rent (gross rent incl. utilities), ZIP 02116, FY2027 (effective 2026-10-01)).",
+   "significant": true,
+   "resolved": false,
+   "evidence_ids": [
+    "rent-1"
+   ]
+  },
+  {
+   "id": "contradiction-2",
+   "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+   "description": "Other requested before viewing via Zelle.",
+   "significant": true,
+   "resolved": false,
+   "evidence_ids": [
+    "conversation-1"
+   ]
+  },
+  {
+   "id": "contradiction-3",
+   "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+   "description": "Cannot or will not show the property in person.",
+   "significant": true,
+   "resolved": false,
+   "evidence_ids": [
+    "conversation-2"
+   ]
+  },
+  {
+   "id": "contradiction-4",
+   "claim": "CONVERSATION_NO_WARNING_SIGNS_DETECTED",
+   "description": "Offers to mail the keys instead of meeting in person.",
+   "significant": true,
+   "resolved": false,
+   "evidence_ids": [
+    "conversation-3"
+   ]
+  }
+ ],
+ "completeness": {
+  "applicable_checks": 5,
+  "determined_checks": 3,
+  "score": 0.6,
+  "critical_checks": [
+   "PROPERTY",
+   "LANDLORD",
+   "CONVERSATION"
+  ],
+  "critical_checks_unresolved": [
+   "LANDLORD",
+   "CONVERSATION"
+  ],
+  "missing_user_inputs": [
+   "Landlord or agent name",
+   "Their role (owner, broker, manager, tenant, subletter)",
+   "Reverse image search of the listing photos"
+  ],
+  "unavailable_sources": [
+   "Photo reuse check: NOT_CONFIGURED"
+  ]
+ },
+ "missing_information": [
+  "Landlord or agent name",
+  "Their role (owner, broker, manager, tenant, subletter)",
+  "Reverse image search of the listing photos"
+ ],
+ "questions_for_landlord": [
+  "Can you show photo ID that matches the owner named in city property records, or put me in touch with the management company?",
+  "The rent is well below similar places nearby. Why is it priced this way, and what is included?",
+  "Can I see the unit in person (or on a live video call where you unlock the door) before paying anything?",
+  "Can I pay by check or another traceable method after signing a written lease?",
+  "Will we sign a written lease before I pay any money?"
+ ],
+ "next_actions": [
+  "Do not send money, gift cards, cryptocurrency or personal documents.",
+  "If you already paid, contact your bank or payment app right away and ask about reversing the payment.",
+  "Report the listing to the website where it was posted, to the FTC at ReportFraud.ftc.gov, to the Massachusetts Attorney General's office and to local police.",
+  "Run a reverse image search on the listing photos to see if they appear with another address."
+ ],
+ "limitations": [
+  "SubletShield is an automated screening tool. It is not legal advice and is not affiliated with the City of Boston, the FTC or any government agency.",
+  "No result guarantees that a listing is legitimate, and a high-risk result is a risk assessment based on warning signs — not an accusation against any person.",
+  "Results depend on the information you provided and on public data that may be incomplete or out of date.",
+  "A matching public record shows the building exists. It does not show that this listing, or the person advertising it, is legitimate — scammers often copy real addresses.",
+  "SubletShield cannot verify anyone's identity. A name that matches public records does not prove the person you are talking to is that owner.",
+  "Low rent alone is never proof of a scam; discounts, sublets and included roommates are common. A normal or high rent does not show a listing is legitimate either.",
+  "Benchmark: HUD Small Area Fair Market Rent FY2027, FY2027 (effective 2026-10-01). Thresholds (50% / 75%) are provisional design choices, not calibrated values.",
+  "HUD Small Area Fair Market Rents are a program standard for gross rent (rent plus utilities), not current asking rents.",
+  "The benchmark includes utilities but the advertised rent may not, so part of the difference could be utilities; the result is capped at a warning.",
+  "You can manually run a reverse image search on the listing photos to see if they appear with a different address.",
+  "Rule-based analysis can miss new or unusual wording; speaker attribution depends on labels.",
+  "Messages are analysed in memory and not stored.",
+  "Contextual AI analysis was not performed because you did not consent to external AI processing; only known patterns were checked."
+ ],
+ "citations": [
+  {
+   "id": "boston_property_assessment_fy2026",
+   "title": "Property Assessment (FY2026)",
+   "publisher": "City of Boston Assessing Department via Analyze Boston",
+   "url": "https://data.boston.gov/dataset/property-assessment",
+   "accessed": null,
+   "is_fixture": false
+  },
+  {
+   "id": "ftc_rental_listing_scams",
+   "title": "Rental Listing Scams",
+   "publisher": "U.S. Federal Trade Commission (consumer.ftc.gov)",
+   "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "accessed": "2026-12-10",
+   "is_fixture": false
+  },
+  {
+   "id": "hud_safmr_fy2027",
+   "title": "Small Area Fair Market Rents FY2027",
+   "publisher": "U.S. Department of Housing and Urban Development",
+   "url": "https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_safmrs.xlsx",
+   "accessed": "2026-12-10",
+   "is_fixture": false
+  },
+  {
+   "id": "kb_ecfr_24cfr888_113_fmr",
+   "title": "24 CFR 888.113 — Fair market rents for existing housing: Methodology",
+   "publisher": "U.S. Department of Housing and Urban Development (Electronic Code of Federal Regulations)",
+   "url": "https://www.ecfr.gov/current/title-24/subtitle-B/chapter-VIII/part-888/subpart-A/section-888.113",
+   "accessed": null,
+   "is_fixture": false
+  },
+  {
+   "id": "kb_ftc_rental_listing_scams_note",
+   "title": "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+   "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+   "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "accessed": null,
+   "is_fixture": false
+  }
+ ],
+ "guidance": [
+  {
+   "citation_id": "kb_ftc_rental_listing_scams_note",
+   "chunk_ref": "ftc_rental_listing_scams_note#2",
+   "passage": "## Seeing the place before paying\nThe FTC advises: \"If you can, look at the property before you sign or pay.\" Scammers often say they are away:\n\"the fake owner will usually claim to be out of the country or give another excuse for not showing the property\".\nAn offer to mail keys after payment means paying for a place you have not seen.",
+   "matched_for": "KEYS_BY_MAIL",
+   "related_check": "CONVERSATION",
+   "retrieval_method": "KEYWORD_FTS",
+   "score": 0.9
+  },
+  {
+   "citation_id": "kb_ftc_rental_listing_scams_note",
+   "chunk_ref": "ftc_rental_listing_scams_note#3",
+   "passage": "## Pressure to decide quickly\nThe FTC advises: \"If anyone pressures you to make a decision quickly, walk away.\" Urgent deadlines and claims\nthat many others are interested are used to stop renters from checking details.",
+   "matched_for": "URGENCY_PRESSURE",
+   "related_check": "CONVERSATION",
+   "retrieval_method": "KEYWORD_FTS",
+   "score": 0.7
+  },
+  {
+   "citation_id": "kb_ecfr_24cfr888_113_fmr",
+   "chunk_ref": "ecfr_24cfr888_113_fmr#6",
+   "passage": "## (d) FMR areas\nFMR areas comprise metropolitan areas and nonmetropolitan counties and Small Area FMR areas as follows: (1) Generally, FMR areas are metropolitan areas and nonmetropolitan counties. With several exceptions, the most current Office of Management and Budget (OMB) metropolitan area definitions of Metropolitan Statistical Areas (MSAs) are used because of their generally close correspondence with housing market area definitions. HUD may make exceptions to OMB definitions if the MSAs encompass areas that are larger than housing market areas. The counties deleted from the HUD-defined FMR areas in those cases are established as separate metropolitan county FMR areas. FMRs are established for all areas in the United States, the District of Columbia, and the Insular Areas of the United States. (2) Small Area FMR areas are the U.S.",
+   "matched_for": "BELOW_MARKET_RENT",
+   "related_check": "RENT",
+   "retrieval_method": "KEYWORD_FTS",
+   "score": 1.8
+  },
+  {
+   "citation_id": "kb_ftc_rental_listing_scams_note",
+   "chunk_ref": "ftc_rental_listing_scams_note#6",
+   "passage": "## Checking who owns the property\nThe FTC suggests: \"Dealing with a private landlord? Search city or county tax assessment websites to learn who\nowns a property, then check the landlord's ID to be sure it matches the records.\" In Boston, ownership appears in\nthe City's property assessment records. A matching name alone does not prove the person you are talking to is\nthe owner, because scammers copy names from public records.",
+   "matched_for": "LANDLORD_UNVERIFIED",
+   "related_check": "LANDLORD",
+   "retrieval_method": "KEYWORD_FTS",
+   "score": 1.5
+  }
+ ],
+ "explanation_source": "TEMPLATE",
+ "execution_trace": [
+  {
+   "node": "validate_submission",
+   "status": "COMPLETED",
+   "duration_ms": 0.3,
+   "detail": "mode=LIVE"
+  },
+  {
+   "node": "extract",
+   "status": "COMPLETED",
+   "duration_ms": 2.6,
+   "detail": "method=STRUCTURED_INPUT turns=5"
+  },
+  {
+   "node": "validate_extraction",
+   "status": "COMPLETED",
+   "duration_ms": 0.1,
+   "detail": "address_geography=BOSTON zip_conflict=False"
+  },
+  {
+   "node": "plan_investigation",
+   "status": "COMPLETED",
+   "duration_ms": 0,
+   "detail": "run=property,landlord,rent,conversation"
+  },
+  {
+   "node": "check_conversation",
+   "status": "COMPLETED",
+   "duration_ms": 6.7,
+   "detail": "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=NOT_REQUESTED"
+  },
+  {
+   "node": "check_property",
+   "status": "COMPLETED",
+   "duration_ms": 1.1,
+   "detail": "status=PASSED availability=AVAILABLE evidence=11"
+  },
+  {
+   "node": "check_rent",
+   "status": "COMPLETED",
+   "duration_ms": 5.2,
+   "detail": "status=WARNING availability=AVAILABLE evidence=1"
+  },
+  {
+   "node": "check_landlord",
+   "status": "COMPLETED",
+   "duration_ms": 0.3,
+   "detail": "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+  },
+  {
+   "node": "aggregate",
+   "status": "COMPLETED",
+   "duration_ms": 1.9,
+   "detail": "skipped_filled=image contradictions=4 completeness=0.6"
+  },
+  {
+   "node": "assess_risk",
+   "status": "COMPLETED",
+   "duration_ms": 1.7,
+   "detail": "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+  },
+  {
+   "node": "retrieve_guidance",
+   "status": "COMPLETED",
+   "duration_ms": 1866.5,
+   "detail": "retriever=postgres-hybrid methods=KEYWORD_FTS chunks=ftc_rental_listing_scams_note#2,ftc_rental_listing_scams_note#3,ecfr_24cfr888_113_fmr#6,ftc_rental_listing_scams_note#6 latency_ms=1866.3"
+  },
+  {
+   "node": "explain",
+   "status": "COMPLETED",
+   "duration_ms": 0.2,
+   "detail": "source=TEMPLATE"
+  },
+  {
+   "node": "finalize",
+   "status": "COMPLETED",
+   "duration_ms": 0,
+   "detail": "report validated"
+  }
+ ],
+ "input_summary": {
+  "address": "249 Commonwealth Ave, Boston, MA 02116",
+  "advertised_rent_usd": 1150,
+  "rental_type": "ENTIRE_UNIT",
+  "bedrooms": 2,
+  "claimed_role": "UNKNOWN",
+  "listing_url_host": null,
+  "conversation_provided": true,
+  "payment_requests_count": 1
+ }
+}

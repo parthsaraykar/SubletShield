@@ -1,0 +1,125 @@
+{
+ "route": "explain_my_report",
+ "answer_mode": "EXCERPTS_ONLY",
+ "scope": "ABOUT_YOUR_REPORT",
+ "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+ "citations": [
+  {
+   "n": 1,
+   "title": "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+   "publisher": "SubletShield (authored summary of U.S. Federal Trade Commission guidance)",
+   "url": "https://consumer.ftc.gov/articles/rental-listing-scams",
+   "excerpt": "## Reporting a scam\nThe FTC recommends reporting rental listing scams to local law enforcement, the website where the ad was posted,\nthe FTC at ReportFraud.ftc.gov, and your state attorney general."
+  },
+  {
+   "n": 2,
+   "title": "Broker fees: 3 things to know about the new law",
+   "publisher": "City of Boston Office of Housing Stability",
+   "url": "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law",
+   "excerpt": "## What does this mean?\nThis new law means that:\n- If your landlord hired the broker, they must pay the fee.\n- If you hired the broker and signed a contract, you pay the fee.\n- No one can require you to pay unless you agree in writing.\nTo best protect yourself as a renter, you should always:\n- Get any agreement in writing\n- Keep records, including your leases and any agreements made with your landlord.\nIf you’re asked to pay unfair fees and need help, contact the Office of Housing Stability. Our team can help you avoid unnecessary fees."
+  },
+  {
+   "n": 3,
+   "title": "Thinking of Subletting in Boston? Here's What You Need to Know",
+   "publisher": "Boston University (BU Today)",
+   "url": "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know",
+   "excerpt": "## 7. Put everything in writing\n“If your primary means of communication with the landlord is over email and they send you a note back saying, ‘Sure, you can have a subletter,’ that counts as a written agreement,” Santo says. “If you can get an addendum added to your signed lease, that’s even better.”\nOff-Campus Services will hold an in-person off-campus housing fair on Wednesday, February 16, 2022, from 4 to 6 pm at the GSU Back Court. A virtual fair will be held on Tuesday, February 22, 2022, from 1 to 2 pm.  Have questions about leases, sublets, and general off-campus housing guidance? Co..."
+  },
+  {
+   "n": 4,
+   "title": "Thinking of Subletting in Boston? Here's What You Need to Know",
+   "publisher": "Boston University (BU Today)",
+   "url": "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know",
+   "excerpt": "## 5. Your landlord may want a say about who you choose…and that’s their right\nSanto says some landlords want to take an active role in screening whoever is going to take your space, and that’s fair, she says. “They may not like the person you found to sublet, and they are within their rights to say, ‘Sorry, find someone else.’”"
+  }
+ ],
+ "follow_up_questions": [],
+ "limitations": [
+  "The AI answer could not be fully verified against the sources (rental_guidance unavailable (SourceFailed)); showing source excerpts instead."
+ ],
+ "agents_trace": [
+  {
+   "agent": "supervisor",
+   "model": "@cf/openai/gpt-oss-20b",
+   "action": "route:explain_my_report",
+   "status": "COMPLETED",
+   "duration_ms": 3155.1,
+   "detail": "native tool call explain_my_report"
+  },
+  {
+   "agent": "retriever",
+   "model": null,
+   "action": "retrieve:postgres-hybrid",
+   "status": "COMPLETED",
+   "duration_ms": 2954.5,
+   "detail": "4 passages; "
+  },
+  {
+   "agent": "rental_guidance",
+   "model": "@cf/openai/gpt-oss-20b",
+   "action": "generate_structured",
+   "status": "FAILED",
+   "duration_ms": 23398.3,
+   "detail": "SourceFailed: Workers AI output truncated before an answer (finish_reason=length)"
+  },
+  {
+   "agent": "revision",
+   "model": "@cf/openai/gpt-oss-20b",
+   "action": "generate_structured",
+   "status": "COMPLETED",
+   "duration_ms": 7417.7,
+   "detail": "1 segments"
+  },
+  {
+   "agent": "claim_extraction",
+   "model": null,
+   "action": "extract_atomic_claims",
+   "status": "COMPLETED",
+   "duration_ms": 0,
+   "detail": "1 claims, 1 material"
+  },
+  {
+   "agent": "fact_check",
+   "model": null,
+   "action": "deterministic_verification",
+   "status": "FAILED",
+   "duration_ms": 0,
+   "detail": "1 violations"
+  },
+  {
+   "agent": "safety_check",
+   "model": null,
+   "action": "clause_level_policy",
+   "status": "FAILED",
+   "duration_ms": 0,
+   "detail": "1 violations"
+  },
+  {
+   "agent": "verification",
+   "model": "@cf/google/gemma-4-26b-a4b-it",
+   "action": "semantic_entailment",
+   "status": "SKIPPED",
+   "duration_ms": 11,
+   "detail": "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+  },
+  {
+   "agent": "decision",
+   "model": null,
+   "action": "validation_decision",
+   "status": "COMPLETED",
+   "duration_ms": 0,
+   "detail": "REJECTED; codes: FALSE_REASSURANCE, REPORT_CONTRADICTION"
+  }
+ ],
+ "validation": {
+  "status": "REJECTED",
+  "revisions": 1,
+  "claims_material": 1,
+  "claims_verified": 0,
+  "rejection_codes": [
+   "FALSE_REASSURANCE",
+   "REPORT_CONTRADICTION"
+  ]
+ },
+ "disclaimer": "General consumer-safety guidance from the cited sources, not legal advice. It is not evidence about any specific landlord or listing, and it never changes your report's verdict."
+}

@@ -1,8 +1,8 @@
 2026-12-10T16:46:02Z
 ============================= test session starts ==============================
-platform darwin -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/parthsaraykar/Desktop/SubletShield/backend/.venv/bin/python
+platform darwin -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ~/Desktop/SubletShield/backend/.venv/bin/python
 hypothesis profile 'default'
-rootdir: /Users/parthsaraykar/Desktop/SubletShield/backend
+rootdir: ~/Desktop/SubletShield/backend
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0, hypothesis-6.170.40, asyncio-1.5.0
@@ -2202,7 +2202,7 @@ tests/unit/test_security_utils.py::test_forwarded_for_uses_rightmost_address PAS
 
 =============================== warnings summary ===============================
 tests/conftest.py:2
-  /Users/parthsaraykar/Desktop/SubletShield/backend/tests/conftest.py:2: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  ~/Desktop/SubletShield/backend/tests/conftest.py:2: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

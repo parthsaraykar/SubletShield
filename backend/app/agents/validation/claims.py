@@ -100,6 +100,15 @@ CONVERSATIONAL_ALLOW = {
 }
 
 
+# Local validation fix L-4 (2026-12-12): protective imperative verbs in sentence-initial position. Payment and other
+# safety wording is checked separately by the safety layer, so "Pay the landlord ..." is never exempted here.
+_PROTECTIVE_IMPERATIVE = re.compile(
+    r"^\W*(?:check|ask|read|review|request|confirm|verify|compare|inspect|visit|see|view|tour|search|contact|call|"
+    r"meet|keep|get|obtain|look at)\W+$",
+    re.I,
+)
+
+
 def is_listing_specific(text: str) -> bool:
     """An assertion about a particular landlord / listing (review V2-H1: no copula verb required). A definite
     reference ("the/this/your landlord, apartment, lease, ...") is listing-specific unless the sentence is generic
@@ -113,6 +122,8 @@ def is_listing_specific(text: str) -> bool:
     head = text[: m.start()]
     if re.match(r"^\W*[A-Za-z]+ing\W+$", head):
         return False  # P-8: gerund subject ("Seeing the place ...", "Signing the lease ...") = a generic activity
+    if _PROTECTIVE_IMPERATIVE.match(head):
+        return False  # L-4: "Check the lease and ask the landlord ..." is a recommendation, not a fact about a listing
     if GENERIC_HEAD.search(head) or NORMATIVE.search(text) or _NORMATIVE_EXTRA.search(text):
         return False
     if _DEFINITIONAL.search(text):

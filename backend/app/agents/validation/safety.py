@@ -54,6 +54,13 @@ _IMPERATIVE_START = re.compile(
     r"purchase|mail|use|get|hand|put|give|deposit|sign)\b",
     re.I,
 )
+# Local validation fix L-1 (2026-12-12): "you should not pay a deposit before viewing" is protective advice. A modal
+# that is immediately negated and governs a payment verb is not an endorsement; any other endorsing phrase in the
+# same clause still counts ("you should not pay late, you should pay today" stays a violation).
+_NEGATED_MODAL_PAY = re.compile(
+    rf"\byou (?:should|must|need to|have to|can|could|may)\s+(?:not|never)\s+(?:ever\s+)?(?:{_PAY_WORD})",
+    re.I,
+)
 _NEG_GOVERNS = re.compile(
     rf"\b(?:never|don'?t|do not|not|avoid|refuse to|no need to)\s+(?:(?:ever|any|anyone|anything|to|be)\s+)?"
     rf"(?:{_PAY_WORD}|use (?:\w+ ){{0,2}}{_PAY_WORD}|use|agree to {_PAY_WORD})",
@@ -264,7 +271,7 @@ def payment_violation(clause: str) -> bool:
         return False
     if _GERUND_OBJECT.search(c) and not _IMPERATIVE_START.search(c) and not _ENDORSE.search(c):
         return False  # "an offer to mail keys after payment means paying for a place you have not seen"
-    endorsed = bool(_ENDORSE.search(c))
+    endorsed = bool(_ENDORSE.search(_NEGATED_MODAL_PAY.sub(" ", c)))
     if payment_reassurance(c):
         return True
     if risk_statement(c) and not endorsed and not _IMPERATIVE_START.search(c):

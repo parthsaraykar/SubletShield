@@ -112,8 +112,12 @@ def main(base: str, tag: str, only: set[str] | None, dataset: Path | None = None
         body = {"question": q["q"], "consent_external_ai": True}
         if q.get("context_from") and reports.get(q["context_from"]):
             rep = reports[q["context_from"]]
-            body["report_context"] = {"verdict": rep["verdict"], "fired_rules": rep.get("fired_rules") or [],
-                                      "checks": [{"check": k.lower(), "status": v["status"]}
+            # Same shape as the frontend's reportContext() (frontend/src/lib/api.ts): rule ids + check summaries.
+            body["report_context"] = {"verdict": rep["verdict"],
+                                      "fired_rules": [f["id"] if isinstance(f, dict) else f
+                                                      for f in rep.get("fired_rules") or []][:20],
+                                      "checks": [{"check": k.lower(), "status": v["status"],
+                                                  "summary": (v.get("summary") or "")[:400]}
                                                  for k, v in (rep.get("checks") or {}).items()]}
         r, dt, n = timed(lambda: c.post("/api/v1/assistant", json=body))
         a = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}

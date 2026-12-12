@@ -17,7 +17,7 @@ Every claim below points to an artifact in the repository. Status: ✅ done and 
 | Engineering progress / technical documentation | ✅ | `docs/MASTER_PROGRESS_REPORT.md` (M01–M47), `docs/progress/PHASE_02_1_ACTIVATION.md`, `docs/DECISION_LOG.md` |
 | Security and privacy | ✅ | `docs/THREAT_MODEL.md`, `docs/HOSTED_DATABASE_VERIFICATION.md`, review in `docs/review/` |
 | Executable Colab notebook | ✅ (offline) / ⏳ (link) | `submission/notebook/SubletShield_Demo.ipynb`: runs from the sanitized archive `submission/source/SubletShield-source.zip` without GitHub access; 15/15 code cells in a clean Python 3.12 environment (`..._executed_offline.ipynb`). Real-inference cells need Colab Secrets. Colab link: owner |
-| 3–5 page PDF report | ✅ | `submission/SubletShield_Report.pdf` (5 pages, author Parth Saraykar) |
+| 3–5 page PDF report | ✅ | `submission/SubletShield_Report.pdf` (5 pages) |
 | 8–12 slides + contributions slide | ✅ | `submission/SubletShield_Presentation.pptx` + `.pdf` (10 slides, validated, speaker notes) · script `submission/slides/presentation_script.md`; Single author: the owner. AI assistance (Claude Code for implementation; ChatGPT for independent review) must be disclosed. No team members are invented. |
 | Recorded presentation (≤ 10 min) | ⏳ | Owner records it |
 | Public demo URL | ✅ | https://subletshield.pages.dev (free tier; API https://subletshield-api.onrender.com). Deterministic features verified in production (`docs/PRODUCTION_FEATURE_MATRIX.md`); AI is an access-controlled beta (beta code + Turnstile), verified on real infrastructure with the same code; production AI run = owner action (`docs/PRODUCTION_FUNCTIONAL_VERIFICATION.md` §5) |

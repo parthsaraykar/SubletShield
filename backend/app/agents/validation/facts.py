@@ -133,6 +133,37 @@ _CHECK_NAMES = {
 }
 
 
+def _bind_score(text: str, mention: tuple[int, int, str], m: re.Match) -> tuple[bool, int]:
+    a, b = (mention[1], m.start()) if mention[1] <= m.start() else (m.end(), mention[0])
+    gap = text[a:b] if a <= b else ""
+    return bool(re.search(r",|;|\band\b|\bwhile\b|\bbut\b", gap, re.I)), len(gap)
+
+
+def _asserted_statuses(text: str) -> list[tuple[str, str]]:
+    """(check, status) pairs asserted by a sentence. One check named: unchanged rule (first status word by priority).
+    Several checks named (local validation fix L-7, 2026-12-12): each status word is bound to its NEAREST check
+    mention; a conjunction or comma between them is a boundary, so "the conversation check was high risk and the
+    rent check was a warning" binds high risk -> conversation and warning -> rent. Every bound pair is still
+    checked against the report, so a wrong status for any check is still a contradiction."""
+    mentions = [(m.start(), m.end(), check) for check, pat in _CHECK_NAMES.items()
+                for m in re.finditer(rf"(?:{pat})\w*(?:\s+check)?", text, re.I)]
+    checks = {chk for _, _, chk in mentions}
+    if len(checks) <= 1:
+        if not checks:
+            return []
+        asserted = next((st for st, rx in _STATUS_WORDS if rx.search(text)), None)
+        return [(next(iter(checks)), asserted)] if asserted else []
+    out: list[tuple[str, str]] = []
+    taken: list[tuple[int, int]] = []  # "could not be verified" is UNKNOWN, never also PASSED
+    for st, rx in _STATUS_WORDS:
+        for m in rx.finditer(text):
+            if any(a < m.end() and m.start() < b for a, b in taken):
+                continue
+            taken.append((m.start(), m.end()))
+            out.append((min(mentions, key=lambda mt, m=m: _bind_score(text, mt, m))[2], st))
+    return out
+
+
 # --- Role-bound monetary values and direction-aware ratios (release review §3) ------------------------------------
 _ROLE_WORDS = [
     ("BENCHMARK", re.compile(r"\b(?:benchmark|hud|safmr|fair market|median|typical|comparable|area average)\b", re.I)),
@@ -272,14 +303,12 @@ def check_claims(
             if not _ATTRIBUTION.search(c.text):
                 v("USER_REPORT_UNATTRIBUTED", "report facts must be attributed to the user's report")
         if report_checks and _ATTRIBUTION.search(c.text):  # review V2-H4: status claims vs actual statuses
-            for check, pat in _CHECK_NAMES.items():
-                if check in report_checks and re.search(pat, c.text, re.I):
-                    asserted = next((st for st, rx in _STATUS_WORDS if rx.search(c.text)), None)
-                    if asserted and asserted != report_checks[check]:
-                        v(
-                            "REPORT_CONTRADICTION",
-                            f"says the {check} check is {asserted}; the report shows {report_checks[check]}",
-                        )
+            for check, asserted in _asserted_statuses(c.text):
+                if check in report_checks and asserted != report_checks[check]:
+                    v(
+                        "REPORT_CONTRADICTION",
+                        f"says the {check} check is {asserted}; the report shows {report_checks[check]}",
+                    )
             if re.search(r"\bno (?:warnings?|red flags?|concerns?|issues?)\b", c.text, re.I) and any(
                 st in ("WARNING", "HIGH_RISK") for st in report_checks.values()
             ):

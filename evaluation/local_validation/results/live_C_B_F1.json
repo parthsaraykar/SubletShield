@@ -1,0 +1,392 @@
+{
+ "base": "http://127.0.0.1:8000",
+ "tag": "live_C_B_F1",
+ "started_utc": "2026-12-12T01:04:48Z",
+ "investigations": [
+  {
+   "id": "C_live",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 21.3,
+   "neurons": 20.2,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-2",
+     "description": "At least one check raised a warning.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     4,
+     "method=STRUCTURED_INPUT turns=5"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     14892,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     774,
+     "status=PASSED availability=AVAILABLE evidence=11"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     2,
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     1,
+     "skipped_filled=image contradictions=5 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     6270,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#2,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  }
+ ],
+ "screenshots": [
+  {
+   "id": "B_live",
+   "http": 200,
+   "seconds": 24.9,
+   "neurons": 31.0,
+   "response": {
+    "status": "COMPLETED",
+    "model_id": "@cf/google/gemma-4-26b-a4b-it",
+    "images_received": 2,
+    "images_processed": 2,
+    "rejected_images": [],
+    "fields": [
+     {
+      "name": "address",
+      "value": "700 Boylston St, Boston, MA 02116",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "700 Boylston St, Boston, MA 02116",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rent_usd_per_month",
+      "value": 1150.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "$1,150",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "bedrooms",
+      "value": 2.0,
+      "source_ref": "listing_screenshot:1",
+      "source_text": "2BR",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "rental_type",
+      "value": "ENTIRE_UNIT",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "entire unit",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_name",
+      "value": "Daniel",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "Daniel",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "landlord_role",
+      "value": "OWNER",
+      "source_ref": "listing_screenshot:1",
+      "source_text": "owner",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "deposit_usd",
+      "value": 1150.0,
+      "source_ref": "chat_screenshot:1",
+      "source_text": "$1,150",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     },
+     {
+      "name": "payment_methods",
+      "value": [
+       "Zelle"
+      ],
+      "source_ref": "chat_screenshot:1",
+      "source_text": "Zelle",
+      "status": "MODEL_EXTRACTED_UNCONFIRMED"
+     }
+    ],
+    "dropped_fields": 1,
+    "conversation_turns": [
+     {
+      "id": "chat_screenshot_1_t1",
+      "speaker": "LANDLORD",
+      "content": "Hi! I'm overseas for work so I can't show the place.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t2",
+      "speaker": "STUDENT",
+      "content": "Can someone else show it to me?",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t3",
+      "speaker": "LANDLORD",
+      "content": "No, but send the $1,150 deposit by Zelle today and I'll mail the keys.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t4",
+      "speaker": "LANDLORD",
+      "content": "Other students are interested, so you need to decide in 2 hours.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     },
+     {
+      "id": "chat_screenshot_1_t5",
+      "speaker": "STUDENT",
+      "content": "I'd like to see it first.",
+      "source_ref": "chat_screenshot:1",
+      "attribution_confidence": "LOW",
+      "attribution_basis": "vision model reading of chat layout (unconfirmed)"
+     }
+    ],
+    "limitations": [
+     "Extracted values are unconfirmed model readings. Please check and correct them before continuing.",
+     "Screenshots are processed in memory and are not stored."
+    ]
+   }
+  }
+ ],
+ "questions": [
+  {
+   "id": "F1",
+   "http": 200,
+   "seconds": 45.8,
+   "neurons": 171.2,
+   "route": "answer_rental_question",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "Paying a deposit before viewing can expose you to scams. [2] [4] Paying a deposit before seeing the apartment can expose you to scams, as scammers often ask for money before showing the property. [2] [4] It is general guidance to arrange a viewing before paying any deposit, request a written lease and receipts, and if a party insists on payment first, consider walking away. [2] [4]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 3,
+    "claims_verified": 3,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Apartment scams",
+     "https://www.boston.gov/departments/consumer-affairs/apartment-scams"
+    ],
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2857,
+     "native tool call answer_rental_question"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2935,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     8123,
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "3 claims, 3 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     5352,
+     "checked 1: entailed 1, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: PAYMENT_INSTRUCTION, SCOPE_MISMATCH"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     17882,
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "3 claims, 3 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     8408,
+     "checked 3: entailed 3, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 2026-12-10T18:43:21Z
 ============================= test session starts ==============================
-platform darwin -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /Users/parthsaraykar/Desktop/SubletShield/backend/.venv/bin/python
+platform darwin -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- ~/Desktop/SubletShield/backend/.venv/bin/python
 hypothesis profile 'default'
-rootdir: /Users/parthsaraykar/Desktop/SubletShield/backend
+rootdir: ~/Desktop/SubletShield/backend
 configfile: pyproject.toml
 testpaths: tests
 plugins: langsmith-0.16.10, anyio-4.16.0, hypothesis-6.170.40, asyncio-1.5.0

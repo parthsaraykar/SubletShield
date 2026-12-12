@@ -1,0 +1,271 @@
+{
+ "base": "http://127.0.0.1:8000",
+ "tag": "live_G1_final",
+ "started_utc": "2026-12-12T01:26:30Z",
+ "investigations": [
+  {
+   "id": "C_live",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 17.2,
+   "neurons": 18.5,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-2",
+     "description": "At least one check raised a warning.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=5"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     12522,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     638,
+     "status=PASSED availability=AVAILABLE evidence=11"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     1,
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=5 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     4529,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#2,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  }
+ ],
+ "screenshots": [],
+ "questions": [
+  {
+   "id": "G1",
+   "http": 200,
+   "seconds": 57.5,
+   "neurons": 258.1,
+   "route": "explain_my_report",
+   "answer_mode": "GENERATED_GROUNDED",
+   "answer": "Your report shows a Likely scam verdict and a high risk conversation check. (from your report) If you suspect a scam, report it to local law enforcement, the website where the ad was posted, the FTC at ReportFraud.ftc.gov, and your state attorney general. [1] Keep records of all communications and get any agreement in writing. If you have questions about broker fees, contact the Office of Housing Stability for help. [2]",
+   "validation": {
+    "status": "VERIFIED",
+    "revisions": 1,
+    "claims_material": 4,
+    "claims_verified": 4,
+    "rejection_codes": []
+   },
+   "citations": [
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Broker fees: 3 things to know about the new law",
+     "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     6325,
+     "native tool call explain_my_report"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     2854,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     20919,
+     "4 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "3 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     4515,
+     "checked 1: entailed 0, contradicted 0, unsupported 0, uncertain 1"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: PAYMENT_INSTRUCTION, SCOPE_MISMATCH, UNCERTAIN, USER_REPORT_UNATTRIBUTED"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     14600,
+     "3 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "4 claims, 4 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "COMPLETED",
+     0,
+     "0 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     8231,
+     "checked 4: entailed 4, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "VERIFIED; codes: "
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+[
+ {
+  "id": "ambiguous_incomplete",
+  "title": "Summer room sublet, no in-person showing yet",
+  "description": "A student subletting a private room. No rent benchmark exists for rooms, photo search is unavailable, and the subletter cannot show the room in person this week."
+ },
+ {
+  "id": "high_risk_payment_scam",
+  "title": "Overseas 'owner' wants a deposit by Zelle or gift cards",
+  "description": "A real-looking address, a name that does not match records, rent far below the benchmark, photos found with another address, and a request to pay before any viewing."
+ },
+ {
+  "id": "low_risk_verified",
+  "title": "Verified owner, normal process",
+  "description": "An owner whose name matches property records, who the renter confirmed independently, offers an in-person tour and a written lease before any deposit."
+ }
+]

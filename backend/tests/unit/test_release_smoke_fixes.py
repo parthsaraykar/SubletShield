@@ -82,7 +82,7 @@ async def test_r2_generation_budget():
     gen = Spy(ans(seg("See the unit before you pay any deposit.", t="RECOMMENDATION")))
     await answer_question(AssistantRequest(question="deposit before viewing?", consent_external_ai=True),
                           tool_provider=Tools(ROUTE), text_provider=gen, retriever=Retr(), verifier=MockVerifier())
-    assert gen.max_tokens == GEN_MAX_TOKENS == 1800
+    assert gen.max_tokens == GEN_MAX_TOKENS == 2600  # R-2 raised 900->1800; L-5 raised to 2600
 
 
 def test_r3_partial_output_at_token_limit_is_a_truncation():

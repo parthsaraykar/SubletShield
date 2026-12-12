@@ -1,6 +1,6 @@
 {
  "version": "kb-v2-additions",
- "built_at": "2026-12-11T17:35:39+00:00",
+ "built_at": "2026-12-12T01:04:23+00:00",
  "chunking": "section-aware (new chunk per heading), paragraph-aware, max 900 chars",
  "embedding": {
   "model": "@cf/baai/bge-small-en-v1.5",
@@ -8,6 +8,104 @@
   "pooling": "mean"
  },
  "documents": [
+  {
+   "source_key": "boston_apartment_scams",
+   "title": "Apartment scams",
+   "publisher": "City of Boston Office of Consumer Affairs and Licensing",
+   "url": "https://www.boston.gov/departments/consumer-affairs/apartment-scams",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "City of Boston website; reuse terms not reviewed. Text kept in a git-ignored local cache and the database only; short attributed passages shown to users.",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-12T01:04:23+00:00",
+   "content_sha256": "84cb7ce7d6cca71b5336e3e885083271e93771d6462a24d78ea63d01ea8976a4",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 627,
+     "sha256": "70baa320409a44bc1cf3c33321cdc4a0050f6ceaa518811b2af79879295a47b7"
+    },
+    {
+     "index": 1,
+     "chars": 730,
+     "sha256": "cf3838837fcfd6626ee6bbf742f72116c50cd9beb2eb91ab5ecd00acc9c9dd58"
+    },
+    {
+     "index": 2,
+     "chars": 527,
+     "sha256": "063a51d8e60f38fa4dc5209b1135467efd340f627c41b9c3181ab98425b59fa3"
+    }
+   ]
+  },
+  {
+   "source_key": "bu_subletting_in_boston",
+   "title": "Thinking of Subletting in Boston? Here's What You Need to Know",
+   "publisher": "Boston University (BU Today)",
+   "url": "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know",
+   "publication_date": null,
+   "ingestion_method": "automated",
+   "usage_restrictions": "University news article (2021) (student guidance, not legal advice; does not cite statute). Text kept in a git-ignored local cache and the database only; short attributed passages shown to users.",
+   "status": "INGESTED",
+   "retrieved_at": "2026-12-12T01:04:23+00:00",
+   "content_sha256": "675a56f7a6f2fe3856f0c4c2d7e72b9c135e4a21e60738c1a0250fcbd876c938",
+   "chunks": [
+    {
+     "index": 0,
+     "chars": 210,
+     "sha256": "5e31f4d886bb918457a72321ddee1f71c2b2f04df756226bc8c4945afd10f94f"
+    },
+    {
+     "index": 1,
+     "chars": 339,
+     "sha256": "d27ee8b5360c33af97b635ce1828ad036d07e0b190ef4a5b911b5748a5d20a92"
+    },
+    {
+     "index": 2,
+     "chars": 597,
+     "sha256": "d1be1035da6a3b32dc340b263ee49a9ee6a99b16d3a9637ea1fecdd174c6cc54"
+    },
+    {
+     "index": 3,
+     "chars": 329,
+     "sha256": "70d724ccd0b1bfb41d3b84aaaff92adf3091513e0392fc8cc6cb9c56d7d0e822"
+    },
+    {
+     "index": 4,
+     "chars": 725,
+     "sha256": "d9f5763cc0a258f4278c04d91e596ebf131f620b682d252db084b4003ed90575"
+    },
+    {
+     "index": 5,
+     "chars": 717,
+     "sha256": "f8c4171d2710e68299e33f66d41bd8d4beed00d2b629fa3ccf2a0e50340a8033"
+    },
+    {
+     "index": 6,
+     "chars": 658,
+     "sha256": "2d7123f90ce41ff4d1374e67df369f42e29f39ba242282f845f4d28e0f735ffb"
+    },
+    {
+     "index": 7,
+     "chars": 330,
+     "sha256": "e94df05a7f9b84ca4655a07928bb22a3377adca85d771f964e62fd941a83bbd9"
+    },
+    {
+     "index": 8,
+     "chars": 472,
+     "sha256": "432bbac61407952c79ff1a9326ba84b5cd8e26aea1543d57c6cde66bcb9462ef"
+    },
+    {
+     "index": 9,
+     "chars": 841,
+     "sha256": "f78ef356a02a5bbdcae565391740f27a96ec6030737d17a5c4d738aa2e2cf472"
+    },
+    {
+     "index": 10,
+     "chars": 399,
+     "sha256": "f021687ca55eebf1b3ce03433374d119ddfb4c71c290e4bdc82e017916e99079"
+    }
+   ]
+  },
   {
    "source_key": "ecfr_24cfr888_113_fmr",
    "title": "24 CFR 888.113 \u2014 Fair market rents for existing housing: Methodology",
@@ -17,7 +115,7 @@
    "ingestion_method": "manual",
    "usage_restrictions": "U.S. federal regulation (public domain), retrieved through the official eCFR API (the eCFR website refuses automated page access).",
    "status": "INGESTED",
-   "retrieved_at": "2026-12-11T17:35:39+00:00",
+   "retrieved_at": "2026-12-12T01:04:23+00:00",
    "content_sha256": "b20af8e12f6aaee5bd2cc7147bfb4ced680e5a480425283d6f39ae3a422b6f0e",
    "chunks": [
     {

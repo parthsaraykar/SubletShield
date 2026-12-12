@@ -30,6 +30,11 @@ cp submission/report/SubletShield_Report.md submission/slides/presentation_scrip
 cp -R submission/architecture/. "$STAGE/evidence/architecture/"
 cp submission/evaluation/evidence_tables.md "$STAGE/evidence/"
 cp docs/OWNER_TESTING_GUIDE.md docs/RECORDING_GUIDE.md docs/QUOTA_INVESTIGATION.md "$STAGE/evidence/docs/"
+cp evaluation/local_validation/RESULTS.md "$STAGE/evidence/local_acceptance_RESULTS.md"
+# Recorded product demonstration (real runs): videos, key screenshots, sanitized API responses, run timelines.
+mkdir -p "$STAGE/demo"
+cp -R submission/demo/README.md submission/demo/video submission/demo/key_screenshots submission/demo/tools "$STAGE/demo/"
+for r in live_run live_assistant_run; do mkdir -p "$STAGE/demo/$r" && cp -R "submission/demo/$r/api" "submission/demo/$r/run.json" "$STAGE/demo/$r/"; done
 for d in validator_v2 product_eval_v1 production_smoke local_validation; do
   [ -d "evaluation/$d/results" ] && mkdir -p "$STAGE/evidence/results/$d" && cp evaluation/$d/results/*.json "$STAGE/evidence/results/$d/"
 done

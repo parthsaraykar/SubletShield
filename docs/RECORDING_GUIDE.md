@@ -1,36 +1,44 @@
-# Recording guide — SubletShield demo (under 10 minutes)
+# Recording guide — SubletShield presentation (under 10 minutes)
 
-Author: Parth Saraykar. All inputs are **synthetic**; the address is a real public building, used only so the property
-check queries real City of Boston records. Spoken text and slide timing: `submission/slides/presentation_script.md`.
-Detailed per-test expectations: `docs/OWNER_TESTING_GUIDE.md`.
+- **Narration**, slide by slide, is in `submission/slides/presentation_script.md`.
+- **Inputs** are synthetic. The address is a real public building, used only so the property check queries real City of Boston records.
+- **Expected results** come from the verified runs on 2026-12-12: `evaluation/local_validation/RESULTS.md` and `submission/demo/`.
 
-## 1. Before recording
-1. Start the app locally (isolated environments; nothing is deployed):
-   ```bash
-   cd backend && SUBLETSHIELD_AI_ENABLED=true uv run uvicorn app.main:app --port 8000
-   cd frontend && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 3000
-   ```
-   Open http://localhost:3000. http://127.0.0.1:8000/ready should respond.
-2. **Check AI availability once** before you start recording. Ask one assistant question with consent.
-   - "AI is temporarily unavailable" means the free Cloudflare allowance is used up. Wait and retry later; it is a
-     rolling window of about 24 hours.
-   - Do not repeat AI calls just to rehearse. Each AI analysis or assistant answer uses hundreds of
-     neurons out of the 8,000-neuron daily application cap.
-3. Close unrelated tabs. Never show `backend/.env`, `.env.deploy`, dashboards with account ids, or terminal history
-   that prints environment values.
-4. Use a browser window of about 1280×800 and 100% zoom.
+## 1. Set up (about 10 minutes before recording)
+```bash
+# Terminal 1: backend (AI enabled for this session only; backend/.env is not edited)
+cd ~/Desktop/SubletShield/backend && SUBLETSHIELD_AI_ENABLED=true uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+# Terminal 2: frontend
+cd ~/Desktop/SubletShield/frontend && NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000 npm run dev -- -p 3000
+```
 
-## 2. Inputs
-| Item | Value |
+Then check these URLs:
+- http://127.0.0.1:8000/ready should show `"ai_models":"Cloudflare Workers AI configured…"`.
+- http://localhost:3000 is the app.
+- http://localhost:3000/replay/ is the backup.
+
+Before you start:
+1. **AI availability.** Testing used up most of the free allowance. It frees up around **16:00–17:30 UTC on 2026-12-12** (11:00 AM–12:30 PM ET).
+   - Check with **one** question on Ask SubletShield, with consent.
+   - "AI is temporarily unavailable" means you should use the backup (§5).
+2. **Screen.** Chrome at 100% zoom, window about 1280×800. Close other tabs.
+   - Hide terminals, `backend/.env`, `.env.deploy` and any dashboard that shows account ids.
+   - Do not show your name anywhere: browser profile, desktop or file paths.
+3. **Files ready to upload:**
+   - `evaluation/production_smoke/inputs/ad.png` (the listing ad);
+   - `evaluation/production_smoke/inputs/chat.png` (the landlord chat).
+
+## 2. Demonstration inputs
+| Step | Value |
 |---|---|
-| Listing screenshot | `evaluation/production_smoke/inputs/ad.png` |
-| Chat screenshot | `evaluation/production_smoke/inputs/chat.png` |
-| Address (step 1) | `249 Commonwealth Ave, Boston, MA 02116` |
-| Rent / type / bedrooms | `1150` / Entire apartment / `2` |
-| Deposit / payment | `1150` / Zelle (filled from the screenshots) |
+| Listing screenshot / chat screenshot | `ad.png` / `chat.png` (tick the image-consent box, then click **Read screenshots**) |
+| Speakers | Messages 1, 3, 4 → **Landlord**; 2, 5 → **Me** |
+| Address (replace the extracted one) | `249 Commonwealth Ave, Boston, MA 02116` |
+| Step 4 | Tick **Optional AI check** and the acknowledgement, then click **Check this listing** |
+| Report follow-up | "What does my report mean, and what should I do next?" |
+| Ask SubletShield | "Should I pay a deposit before viewing?" |
 
-**Conversation text.** Use this if you type the messages instead of reading `chat.png`. Choose *Both of us* as the
-speakers:
+Typed alternative to `chat.png`, with *Who wrote these messages?* set to **Both of us**:
 ```
 Landlord: Hi! I am overseas for work so I cannot show the place.
 Me: Can someone else show it to me?
@@ -39,45 +47,51 @@ Landlord: Other students are interested, so you need to decide in 2 hours.
 Me: I would like to see it first.
 ```
 
-## 3. Expected report findings (observed on the local app with real data)
-- **Verdict:** Likely scam. It comes from deterministic rules; the page says it is a risk assessment, not an accusation.
-- **Most important finding:** a deposit is requested before viewing. **Next step:** don't send money.
-- **Property:** matches City of Boston assessment records. Housing-condition records are shown separately and are not
-  scam evidence.
-- **Authorization:** not verified. A matching owner name would not prove authorization either.
-- **Rent:** a warning, at about 28% of HUD's FY2026 gross-rent benchmark. A low price alone is not proof.
-- **Photos:** not verified. No paid reverse image search is used, and "not verified" never counts as passed.
-- **Conversation:** high risk. With AI, the Scam Analysis Agent (Gemma 4) must quote the messages it relies on.
+## 3. Expected findings (verified)
+- **Extraction, about 31 s with Gemma 4:**
+  - fields: address 700 Boylston St (from the ad), rent $1,150, 2 bedrooms, entire unit, landlord "Daniel" (owner), deposit $1,150, Zelle;
+  - 5 messages;
+  - everything is marked *unconfirmed*, and no phone number or email is invented.
+- **Report, about 11 s:** verdict **Likely scam**, labelled "Partial investigation" because the photo check is unavailable.
+  - Most important finding: "Offers to mail the keys instead of meeting in person".
+  - Also found: "Money is requested while an in-person viewing is not offered" and "Rent is 28% of the comparison benchmark".
+  - Do this next: "Do not send money, gift cards, cryptocurrency or personal documents."
+  - If you type the payment fields instead (deposit $1,150, Zelle, before viewing: Yes), the most important finding becomes "Security deposit requested before viewing via Zelle".
+- **Five checks:**
 
-## 4. Assistant questions
-- **Report follow-up:** "What does my report mean, and what should I do next?"
-- **Ask SubletShield:** "Should I pay a deposit before viewing?" A good answer starts with "No" and cites the City's
-  *Apartment scams* page or the FTC.
-- **Optional, if time and quota allow:** "Does a matching property record prove the listing is legitimate?"
-- Expand **How this answer was produced**. It shows the Supervisor, retrieval, gpt-oss-20b drafting and Gemma 4
-  verification.
-- If Validator V2 cannot verify a claim, you get **source excerpts** instead of an answer. Say so on camera. It is the
-  safety design, not a failure to hide.
+  | Check | Result |
+  |---|---|
+  | Property records | **Passed**: matches a Boston record (APT 7-30 UNITS); 10 housing-condition records shown separately as *not scam indicators* |
+  | Landlord authorization | **Not verified** |
+  | Rent | **Warning**: 28% of the HUD benchmark |
+  | Photos | **Not verified**: no paid reverse search |
+  | Conversation | **High risk**: AI review completed |
 
-## 5. Recording sequence and timing
-| Time | Segment |
-|---|---|
-| 0:00–1:05 | Slides 1–2: problem and the core idea |
-| 1:05–1:20 | Home page |
-| 1:20–2:15 | Check a listing: read the screenshots, set the speakers, use the values, set the address, run the check |
-| 2:15–3:20 | Report: verdict, five checks, rent bar, messages as analysed |
-| 3:20–4:05 | Report follow-up and one Ask SubletShield question |
-| 4:05–4:35 | The "How this answer was produced" trace |
-| 4:35–9:00 | Slides 4–10: architecture, models, RAG and Validator V2, evaluation, limitations, contributions and AI disclosure |
+- **Detailed evidence:**
+  - *Messages as analysed*: your own lines are labelled as yours;
+  - *How this verdict was decided*: rules LS-1 and CA-1 to CA-4.
+- **Ask SubletShield, 25–45 s:** expected answer "No, you should not pay a deposit before viewing the unit…" with cited sources. Expand **How this answer was produced** to show gpt-oss-20b (Supervisor, drafting, revision) and Gemma 4 (verification).
+- **Report follow-up, 40–60 s:** either a verified answer starting "Your report shows a Likely scam verdict…" or **Source excerpts**. Both happened in testing. If it is excerpts, say: *"When a claim can't be verified, it shows cited sources instead of publishing."*
 
-Target total: 8½–9½ minutes.
+## 4. Recording sequence and screen switching
+| Time | Screen | Content |
+|---|---|---|
+| 0:00–1:05 | Slides 1–3 | Problem, idea, product flow |
+| 1:05–1:20 | Browser: Home | "Home starts with trust." |
+| 1:20–2:15 | Browser: Check a listing | Upload, read screenshots (cut the wait), set speakers, apply values, address, run |
+| 2:15–3:20 | Browser: report | Verdict, five checks (open Property, Rent, Conversation), detailed evidence |
+| 3:20–4:05 | Browser: assistant | Follow-up question, then Ask SubletShield (cut the waits) |
+| 4:05–4:35 | Browser | Expand "How this answer was produced" |
+| 4:35–9:20 | Slides 4–10 | Architecture, agents and models, RAG and rules, Validator V2, results, limits, contributions and AI disclosure |
 
-## 6. If live AI is unavailable when you must record
-Record the deterministic parts live: the property, rent and rule-based conversation checks still work, and the AI
-checks show *Not verified*. Then say on camera:
+Target: about 9 to 9½ minutes. Use QuickTime Player → File → New Screen Recording (⌘⇧5), and record the browser window only. Cut the model waits when editing.
 
-> "Live AI is unavailable right now because the free daily allowance is used up. What follows is a recorded run from
-> earlier today."
+## 5. Backup if live AI is unavailable
+- **Option A: replay page.** http://localhost:3000/replay/ shows the exact saved responses from the successful run under a **"Recorded demonstration — results from a previous successful AI investigation."** banner:
+  - the extraction;
+  - the AI-assisted report, with the five checks and evidence;
+  - two assistant answers.
 
-Then show the saved real outputs in `evaluation/production_smoke/results/` or `evaluation/local_validation/results/`,
-clearly labelled **recorded**. Never present fixtures or recorded output as live inference.
+  It makes no API calls. Say on camera: *"Live AI is unavailable right now, so this is a recorded run from 2026-12-12."*
+- **Option B: video.** Play `submission/demo/video/SubletShield_full_walkthrough.mp4` (5 min) or `SubletShield_demo_short_2x.mp4` (2.5 min). Both carry the recorded banner.
+- **The deterministic parts still work live:** the property, rent and rule-based conversation checks. Show these live and use the replay only for the AI steps.

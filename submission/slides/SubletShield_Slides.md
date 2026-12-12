@@ -10,7 +10,7 @@ size: 16:9
 
 A multi-agent, tool-assisted rental scam risk check for students (Boston first)
 
-**Parth Saraykar**, single-author Generative AI project and startup MVP
+Individual Generative AI project and startup MVP
 Demo: https://subletshield.pages.dev (AI in private beta) · December 2026
 
 <!--
@@ -210,7 +210,7 @@ docs/THREAT_MODEL.md, docs/INFERENCE_COST_ANALYSIS.md, docs/HOSTED_DATABASE_VERI
 
 # Contributions and AI-assistance disclosure
 
-**Single author: Parth Saraykar**
+**Individual project: no other team members**
 - **Product direction:** problem framing, the non-negotiable safety rules, scope
 - **Requirements and acceptance criteria:** the five engines, verdict semantics, a $0 budget
 - **Architecture and model decisions:** the multi-agent design, model routing, Validator V2, deployment gating

@@ -45,7 +45,7 @@ li { margin: 1pt 0; } li ul { margin-top: 0; }
 table { border-collapse: collapse; width: 100%; font-size: 8.2pt; margin: 4pt 0; page-break-inside: avoid; }
 th, td { border: 1px solid #bbb; padding: 2pt 4pt; vertical-align: top; } th { background: #f0f0f0; }
 code { font-size: 8.2pt; background: #f5f5f5; padding: 0 2px; }
-figure { margin: 6pt auto; text-align: center; page-break-inside: avoid; } figure img { width: 50%; } figure.wide img { width: 58%; }
+figure { margin: 6pt auto; text-align: center; page-break-inside: avoid; } figure img { width: 50%; } figure.wide img { width: 40%; }
 figcaption { font-size: 8pt; color: #444; } .sub { color: #444; font-size: 9.5pt; margin-bottom: 6pt; }
 blockquote { margin: 4pt 0; padding: 3pt 8pt; border-left: 3px solid #999; color: #333; background: #fafafa; }
 h2 { page-break-after: avoid; }

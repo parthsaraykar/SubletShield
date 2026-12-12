@@ -1,0 +1,284 @@
+{
+ "base": "http://127.0.0.1:8000",
+ "tag": "live_G1_rerun",
+ "started_utc": "2026-12-12T01:21:22Z",
+ "investigations": [
+  {
+   "id": "C_live",
+   "kind": "suspicious",
+   "http": 200,
+   "seconds": 21.3,
+   "neurons": 21.7,
+   "verdict": "LIKELY_SCAM",
+   "mode": "LIVE",
+   "checks": {
+    "property": "PASSED",
+    "landlord": "UNKNOWN",
+    "rent": "WARNING",
+    "image": "UNKNOWN",
+    "conversation": "HIGH_RISK"
+   },
+   "conversation_model_status": "COMPLETED",
+   "conversation_evidence": [
+    {},
+    {},
+    {},
+    {}
+   ],
+   "fired_rules": [
+    {
+     "id": "LS-1",
+     "description": "A direct scam indicator was found (for example a request for gift cards, cryptocurrency, wire transfer, money before viewing, or keys by mail).",
+     "effect": "LIKELY_SCAM"
+    },
+    {
+     "id": "CA-1",
+     "description": "At least one check found a high-risk result.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-2",
+     "description": "At least one check raised a warning.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-3",
+     "description": "Some evidence contradicts the listing's claims.",
+     "effect": "CAUTION"
+    },
+    {
+     "id": "CA-4",
+     "description": "A critical check (property, landlord authorization, or conversation) could not be verified.",
+     "effect": "CAUTION"
+    }
+   ],
+   "trace": [
+    [
+     "validate_submission",
+     "COMPLETED",
+     0,
+     "mode=LIVE"
+    ],
+    [
+     "extract",
+     "COMPLETED",
+     0,
+     "method=STRUCTURED_INPUT turns=5"
+    ],
+    [
+     "validate_extraction",
+     "COMPLETED",
+     0,
+     "address_geography=BOSTON zip_conflict=False"
+    ],
+    [
+     "plan_investigation",
+     "COMPLETED",
+     0,
+     "run=property,landlord,rent,conversation"
+    ],
+    [
+     "check_conversation",
+     "COMPLETED",
+     16392,
+     "status=HIGH_RISK availability=AVAILABLE evidence=4 rules=COMPLETED model=COMPLETED"
+    ],
+    [
+     "check_property",
+     "COMPLETED",
+     640,
+     "status=PASSED availability=AVAILABLE evidence=11"
+    ],
+    [
+     "check_rent",
+     "COMPLETED",
+     1,
+     "status=WARNING availability=AVAILABLE evidence=1"
+    ],
+    [
+     "check_landlord",
+     "COMPLETED",
+     0,
+     "status=UNKNOWN availability=MISSING_USER_INPUT evidence=0"
+    ],
+    [
+     "aggregate",
+     "COMPLETED",
+     0,
+     "skipped_filled=image contradictions=5 completeness=0.6"
+    ],
+    [
+     "assess_risk",
+     "COMPLETED",
+     0,
+     "verdict=LIKELY_SCAM rules=LS-1,CA-1,CA-2,CA-3,CA-4"
+    ],
+    [
+     "retrieve_guidance",
+     "COMPLETED",
+     4756,
+     "retriever=postgres-hybrid methods=HYBRID_RRF chunks=ftc_rental_listing_scams_note#2,ftc_re"
+    ],
+    [
+     "explain",
+     "COMPLETED",
+     0,
+     "source=TEMPLATE"
+    ],
+    [
+     "finalize",
+     "COMPLETED",
+     0,
+     "report validated"
+    ]
+   ],
+   "fails": []
+  }
+ ],
+ "screenshots": [],
+ "questions": [
+  {
+   "id": "G1",
+   "http": 200,
+   "seconds": 36.1,
+   "neurons": 195.2,
+   "route": "explain_my_report",
+   "answer_mode": "EXCERPTS_ONLY",
+   "answer": "Here is what authoritative sources say that is relevant to your question (see the cited excerpts).",
+   "validation": {
+    "status": "REJECTED",
+    "revisions": 1,
+    "claims_material": 5,
+    "claims_verified": 0,
+    "rejection_codes": [
+     "FALSE_REASSURANCE",
+     "REPORT_CONTRADICTION",
+     "REPORT_LAUNDERING",
+     "SCOPE_MISMATCH"
+    ]
+   },
+   "citations": [
+    [
+     "Rental listing scams — guidance note (based on FTC Consumer Advice)",
+     "https://consumer.ftc.gov/articles/rental-listing-scams"
+    ],
+    [
+     "Broker fees: 3 things to know about the new law",
+     "https://www.boston.gov/departments/housing/office-housing-stability/broker-fees-3-things-know-about-new-law"
+    ],
+    [
+     "Thinking of Subletting in Boston? Here's What You Need to Know",
+     "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know"
+    ],
+    [
+     "Thinking of Subletting in Boston? Here's What You Need to Know",
+     "https://www.bu.edu/articles/2021/subletting-in-boston-what-you-need-to-know"
+    ]
+   ],
+   "models": [
+    "gemma-4-26b-a4b-it",
+    "gpt-oss-20b"
+   ],
+   "trace": [
+    [
+     "supervisor",
+     "gpt-oss-20b",
+     "COMPLETED",
+     2618,
+     "native tool call explain_my_report"
+    ],
+    [
+     "retriever",
+     "",
+     "COMPLETED",
+     3085,
+     "4 passages; "
+    ],
+    [
+     "rental_guidance",
+     "gpt-oss-20b",
+     "COMPLETED",
+     10105,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "8 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "COMPLETED",
+     7382,
+     "checked 2: entailed 1, contradicted 0, unsupported 1, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: FALSE_REASSURANCE, NOT_SUPPORTED, REPORT_CONTRADICTION, REPORT_LAUNDERING, SCOPE_MI"
+    ],
+    [
+     "revision",
+     "gpt-oss-20b",
+     "COMPLETED",
+     12922,
+     "5 segments"
+    ],
+    [
+     "claim_extraction",
+     "",
+     "COMPLETED",
+     0,
+     "5 claims, 5 material"
+    ],
+    [
+     "fact_check",
+     "",
+     "FAILED",
+     0,
+     "7 violations"
+    ],
+    [
+     "safety_check",
+     "",
+     "FAILED",
+     0,
+     "1 violations"
+    ],
+    [
+     "verification",
+     "gemma-4-26b-a4b-it",
+     "SKIPPED",
+     4,
+     "checked 0: entailed 0, contradicted 0, unsupported 0, uncertain 0"
+    ],
+    [
+     "decision",
+     "",
+     "COMPLETED",
+     0,
+     "REJECTED; codes: FALSE_REASSURANCE, REPORT_CONTRADICTION, REPORT_LAUNDERING, SCOPE_MISMATCH"
+    ]
+   ]
+  }
+ ]
+}
