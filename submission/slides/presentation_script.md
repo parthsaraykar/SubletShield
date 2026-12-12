@@ -1,4 +1,6 @@
-# SubletShield recorded presentation script (target 9:30, hard limit 10:00)
+> **Superseded** by `presentation_script_3_presenters.md` (Group 4, three presenters, 12-slide deck).
+
+# SubletShield recorded presentation script (earlier single-presenter draft) (target 9:30, hard limit 10:00)
 
 **Format:** slides (`SubletShield_Slides.md`) plus a live screen recording of the app.
 
@@ -113,9 +115,7 @@
 > evaluations, no independent way to confirm a landlord's authorization, image search off, about 30-second verified
 > answers, and it's not yet deployed or load-tested."
 
-> "This is a single-author project. I set the product direction, requirements and architecture, made the model decisions,
-> gated every phase on review, and handled the data and accounts. Claude Code implemented the system under my direction,
-> and ChatGPT independently reviewed it between phases. Thank you."
+> (Superseded: contributions are presented per member; see `presentation_script_3_presenters.md`.)
 
 ---
 

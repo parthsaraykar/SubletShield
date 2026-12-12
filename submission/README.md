@@ -1,6 +1,8 @@
 # SubletShield: Check Before You Rent (final submission)
 
-This is an individual Generative AI project.
+**Group 4 project submission** · Parth Saraykar, Samruddhi Bansod, Rutuja Jadhav
+
+Applied Generative AI (IE5374), Professor Mohammad Dehghani.
 
 SubletShield screens a rental listing before a student sends money. You give it whatever you have: the address, rent,
 screenshots and landlord messages. It checks property records, landlord authorization, rent, photos and the
@@ -12,15 +14,17 @@ The agents run on Cloudflare Workers AI's free tier:
 - **Gemma 4** handles vision extraction, scam analysis and verification;
 - **Validator V2** runs on every answer.
 
+**Source code:** https://github.com/parthsaraykar/SubletShield (public repository; the package also includes `Sanitized_Source_Code.zip`).
+
 ## Package contents
 | File | What it is |
 |---|---|
 | `SubletShield_Report.pdf` | 5-page report: problem, solution, process, design decisions, results, limitations, screenshots |
-| `SubletShield_Presentation.pptx` / `.pdf` | 10 slides with speaker notes, including Contributions and AI disclosure |
+| `SubletShield_Presentation.pptx` / `.pdf` | 12 slides with speaker notes; the recorded demo video is embedded on slide 4 (the PDF shows its poster frame); includes Contributions and AI disclosure |
 | `SubletShield_Demo.ipynb` | Colab notebook that runs the project's own code; offline and live sections are marked |
 | `Sanitized_Source_Code.zip` | Source code cut from a git commit; no secrets, env files or private data |
 | `Colab_Link.txt`, `Demo_Link.txt`, `Recorded_Presentation_Link.txt` | Links. Any marked **PENDING** has not been created yet, and none is invented |
-| `demo/` | Recorded product demonstration from real runs on 2026-12-12: 5-minute walkthrough video, key screenshots, sanitized API responses and model/agent traces (see `demo/README.md`) |
+| `demo/` | Recorded product demonstration from real runs on 2026-12-12: 4:36 walkthrough video and a 2:18 double-speed version, key screenshots, sanitized API responses and model/agent traces (see `demo/README.md`) |
 | `evidence/` | Executed offline notebook, report source, recording script and guide, diagrams, result JSON files, quota investigation |
 
 ## Running the notebook (Colab)
@@ -66,10 +70,10 @@ by design, not a bug.
   - photos are not reverse-searched (the photo check stays *Not verified*);
   - not deployed with the final changes, and not load-tested.
 
-## AI-assistance disclosure
-- **The project owner** defined the product and its safety rules, made the architecture and model decisions, controls all
-  accounts and data, gated every phase on review, and reviewed the results.
-- **Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the owner's direction.
+## Contributions and AI-assistance disclosure
+Group 4: Parth Saraykar, Samruddhi Bansod and Rutuja Jadhav.
+- **Parth Saraykar (project owner):** [role to be confirmed]
+- **Samruddhi Bansod:** [role to be confirmed]
+- **Rutuja Jadhav:** [role to be confirmed]
+- **Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the team's direction.
 - **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology.
-
-There are no other team members.

@@ -1,4 +1,5 @@
-PENDING (owner): upload SubletShield_Demo.ipynb to Google Colab, set sharing to "Anyone with the link: Viewer", and
-replace this line with the share URL. Readers upload Sanitized_Source_Code.zip to Colab's file panel (/content)
-before running; no GitHub access is needed. Sections 4-7 and 9 run offline; section 8 (live inference) runs only with
-RUN_REAL = True and the reader's own free Workers AI credentials in Colab Secrets.
+Colab notebook: included in this package as SubletShield_Demo.ipynb (no separate link).
+To run it in Google Colab: File > Upload notebook > SubletShield_Demo.ipynb, then upload Sanitized_Source_Code.zip
+(also in this package) to Colab's file panel (/content) and choose Runtime > Run all. No GitHub access is needed.
+Sections 4-7 and 9 run offline; section 8 (live inference) runs only with RUN_REAL = True and the reader's own free
+Workers AI credentials in Colab Secrets. An executed offline copy is in evidence/SubletShield_Demo_executed_offline.ipynb.

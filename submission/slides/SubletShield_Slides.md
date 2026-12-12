@@ -10,13 +10,13 @@ size: 16:9
 
 A multi-agent, tool-assisted rental scam risk check for students (Boston first)
 
-Individual Generative AI project and startup MVP
+Group 4 team project (Parth Saraykar, Samruddhi Bansod, Rutuja Jadhav) and startup MVP
 Demo: https://subletshield.pages.dev (AI in private beta) · December 2026
 
 <!--
 Speaker notes: Introduce yourself and the one-line pitch: before you send a deposit, SubletShield checks the listing
 against public records, rent benchmarks and authoritative guidance, and reads the conversation for scam patterns.
-Say up front: an individual project; AI coding assistance is disclosed on the last slide.
+Introduce the team; AI coding assistance is disclosed on the last slide.
 -->
 
 ---
@@ -210,7 +210,7 @@ docs/THREAT_MODEL.md, docs/INFERENCE_COST_ANALYSIS.md, docs/HOSTED_DATABASE_VERI
 
 # Contributions and AI-assistance disclosure
 
-**Individual project: no other team members**
+**Group 4 team project.** Superseded outline: see `SubletShield_Presentation.pptx` slide 11 for the current contributions.
 - **Product direction:** problem framing, the non-negotiable safety rules, scope
 - **Requirements and acceptance criteria:** the five engines, verdict semantics, a $0 budget
 - **Architecture and model decisions:** the multi-agent design, model routing, Validator V2, deployment gating
@@ -218,10 +218,8 @@ docs/THREAT_MODEL.md, docs/INFERENCE_COST_ANALYSIS.md, docs/HOSTED_DATABASE_VERI
 - **Data and accounts:** Cloudflare, Supabase, the HUD file download, consent and licence decisions
 
 **AI assistance, disclosed:**
-- **Claude Code (Anthropic):** implementation (code, tests, evaluation runners, documentation) under the owner's direction
+- **Claude Code (Anthropic):** implementation (code, tests, evaluation runners, documentation) under the team's direction
 - **ChatGPT (OpenAI):** independent reviews of the architecture, code, tests and methodology
-
-No other team members.
 
 <!--
 Speaker notes: Read this slide plainly. The owner directed, decided and reviewed; Claude Code wrote the

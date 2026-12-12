@@ -1,7 +1,7 @@
 # CLAUDE.md — SubletShield project instructions
 
 SubletShield ("Check Before You Rent") is an AI-assisted rental scam detection and property verification
-platform for students, initially Boston. It is an individual Generative AI academic project, but the goal is a real,
+platform for students, initially Boston. It is a Group 4 team Generative AI academic project (IE5374), but the goal is a real,
 usable product. The project owner directs; Claude implements; ChatGPT independently reviews architecture, code, tests
 and research methodology between phases.
 

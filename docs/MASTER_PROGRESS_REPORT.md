@@ -883,3 +883,28 @@ re-run correctly (startup 1.31 s, Postgres retrieval 137.5 ms, RSS 87.3 MB, quot
   Headroom returns around 16:00–17:30 UTC on 2026-12-12.
 - **Report:** 5 pages, with the acceptance section added. **Slides:** 10 (knowledge-base numbers, an acceptance stat
   and the technical insight). **Not deployed.**
+
+## M50 — 2026-12-12 — Group 4 packaging: clean demo videos, embedded-demo deck, team attribution, public repo
+
+- **Objective:** finish the final submission package for Group 4 (Parth Saraykar, Samruddhi Bansod, Rutuja Jadhav;
+  Applied Generative AI, IE5374).
+- **Starting state:** package from M49 described an individual project; demo videos carried a burned-in banner and
+  run captions; the 2x video showed a grey screen at ~1:17.
+- **Problem / root cause (grey screen):** the raw Playwright captures contain grey frames while full-page screenshots
+  were taken (155–179.5 s in `live_run`, 89.5–111.75 s in `live_assistant_run`, found by per-frame luma at 4 fps); the
+  old cut points (172.5 s / 105.5 s) included them.
+- **Corrections:** `submission/demo/tools/make_videos.sh` now trims only (no overlays), cutting at 154.8 s and 112.0 s.
+  Full walkthrough 4:36, 2x version 2:18; re-scan found no grey frames (min mean luma ≈ 209).
+- **Owner decision:** banner and captions removed from the videos; the recording is disclosed as recorded on the
+  slide caption, in the script and in `submission/demo/README.md` (join point 2:35).
+- **Deck:** rebuilt with `submission/slides/build/build.js` (pptxgenjs 3): 12 slides; slide 1 team title (owner's
+  design); slide 4 embeds the 2x demo video (poster frame at 0:55); slide 11 Contributions per member (roles pending
+  from members); slide 12 Thank you. Verified: PowerPoint opens it with 12 slides and a media shape on slide 4.
+- **Team attribution:** the project was confirmed as a 3-person team. "Individual project / no other team members"
+  wording removed from README, report (section 12 now Contributions), notebooks, slides outline, old script and
+  CLAUDE.md. Report rebuilt: still 5 pages.
+- **Script:** `submission/slides/presentation_script_3_presenters.md` (Parth 1–4, Samruddhi 5–8, Rutuja 9–12; ~9 min).
+- **Repository:** history scanned before publication: no committed `.env` files; the only credential-shaped match is
+  a fake test DSN; no Supabase project host or account id in history. Repo link added to README and `Demo_Link.txt`.
+  Visibility change is done by the owner in GitHub settings (no `gh` CLI here).
+- **Remaining:** member role lines; add the recorded presentation to the package; rebuild the final zip.

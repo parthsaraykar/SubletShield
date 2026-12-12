@@ -3,6 +3,7 @@ A real browser recording of the final local application, made on 2026-12-12 with
 (gpt-oss-20b and Gemma 4), hosted Supabase/pgvector, live City of Boston records and HUD benchmarks.
 Sanitized responses and traces are in demo/. Recorded presentation: see Recorded_Presentation_Link.txt.
 
+Source code (public GitHub repository): https://github.com/parthsaraykar/SubletShield
 Public site (earlier deployment, free tier): https://subletshield.pages.dev
 Disclosure: the public site does not include the final local changes (Pearl Glass redesign, retrieval and answer
 fixes) and is not updated before the deadline. Its AI features are restricted to an authorized beta (beta code +

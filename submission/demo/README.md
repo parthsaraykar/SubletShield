@@ -21,8 +21,8 @@ Everything here comes from **real browser runs of the final local application**.
 `live_run`'s own assistant steps are **not** evidence: a wait condition in the first script version moved on before the answers arrived. That's fixed in `tools/capture_demo.mjs`. Results are in `live_assistant_run`.
 
 ## Contents
-- `video/SubletShield_full_walkthrough.mp4` (5:00): `live_run` up to the report, then `live_assistant_run` from the follow-up. It carries the banner "Recorded demonstration — results from a previous successful AI investigation."
-- `video/SubletShield_demo_short_2x.mp4` (2:30): the same at double speed.
+- `video/SubletShield_full_walkthrough.mp4` (4:36): `live_run` up to the report, then `live_assistant_run` from the follow-up. No overlays; the cut from the first run to the second is at 2:35. Stretches where the full-page screenshot step left the browser view grey are trimmed out.
+- `video/SubletShield_demo_short_2x.mp4` (2:18): the same at double speed.
 - `key_screenshots/`: 16 stages at 1600 px wide.
 - `*/api/*.json`: the actual responses, sanitized:
   - `03_extractions.json`: model output and fields;

@@ -1,12 +1,13 @@
 ---
 title: "SubletShield: Check Before You Rent"
 subtitle: "A multi-agent, tool-assisted rental scam risk assessment system (technical report)"
-date: "December 2026 (final, 2026-12-11)"
+author: "Group 4: Parth Saraykar, Samruddhi Bansod, Rutuja Jadhav"
+date: "Applied Generative AI (IE5374), Professor Mohammad Dehghani · December 2026"
 ---
 
 # SubletShield: Check Before You Rent
 
-**Technical report.** Individual Generative AI project, also built as a startup MVP. Every number in this report
+**Technical report.** Group 4 team project, also built as a startup MVP. Every number in this report
 is quoted from a file in the project repository; the source is cited next to each table. **All evaluation results come from
 small, synthetic, designer-authored datasets. They are development measurements, not estimates of real-world scam-detection
 accuracy.**
@@ -263,14 +264,16 @@ rules can be evaded by novel phrasings and its LLM judge is fallible; about 30 s
 Nothing has been load-tested. Next: real-user evaluation, a
 retrieval benchmark and the E1–E4 ablations.
 
-## 12. AI-assistance disclosure
+## 12. Contributions and AI-assistance disclosure
 
-This is an individual project. **The project owner** defined the product and its non-negotiable safety rules, set the
-requirements, made the architecture and model decisions, created and controls all accounts and data (Cloudflare, Supabase,
-the HUD download), gated every phase on review, and reviewed the results.
+Group 4 team project by Parth Saraykar, Samruddhi Bansod and Rutuja Jadhav.
 
-**Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the owner's direction.
+- **Parth Saraykar (project owner):** [role to be confirmed]
+- **Samruddhi Bansod:** [role to be confirmed]
+- **Rutuja Jadhav:** [role to be confirmed]
+
+**Claude Code (Anthropic)** implemented the code, tests, evaluation runners and documentation under the team's direction.
 **ChatGPT (OpenAI)** independently reviewed the architecture, code, tests and methodology between phases. Implementation
-claims are backed by executed tests and recorded runs in the repository. There are no other team members.
+claims are backed by executed tests and recorded runs in the repository.
 
 *Evidence:* `docs/`, `evaluation/*/results/`, `submission/demo/`.
